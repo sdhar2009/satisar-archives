@@ -10455,3 +10455,87 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   .memories-photo-grid { gap: 14px; }
   .memory-row { padding: 14px 0; }
 }
+
+/* ==========================================================================
+   COMMUNITY (/community) — contained rail and clear post cards on phones
+   ========================================================================== */
+.community-rail,
+.community-rail > .feed-aside-card {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .community-rail,
+  .community-rail > .feed-aside-card {
+    width: 100%;
+    overflow: hidden;
+  }
+  .community-rail .feed-aside-card {
+    overflow-wrap: anywhere;
+  }
+  .community-rail .feed-aside-note {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* People to connect with: one swipeable row inside the clamped card. */
+  .community-rail .feed-members-card .feed-people {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    min-width: 0;
+    max-width: 100%;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 2px 16px 9px 0;
+    scrollbar-width: none;
+  }
+  .community-rail .feed-members-card .feed-people::-webkit-scrollbar {
+    display: none;
+  }
+  .community-rail .feed-members-card .feed-people li {
+    flex: 0 0 auto;
+  }
+
+  /* Each post is its own subtle single-layer card in light and dark mode. */
+  .community-page .feed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0 12px;
+  }
+  .community-page .feed-post {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 16px;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+    overflow-wrap: anywhere;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .community-page .feed-post:hover,
+  .community-page .feed-post:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  [data-theme="dark"] .community-page .feed-post {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  }
+  [data-theme="dark"] .community-page .feed-post:hover,
+  [data-theme="dark"] .community-page .feed-post:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border-strong));
+  }
+}
