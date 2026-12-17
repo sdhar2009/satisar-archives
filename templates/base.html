@@ -184,9 +184,10 @@
           {% endfor %}
         </div>
       </div>
-      <details class="mobile-nav-group drawer-more">
-        <summary>More in the archive</summary>
-        <div class="drawer-more-list">
+      <div class="mobile-nav-group drawer-more">
+        <button type="button" class="drawer-more-toggle" data-drawer-more
+                aria-expanded="false" aria-controls="drawer-more-list">More in the archive</button>
+        <div class="drawer-more-list" id="drawer-more-list" hidden>
           {% set more_links = [('/stories#interviews', 'Interviews'), ('/songs', 'Songs & Chants'),
                                ('/places', 'Places'), ('/culture', 'Culture'), ('/glossary', 'Glossary'),
                                ('/people', 'People'), ('/rooms', 'Family rooms'), ('/about', 'About'),
@@ -195,7 +196,7 @@
           <a href="{{ href }}" class="nav-link" data-menu-link{% if is_active(href, active_path) %} aria-current="page"{% endif %}>{{ label }}</a>
           {% endfor %}
         </div>
-      </details>
+      </div>
       <div class="mobile-nav-group mobile-nav-drawer-footer">
         <div class="drawer-appearance-row">
           <span class="drawer-row-label">Appearance</span>

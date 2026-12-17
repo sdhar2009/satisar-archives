@@ -10150,28 +10150,32 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
     border-radius: 8px;
   }
   .drawer-more { display: block; }
-  .drawer-more > summary {
+  .drawer-more > .drawer-more-toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
     min-height: 46px;
     padding: 10px 10px;
-    list-style: none;
+    border: 0;
+    background: transparent;
     color: var(--muted);
+    font: inherit;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .08em;
+    text-align: left;
     text-transform: uppercase;
     cursor: pointer;
   }
-  .drawer-more > summary::-webkit-details-marker { display: none; }
-  .drawer-more > summary::after {
+  .drawer-more > .drawer-more-toggle::after {
     content: "+";
     color: var(--accent);
     font-size: 16px;
     line-height: 1;
   }
-  .drawer-more[open] > summary::after { content: "−"; }
+  .drawer-more > .drawer-more-toggle[aria-expanded="true"]::after { content: "−"; }
+  .mobile-nav .drawer-more [hidden] { display: none; }
   .drawer-more .nav-link {
     padding-left: 14px;
     color: var(--muted);

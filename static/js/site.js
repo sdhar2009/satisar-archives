@@ -1485,6 +1485,18 @@ document.addEventListener('click', async (event) => {
       return;
     }
 
+    const drawerMore = event.target.closest('[data-drawer-more]');
+    if (drawerMore) {
+      event.preventDefault();
+      const targetId = drawerMore.getAttribute('aria-controls');
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (!target) return;
+      const opening = target.hidden;
+      target.hidden = !opening;
+      drawerMore.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      return;
+    }
+
     const menuButton = event.target.closest('[data-menu-toggle]');
     if (menuButton) {
       event.preventDefault();
