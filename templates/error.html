@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} · Satisar Archives</title>
+  <link rel="icon" href="/static/favicon.ico" sizes="any" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/globals.css" />
+</head>
+<body>
+  <main class="site-page">
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Error {{ status }}</p>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-lead">{{ message }}</p>
+        <div class="button-row">
+          <a class="button button-primary" href="/">Back to the home page <span aria-hidden="true">→</span></a>
+          <a class="button button-soft" href="/folktales">Browse all stories</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

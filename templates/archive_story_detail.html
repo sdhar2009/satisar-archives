@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ story.title | truncate(48, true, '…') }} · {{ 'Rajatarangini chronicle' if collection == 'rajatarangini' else 'Archive story' }}{% endblock %}
+{% block meta_description %}{{ (story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) | truncate(154, false, '…') }}{% endblock %}
+{% block og_description %}{{ (story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) | truncate(199, false, '…') }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ base_url }}/og/{{ 'chronicle' if collection == 'rajatarangini' else 'archive' }}/{{ story.slug if collection == 'rajatarangini' else story.id }}.png{% endblock %}
+
+{% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ story.title | tojson }},
+  "description": {{ (story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) | tojson }},
+  "articleSection": {{ ('Rajatarangini' if collection == 'rajatarangini' else 'Recorded archive') | tojson }},
+  "publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
+  "mainEntityOfPage": {{ (base_url ~ request.path) | tojson }},
+  "image": {{ (base_url ~ '/og/' ~ ('chronicle' if collection == 'rajatarangini' else 'archive') ~ '/' ~ (story.slug if collection == 'rajatarangini' else story.id) ~ '.png') | tojson }}
+}
+</script>
+{% endblock %}
+
+{% block body %}
+<main class="site-page archive-story-page">
+  <article class="site-shell archive-reading-shell">
+    <nav class="archive-story-breadcrumb" aria-label="Breadcrumb">
+      <a href="/stories">Stories</a><span aria-hidden="true">/</span>
+      <span>{{ "Rajatarangini" if collection == "rajatarangini" else "Recorded archive" }}</span>
+    </nav>
+
+    <header class="archive-story-header">
+      <div class="archive-story-kicker"><span class="archive-seal" aria-hidden="true">✳</span><span>{{ "A chronicle of Kashmir" if collection == "rajatarangini" else "From the recorded archive" }}</span></div>
+      <p class="eyebrow">{{ story.region if story.region is defined else story.period }} <span aria-hidden="true">·</span> {{ "Historical account" if collection == "rajatarangini" else "Oral tradition" }}</p>
+      <h1 class="archive-story-title">{{ story.title }}</h1>
+      <p class="archive-story-deck">{{ story.subtitle if story.subtitle is defined else story.snippet if not full_reading else "A story held in the living memory of Kashmir." }}</p>
+      <div class="archive-story-meta">
+        <span><span class="icon-inline" data-icon="map-pin"></span> {{ story.region if story.region is defined else story.period }}</span>
+        <span><span class="icon-inline" data-icon="feather"></span> {{ source }}</span>
+      </div>
+    </header>
+
+    {# Slim reading utility strip: close to the sheet it changes, above the
+       story, never between the story and the reader's controls. #}
+    {% set reading_minutes = ((paragraphs|join(' ')).split()|length // 180 + 1) %}
+    {% set hide_read_time = true %}
+    {% set reader_strip = true %}
+    {% set listen_title = story.title %}
+    {% set listen_target = '#story-prose' %}
+    {% include "_reader_tools.html" %}
+
+    <div class="archive-story-rule" aria-hidden="true"><span></span>❧<span></span></div>
+
+    <div class="archive-reading-layout{{ ' has-archive-plate' if story.image is defined and story.image else '' }}">
+      <aside class="archive-reading-index{{ ' has-archive-plate' if story.image is defined and story.image else '' }}" aria-label="Story details">
+        <p class="eyebrow">In this telling</p>
+        <p class="archive-index-title">A story from<br><em>{{ story.region if story.region is defined else "Kashmir’s past" }}</em></p>
+        {% if story.image is defined and story.image %}
+        <figure class="archive-plate">
+          <button type="button" class="archive-plate-zoom" data-plate-zoom aria-label="Inspect archival image larger">
+            <img src="{{ story.image }}" alt="{{ story.image_alt }}" loading="lazy" decoding="async" />
+            <span class="archive-plate-hint" aria-hidden="true">Click to enlarge</span>
+          </button>
+          <figcaption class="archive-plate-caption">
+            <span class="archive-plate-caption-text">{{ story.image_caption }}</span>
+            <a class="archive-plate-credit" href="{{ story.image_credit_url }}" target="_blank" rel="noopener noreferrer">{{ story.image_credit }}</a>
+          </figcaption>
+          <dialog class="archive-plate-dialog" data-plate-dialog aria-label="{{ story.title }} archival image">
+            <div class="archive-plate-dialog-inner">
+              <img class="archive-plate-dialog-img" src="{{ story.image }}" alt="{{ story.image_alt }}" />
+              <div class="archive-plate-dialog-caption">
+                <p>{{ story.image_caption }}</p>
+                <a href="{{ story.image_credit_url }}" target="_blank" rel="noopener noreferrer">{{ story.image_credit }}</a>
+              </div>
+              <button type="button" class="archive-plate-dialog-close" data-plate-close>Close</button>
+            </div>
+          </dialog>
+        </figure>
+        {% endif %}
+        {% if story.tags is defined and story.tags %}<div class="archive-story-tags">{% for tag in story.tags %}<span>{{ tag|replace("-", " ") }}</span>{% endfor %}</div>{% endif %}
+        <div class="archive-source-note"><span class="archive-source-mark" aria-hidden="true">❧</span><p>Held in the archive</p><strong>{{ source }}</strong></div>
+        <a class="archive-glossary-link" href="/glossary">Explore the glossary <span aria-hidden="true">→</span></a>
+      </aside>
+      <div class="story-prose archive-story-prose story-sheet" id="story-prose" data-glossary-prose>
+        {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      </div>
+    </div>
+
+    {% if not full_reading and collection == "archive" %}
+    <aside class="archive-text-note story-provenance"><span aria-hidden="true">✧</span><p><strong>A recorded telling.</strong> The archive preserves this story as a summary and source note. We have not added details beyond the record.</p></aside>
+    {% endif %}
+
+    {% include "_story_interactions.html" %}
+
+    {% if collection == "rajatarangini" and story.sourceUrl is defined and story.sourceUrl %}
+    <aside class="archive-citation"><span class="icon-inline" data-icon="book-open"></span><p><strong>Reading the chronicle</strong><br>This adaptation follows the cited passage. Explore the source for its wider historical context.</p><a class="text-link" href="{{ story.sourceUrl }}" target="_blank" rel="noreferrer">Open cited source ↗</a></aside>
+    {% endif %}
+
+    {% if related_links %}
+    <section class="keep-reading-strip related-in-archive" aria-labelledby="related-in-archive-title">
+      <p class="eyebrow" id="related-in-archive-title">Related in the archive</p>
+      <div class="keep-reading-links">
+        {% for link in related_links %}
+        <a href="{{ link.href }}">{{ link.label }} <span aria-hidden="true">→</span></a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="keep-reading-strip" aria-labelledby="keep-reading-title">
+      <p class="eyebrow" id="keep-reading-title">Keep reading</p>
+      <div class="keep-reading-links">
+        <a href="/stories#folktales">More folktales <span aria-hidden="true">→</span></a>
+        <a href="/stories">More recorded stories <span aria-hidden="true">→</span></a>
+        <a href="/stories#interviews">Interviews <span aria-hidden="true">→</span></a>
+        <a href="/calendar">The calendar <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="archive-story-ending" aria-labelledby="archive-ending-title">
+      <div class="archive-ending-ornament" aria-hidden="true">❧</div>
+      <p class="eyebrow">The archive is still being written</p>
+      <h2 id="archive-ending-title">What story did your family carry?</h2>
+      <p>Every place has its own telling. Share a memory, a folktale, or the words you heard growing up, and help the next generation find it.</p>
+      <a class="button button-primary" href="/contribute">Add your own story <span aria-hidden="true">→</span></a>
+      <a href="/stories" class="archive-return-link">Return to the story collection</a>
+    </section>
+  </article>
+</main>
+{% endblock %}

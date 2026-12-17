@@ -1,0 +1,42 @@
+[Unit]
+Description=Satisar Archives web service
+Documentation=file:/srv/satisar/PRODUCTION.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=satisar
+Group=satisar
+WorkingDirectory=/srv/satisar
+
+# All configuration lives here, outside the code tree. Keep it root-owned 0600:
+# systemd reads it as root, then drops to the satisar user.
+EnvironmentFile=/etc/satisar/env
+
+# waitress, not the Flask dev server. Binds 127.0.0.1 only: Caddy is the sole
+# way in, so the app is never reachable directly from the internet.
+ExecStart=/srv/satisar/.venv/bin/python serve.py
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# --- Hardening ---------------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+# Created and owned by systemd; must match SATISAR_DATA_DIR in /etc/satisar/env.
+StateDirectory=satisar
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

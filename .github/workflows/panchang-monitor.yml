@@ -1,0 +1,63 @@
+name: Panchang monitor
+
+on:
+  schedule:
+    # Every Sunday, 02:30 UTC — 08:00 IST.
+    - cron: "30 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: panchang-monitor
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Swiss Ephemeris and live calendar audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install app dependencies and pyswisseph
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python -m pip install --disable-pip-version-check pyswisseph==2.10.3.2
+
+      - name: Compare 35 days against Swiss Ephemeris
+        id: ephemeris
+        continue-on-error: true
+        run: |
+          python tools/verify_panchang_ephemeris.py \
+            --days 35 \
+            --markdown-out "$RUNNER_TEMP/panchang-report.md"
+
+      - name: Check the live site
+        id: live
+        continue-on-error: true
+        run: |
+          python tools/check_live_calendar.py \
+            --base-url https://satisar-archives.onrender.com \
+            --markdown-out "$RUNNER_TEMP/live-report.md"
+
+      - name: Open or update the single panchang-audit issue
+        if: always()
+        env:
+          EPHEMERIS_OUTCOME: ${{ steps.ephemeris.outcome }}
+          LIVE_OUTCOME: ${{ steps.live.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/panchang_issue.sh

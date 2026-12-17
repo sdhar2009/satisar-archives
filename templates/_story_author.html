@@ -1,0 +1,17 @@
+{# One author line for story cards and the story sheet.
+
+   A handle-only story stores author_name as "@handle". Showing both fields
+   naively repeats the handle, so print the handle once and link it either way. #}
+{% macro story_author(story, link_class='') -%}
+{%- set handle = (story.author_handle or '')|trim|replace('@', '') -%}
+{%- set name = (story.author_name or 'Anonymous')|trim -%}
+{%- if handle -%}
+  {%- if name == '@' ~ handle or name == handle -%}
+    <a class="{{ link_class }}" href="{{ url_for('public_profile', handle=handle) }}">@{{ handle }}</a>
+  {%- else -%}
+    <a class="{{ link_class }}" href="{{ url_for('public_profile', handle=handle) }}">{{ name }}</a><span class="story-author-handle"> · @{{ handle }}</span>
+  {%- endif -%}
+{%- else -%}
+  {{ name }}
+{%- endif -%}
+{%- endmacro %}

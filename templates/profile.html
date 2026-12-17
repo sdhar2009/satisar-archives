@@ -1,0 +1,785 @@
+{% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
+{% from "_arrow.html" import arrow_out %}
+
+{% block title %}Your profile · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page profile-emerald">
+  <main class="profile-main">
+
+    <a class="tour-invite" href="/tour" data-tour-invite>
+      <span class="tour-invite-glyph" aria-hidden="true">◎</span>
+      <span class="tour-invite-copy">
+        <strong>Explore the website</strong>
+        <small>A page-by-page walkthrough of everything here — about three minutes, one page at a time.</small>
+      </span>
+      <span class="tour-invite-arrow" aria-hidden="true">→</span>
+    </a>
+
+    {# ------------------------------------------------------------------ #}
+    {# STATE A — GUEST: one 540px card, two tabs, nothing private on show  #}
+    {# ------------------------------------------------------------------ #}
+    {% if not profile %}
+    <div class="auth-split-layout">
+      <!-- Left: Archival Sanctuary Editorial Panel -->
+      <aside class="auth-heritage-panel" aria-label="About Satisar Archives">
+        <div class="heritage-crest">
+          <div class="crest-seal">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="crest-copy">
+            <span class="crest-eyebrow">Satisar Archives · Sacred Memory</span>
+            <h2 class="crest-title">A Living Kashmiri Repository</h2>
+          </div>
+        </div>
+
+        <div class="heritage-quote-card">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p class="heritage-vakh">Gash gov, magar zaan chhe rozan.</p>
+          <p class="heritage-trans">The light goes, but knowledge and ancestral memory remain.</p>
+        </div>
+
+        <p class="heritage-intro">
+          A community sanctuary safeguarding Kashmiri Pandit family histories, the Srinagar ritual jantri, and oral literature before they disappear from living memory.
+        </p>
+
+        <div class="heritage-pillars">
+          <div class="pillar-card">
+            <div class="pillar-glyph" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2c.5 2 2 3.5 2 5.5 0 2.2-1.8 4-4 4s-4-1.8-4-4c0-2 1.5-3.5 2-5.5 1 2 3 2 4 0z"/>
+                <path d="M4 14h16c0 4-3.5 7-8 7s-8-3-8-7z"/>
+                <path d="M12 14v7"/>
+              </svg>
+            </div>
+            <div class="pillar-text">
+              <strong>Living Jantri &amp; Family Tithis</strong>
+              <p>Herath, Navreh, and ancestral shradh dates tracked to Srinagar local solar IST, tied directly to your family circle.</p>
+            </div>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-glyph" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <line x1="9" y1="7" x2="15" y2="7"/>
+                <line x1="9" y1="11" x2="13" y2="11"/>
+              </svg>
+            </div>
+            <div class="pillar-text">
+              <strong>Oral Folktales &amp; Vatsun</strong>
+              <p>Preserve ancestral proverbs, dialect phrases, and evening stories passed down by elders across generations.</p>
+            </div>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-glyph" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 22 22 22 12 2"/>
+                <path d="M12 13v5"/>
+                <circle cx="12" cy="9" r="1"/>
+              </svg>
+            </div>
+            <div class="pillar-text">
+              <strong>Sacred Geography &amp; Shrines</strong>
+              <p>Anchor memories to ancestral roots — shrines, riverbanks, and historical habitations of the Kashmir Valley.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="heritage-privacy-shield">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>All memorial dates and personal notes stay private to your device by default.</span>
+        </div>
+      </aside>
+
+      <!-- Right: Form Card -->
+      <div class="auth-form-column">
+        <section class="guest-card" aria-labelledby="guest-title">
+      <header class="guest-head">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Join the archive</p>
+        <h1 class="page-title" id="guest-title">Create your space</h1>
+        <p class="page-lead">Reading, reacting and commenting stay open to everyone. A profile is what keeps your dates, follows and privacy choices with you — and it starts by confirming your email.</p>
+      </header>
+
+      <div class="auth-tabs" role="tablist" aria-label="Profile options" data-auth-tabs>
+        <button type="button" class="auth-tab is-active" role="tab" id="tab-create"
+                aria-selected="true" aria-controls="panel-create" data-auth-tab="create">Create Profile</button>
+        <button type="button" class="auth-tab" role="tab" id="tab-signin"
+                aria-selected="false" aria-controls="panel-signin" data-auth-tab="signin">Sign In</button>
+        <span class="auth-tab-glider" aria-hidden="true" data-tab-glider></span>
+      </div>
+
+      {% if error %}
+      <p class="form-banner is-error" role="alert">{{ error }}</p>
+      {% endif %}
+
+      {# ---- Tab 1: Create Profile (OTP verified before the row exists) ---- #}
+      <div class="auth-panel" id="panel-create" role="tabpanel" aria-labelledby="tab-create" data-auth-panel="create">
+        <form method="post" action="/profile" class="profile-form guest-form" data-register-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}" />{% endif %}
+
+          <label class="form-field">
+            <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Display name</span>
+            <input name="display_name" type="text" maxlength="60" required
+                   placeholder="How your name should appear" autocomplete="name" data-name-preview />
+          </label>
+
+          <label class="form-field">
+            <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>Username</span>
+            <input name="handle" type="text" maxlength="24" required
+                   placeholder="e.g. Meera Kaul" autocomplete="username" />
+            <small>Your username: the name you sign back in with, and the one the site shows publicly at /u/meera_kaul. Any name works — spaces and capitals are fine.</small>
+          </label>
+
+          <label class="form-field">
+            <span>Password</span>
+            <input name="password" type="password" minlength="12" maxlength="128" required
+                   autocomplete="new-password" />
+            <small>Use at least 12 characters. We save a protected version, not the password itself.</small>
+          </label>
+
+          <div class="verify-block" data-verify-block>
+            <div class="form-field">
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email address</span>
+              <span class="input-action-row">
+                <input name="email" type="email" maxlength="254" required
+                       placeholder="you@example.com" autocomplete="email"
+                       aria-label="Email address"
+                       value="{{ prefill_email }}" data-verify-email />
+                <button type="button" class="button button-verify" data-send-code>
+                  <span data-send-label>Send Verification Code</span>
+                </button>
+              </span>
+            </div>
+
+            <label class="form-field code-field" data-code-field hidden>
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit confirmation key</span>
+              <input name="verification_code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
+                     placeholder="••••••" autocomplete="one-time-code" class="code-input" data-verify-code />
+              <small data-code-hint>We emailed a key to this address. It is good for {{ verify_ttl_minutes }} minutes and is checked against the server before your profile is created.</small>
+            </label>
+
+            <p class="field-status" role="status" aria-live="polite" data-verify-status></p>
+          </div>
+
+          <label class="form-field">
+            <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>A line about you <small>optional</small></span>
+            <textarea name="bio" rows="2" maxlength="400" placeholder="Family from Habba Kadal; collecting wedding songs."></textarea>
+          </label>
+
+          <button class="button button-primary button-block" type="submit" data-register-submit>
+            <span data-register-label>Create my profile</span>
+          </button>
+          <p class="form-fineprint">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            No calendar tools, reminders or privacy switches until that key checks out — the form will not save without it.
+          </p>
+        </form>
+      </div>
+
+      {# ---- Tab 2: Sign In (existing member, binds this device) ---- #}
+      <div class="auth-panel" id="panel-signin" role="tabpanel" aria-labelledby="tab-signin" data-auth-panel="signin" hidden>
+          <p class="auth-panel-note">Enter your username, email or phone. We send a 6-digit key and this browser is bound to your profile — dates, follows and privacy choices come with it.</p>
+
+          <form class="signin-form" data-password-login-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label class="form-field">
+              <span>Username</span>
+              <input name="handle" type="text" maxlength="24" required autocomplete="username"
+                     placeholder="Your username, such as meera_kaul" />
+            </label>
+            <label class="form-field">
+              <span>Password</span>
+              <input name="password" type="password" maxlength="128" required autocomplete="current-password" />
+            </label>
+            <button class="button button-primary button-block" type="submit">Sign in</button>
+            <p class="form-status" role="status" aria-live="polite" data-password-login-status></p>
+          </form>
+          <p class="auth-panel-note">Or sign in with an email code:</p>
+
+        <form class="signin-form" data-auth-form novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="signin-step" data-auth-step="email">
+            <label class="form-field">
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>Username, email, or phone</span>
+              <input name="email" type="text" maxlength="254" required
+                     placeholder="@username, email, or phone" autocomplete="username" />
+            </label>
+            <button class="button button-primary button-block" type="submit">
+              <span data-auth-request-label>Send sign-in code</span>
+            </button>
+          </div>
+
+          <div class="signin-step" data-auth-step="code" hidden>
+            <p class="rail-note" data-auth-note></p>
+            <label class="form-field">
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit key</span>
+              <input name="code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" required
+                     placeholder="••••••" autocomplete="one-time-code" class="code-input" />
+            </label>
+            <button class="button button-primary button-block" type="submit">
+              <span data-auth-verify-label>Bind this device</span>
+            </button>
+            <button class="text-link auth-back" type="button" data-auth-back>← use a different identifier</button>
+          </div>
+
+          <p class="form-status" role="status" aria-live="polite" data-auth-status></p>
+        </form>
+      </div>
+    </section>
+      </div>
+    </div>
+{% else %}
+    {# ------------------------------------------------------------------ #}
+    {# STATE B — MEMBER: two columns — settings left, calendar right        #}
+    {# ------------------------------------------------------------------ #}
+    <div class="dashboard" data-profile-root>
+      <header class="dashboard-head">
+        {{ avatar(profile, 'avatar-xl') }}
+        <div class="dashboard-head-copy">
+          <p class="profile-greeting">Namaskar{% if profile.display_name and profile.display_name.split() %}, {{ profile.display_name.split()[0] }}{% endif %}</p>
+          <p class="eyebrow">Your space in the archive</p>
+          <h1 class="page-title">{{ profile.display_name }}</h1>
+          <p class="dashboard-meta">
+            <span class="handle-chip">@{{ profile.handle }}</span>
+            {% if profile.is_bound_here %}<span class="meta-note">Bound to this browser with your email key</span>{% endif %}
+          </p>
+          <div class="dashboard-preview">
+            <a class="button button-soft button-small" href="/u/{{ profile.handle }}" target="_blank" rel="noopener">See my public page <span aria-hidden="true">↗</span></a>
+            {% if next_url %}<a class="button button-soft button-small" href="{{ next_url }}">Return to the story <span aria-hidden="true">→</span></a>{% endif %}
+            <a class="button button-soft button-small" href="/rooms">Family rooms</a>
+            <a class="button button-soft button-small" href="{{ url_for('community') }}">Post to the community</a>
+            {# A quiet way out, right where a member looks for the rest of
+               their account controls. A real form, so it works without JS. #}
+            <form method="post" action="/api/auth/signout" class="header-signout-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="header-signout">Sign out</button>
+            </form>
+            {% if not profile.is_public %}<span class="dashboard-preview-note">Hidden for now — switch on “Public profile” in the privacy card to let others find you.</span>{% endif %}
+          </div>
+        </div>
+        <div class="dashboard-head-side">
+          {% if profile.email and profile.email_verified %}
+          <span class="profile-badge-pill badge-verified">✓ Email verified</span>
+          {% elif profile.email %}
+          <span class="profile-badge-pill badge-unverified">Email unverified</span>
+          {% endif %}
+          <p class="follow-stats"><a href="/u/{{ profile.handle }}/followers"><strong>{{ profile.followers }}</strong> {{ 'follower' if profile.followers == 1 else 'followers' }}</a> · <a href="/u/{{ profile.handle }}/following"><strong>{{ profile.following }}</strong> following</a></p>
+        </div>
+      </header>
+
+      {% if error %}
+      <p class="form-banner is-error" role="alert">{{ error }}</p>
+      {% endif %}
+      {% if saved and salutation %}
+      <p class="form-banner is-success" role="status"><span aria-hidden="true">🪔</span> {{ salutation }} Saved{% if profile.is_public %} · live at <a href="/u/{{ profile.handle }}">/u/{{ profile.handle }}</a>{% endif %}</p>
+      {% elif saved %}
+      <p class="form-banner is-success" role="status">Saved.</p>
+      {% endif %}
+
+      {# Four tabs, one form stack each. Every field, form id and data hook
+         from the single-scroll page is still here — nothing is re-created, only
+         grouped, so the server contract is untouched. #}
+      <nav class="profile-tabs" role="tablist" aria-label="Profile sections" data-profile-tabs>
+        <button type="button" class="profile-tab is-active" role="tab" id="profile-tab-overview"
+                aria-selected="true" aria-controls="profile-panel-overview" data-profile-tab="overview">Overview</button>
+        <button type="button" class="profile-tab" role="tab" id="profile-tab-settings" tabindex="-1"
+                aria-selected="false" aria-controls="profile-panel-settings" data-profile-tab="settings">Profile &amp; privacy</button>
+        <button type="button" class="profile-tab" role="tab" id="profile-tab-dates" tabindex="-1"
+                aria-selected="false" aria-controls="profile-panel-dates" data-profile-tab="dates">Dates &amp; privacy</button>
+        <button type="button" class="profile-tab" role="tab" id="profile-tab-security" tabindex="-1"
+                aria-selected="false" aria-controls="profile-panel-security" data-profile-tab="security">Security &amp; account</button>
+      </nav>
+
+      <div class="profile-panels">
+
+        {# ---------------------------- Tab 1: Overview ---------------------------- #}
+        <section class="profile-panel" id="profile-panel-overview" role="tabpanel"
+                 aria-labelledby="profile-tab-overview" data-profile-panel="overview">
+          <section class="saved-stories-panel" id="saved-stories" aria-labelledby="saved-stories-title">
+            <div class="saved-stories-heading"><div><p class="eyebrow">Your reading shelf</p><h2 id="saved-stories-title">Saved stories</h2></div><span class="saved-stories-count">{{ saved_stories|length }}</span></div>
+            {% if saved_stories %}
+            <div class="saved-stories-grid">
+              {% for item in saved_stories %}
+              <div class="saved-story-item">
+                <a class="saved-story-link" href="{{ item.href }}">
+                  <span class="saved-story-mark" aria-hidden="true">❧</span>
+                  <span><small>{{ item.collection }}</small><strong>{{ item.title }}</strong></span>
+                  <span class="saved-story-arrow" aria-hidden="true">{{ arrow_out(14) }}</span>
+                </a>
+                <form method="post" action="/profile/saved/remove" class="saved-story-remove-form" data-saved-remove>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="story_key" value="{{ item.key }}" />
+                  <button type="submit" class="saved-story-remove" aria-label="Remove {{ item.title }} from saved stories">Remove</button>
+                </form>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}<p class="saved-stories-empty">No saved stories yet. Open any story and press <strong>Save</strong> to keep it here.</p>{% endif %}
+          </section>
+
+          <section class="profile-card profile-quick-links" aria-labelledby="quick-links-title">
+            <p class="eyebrow">Quick links</p>
+            <h2 id="quick-links-title">Where to next</h2>
+            <div class="profile-quick-grid">
+              <a class="profile-quick-link" href="/calendar">
+                <span class="profile-quick-glyph" aria-hidden="true">☾</span>
+                <span class="profile-quick-copy"><strong>Open the calendar</strong><span>Today’s tithi and the ritual year</span></span>
+              </a>
+              <a class="profile-quick-link" href="/community">
+                <span class="profile-quick-glyph" aria-hidden="true">✳</span>
+                <span class="profile-quick-copy"><strong>The community table</strong><span>Post a memory, answer someone</span></span>
+              </a>
+              <a class="profile-quick-link" href="/rooms">
+                <span class="profile-quick-glyph" aria-hidden="true">⌂</span>
+                <span class="profile-quick-copy"><strong>Family rooms</strong><span>The circles you keep</span></span>
+              </a>
+            </div>
+          </section>
+        </section>
+
+        {# ------------------------ Tab 2: Profile & privacy ----------------------- #}
+        {# On a wide screen the left column holds both cards: the profile form and
+           password sign-in stack from the top, so the taller dates column on the
+           right can never open a gap between them. #}
+        <div class="profile-column">
+        <section class="profile-panel" id="profile-panel-settings" role="tabpanel"
+                 aria-labelledby="profile-tab-settings" data-profile-panel="settings">
+          <section class="profile-card" aria-labelledby="settings-title">
+            <p class="eyebrow">Step 1 · who you are</p>
+            <h2 id="settings-title">Profile &amp; privacy</h2>
+
+            {% if completeness %}
+            <div class="profile-completeness">
+              <div class="completeness-head"><span>Profile strength</span><strong>{{ completeness.done }}/{{ completeness.total }}</strong></div>
+              <div class="completeness-bar"><span style="width: {{ ((completeness.done * 100 / completeness.total) | round(0)) | int }}%"></span></div>
+              {% if completeness.missing %}<p class="completeness-hint">Next up: {{ completeness.missing | join(' · ') }}</p>{% endif %}
+            </div>
+            {% endif %}
+
+            {# Lives outside the settings form: HTML forms cannot nest. The
+               button below reaches it with its form attribute. #}
+            <form method="post" action="/profile/photo/remove" id="profile-photo-remove-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            </form>
+
+            <form method="post" action="/profile" class="profile-form" id="profile-settings-form" enctype="multipart/form-data" novalidate>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}" />{% endif %}
+
+              <div class="profile-avatar-row">
+                {{ avatar(profile, 'avatar-xl', 'data-avatar-preview') }}
+                <div class="avatar-picker" role="radiogroup" aria-label="Avatar colour">
+                  {% for color in avatar_colors %}
+                  <label class="avatar-swatch avatar-{{ color }}" title="{{ color }}">
+                    <input type="radio" name="avatar_color" value="{{ color }}" {{ 'checked' if profile.avatar_color == color }} data-avatar-choice />
+                    <span class="visually-hidden">{{ color }}</span>
+                  </label>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="profile-photo-field">
+                <span class="form-label" id="profile-photo-label">Profile photo <small>optional</small></span>
+                <div class="profile-photo-actions">
+                  <input class="visually-hidden" type="file" id="profile-photo-input"
+                         accept="image/jpeg,image/png,image/webp"
+                         data-avatar-input aria-labelledby="profile-photo-label" />
+                  <label class="button button-soft button-small" for="profile-photo-input" data-avatar-choose>{{ 'Replace photo' if profile.avatar_path else 'Add a photo' }}</label>
+                  <button type="button" class="button button-primary button-small profile-photo-save" data-avatar-save hidden>Save photo</button>
+                  <button type="submit" form="profile-photo-remove-form" class="profile-photo-remove" data-avatar-remove{% if not profile.avatar_path %} hidden{% endif %}>Remove photo</button>
+                  <input type="hidden" name="avatar_path" value="{{ profile.avatar_path or '' }}" data-avatar-path />
+                  <input class="visually-hidden" type="file" name="avatar_image" accept="image/webp" data-avatar-upload aria-hidden="true" tabindex="-1" />
+                </div>
+                <p class="field-hint">JPG, PNG or WebP up to 2 MB. Resized, converted to WebP and stripped of camera details. <strong>Profile photos are public</strong> — the photo bucket is public, so your picture shows on your profile and wherever your name appears.</p>
+                <p class="form-status" role="status" aria-live="polite" data-avatar-status></p>
+              </div>
+
+              <div class="form-row">
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Display name</span>
+                  <input name="display_name" type="text" maxlength="60" required value="{{ profile.display_name }}" data-name-preview />
+                </label>
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>Username</span>
+                  <input name="handle" type="text" maxlength="24" required value="{{ profile.handle }}" />
+                  <small>Your username — you sign in with it, and it shows publicly as @{{ profile.handle }} at /u/{{ profile.handle }}. Spaces and capitals are fine.</small>
+                </label>
+              </div>
+
+              <label class="form-field">
+                <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>A line about you</span>
+                <textarea name="bio" rows="2" maxlength="400" placeholder="Family from Habba Kadal; collecting wedding songs.">{{ profile.bio or '' }}</textarea>
+              </label>
+
+              <div class="form-row">
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Location <small>optional</small></span>
+                  <input name="location" type="text" maxlength="160" value="{{ profile.location or '' }}" placeholder="Srinagar" />
+                </label>
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg>Family name <small>optional</small></span>
+                  <input name="family_name" type="text" maxlength="160" value="{{ profile.family_name or '' }}" placeholder="The Dhar family of Jawahar Nagar" />
+                </label>
+              </div>
+
+              <div class="form-row form-row-heritage">
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.2 6.2L21 11l-5.4 4 1.2 6.4L12 18l-4.8 3.4L8.4 15 3 11l6.8-1.8z"/></svg>Gotra <small>optional</small></span>
+                  <input name="gotra" type="text" maxlength="80" value="{{ profile.gotra or '' }}" placeholder="Kashkawan, Dattatreya, Bharadwaj…" />
+                </label>
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20"/><path d="M12 7l-5 3"/><path d="M12 7l5 3"/></svg>Bhairav <small>optional</small></span>
+                  <input name="bhairav" type="text" maxlength="80" value="{{ profile.bhairav or '' }}" placeholder="The Bhairav your family keeps, such as Batuk Bhairav" />
+                </label>
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20"/><path d="M5 9h14"/><path d="M12 2a15 15 0 0 1 0 20"/></svg>Isht Devi / Devta <small>optional</small></span>
+                  <input name="isht_deity" type="text" maxlength="80" value="{{ profile.isht_deity or '' }}" placeholder="Sharika Bhagawati, Kheer Bhawani, Zyeshtha Devi…" />
+                </label>
+                <label class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22c4 0 6-2.5 6-6 0-4-6-14-6-14S6 12 6 16c0 3.5 2 6 6 6z"/></svg>Kuldevi / Kuldevta <small>optional</small></span>
+                  <input name="kuldevi" type="text" maxlength="80" value="{{ profile.kuldevi or '' }}" placeholder="The deity of your house — Ragnya Devi, Jwala Ji…" />
+                </label>
+              </div>
+
+              {# Optional links stay folded away: they never bloat the form a
+                 member fills in once, and each value is normalised to https. #}
+              <details class="more-details social-details">
+                <summary><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20"/><path d="M12 2a15 15 0 0 0 0 20"/></svg>Social links <small>optional</small></summary>
+                <div class="more-details-body">
+                  <p class="field-hint">A handle like <strong>@yourname</strong> or a full link both work. Every address is upgraded to https:// and checked before it is saved — nothing else is accepted.</p>
+                  <div class="form-row">
+                    <label class="form-field">
+                      <span>LinkedIn</span>
+                      <input name="social_linkedin" type="text" maxlength="300" value="{{ profile.social_links_map.linkedin or '' }}" placeholder="linkedin.com/in/your-name" autocomplete="off" />
+                    </label>
+                    <label class="form-field">
+                      <span>Instagram</span>
+                      <input name="social_instagram" type="text" maxlength="300" value="{{ profile.social_links_map.instagram or '' }}" placeholder="@yourhandle" autocomplete="off" />
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-field">
+                      <span>Medium</span>
+                      <input name="social_medium" type="text" maxlength="300" value="{{ profile.social_links_map.medium or '' }}" placeholder="@yourhandle" autocomplete="off" />
+                    </label>
+                    <label class="form-field">
+                      <span>X / Twitter</span>
+                      <input name="social_x" type="text" maxlength="300" value="{{ profile.social_links_map.x or '' }}" placeholder="@yourhandle" autocomplete="off" />
+                    </label>
+                  </div>
+                  <label class="form-field">
+                    <span>Personal website or blog</span>
+                    <input name="social_website" type="text" maxlength="300" value="{{ profile.social_links_map.website or '' }}" placeholder="yourname.com" autocomplete="off" />
+                  </label>
+                </div>
+              </details>
+
+              <div class="verify-block" data-verify-block>
+                <div class="form-field">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email address</span>
+                  <span class="input-action-row">
+                    <input name="email" type="email" maxlength="254" value="{{ profile.email or '' }}"
+                           placeholder="you@example.com" autocomplete="email"
+                           aria-label="Email address" data-verify-email />
+                    <button type="button" class="button button-verify" data-send-code>
+                      <span data-send-label>Send Verification Code</span>
+                    </button>
+                  </span>
+                  <small>{{ 'Confirmed — the key is only needed if you change this address.' if profile.email and profile.email_verified else 'Changing or adding an address needs a fresh 6-digit key.' }}</small>
+                </div>
+
+                <label class="form-field code-field" data-code-field hidden>
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit confirmation key</span>
+                  <input name="verification_code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
+                         placeholder="••••••" autocomplete="one-time-code" class="code-input" data-verify-code />
+                  <small data-code-hint>Enter the key we emailed you to confirm the change.</small>
+                </label>
+                <p class="field-status" role="status" aria-live="polite" data-verify-status></p>
+              </div>
+
+              <details class="more-details">
+                <summary><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>More details — birthday, phone, archive access</summary>
+                <div class="more-details-body">
+                  <div class="form-row">
+                    <label class="form-field">
+                      <span>Birthday <small>month and day</small></span>
+                      <input name="birthday" type="date" value="{{ ('2000-' ~ profile.birthday) if profile.birthday else '' }}" data-birthday-field />
+                      <small>Only the month and day are kept, and they stay private unless you allow them below.</small>
+                    </label>
+                    <label class="form-field">
+                      <span>Phone <small>private, used for account lookup</small></span>
+                      <input name="phone" type="tel" maxlength="20" value="{{ profile.phone or '' }}" placeholder="+91 98765 43210" />
+                    </label>
+                  </div>
+                  <label class="form-field">
+                    <span>Archive access</span>
+                    <select name="archive_access">
+                      {% for key, reason in public_reasons.items() %}
+                      <option value="{{ key }}" {{ 'selected' if profile.archive_access == key }}>{{ reason }}</option>
+                      {% endfor %}
+                    </select>
+                    <small>A quiet record of what this profile is allowed to do — the archive honours it as features grow.</small>
+                  </label>
+                </div>
+              </details>
+
+              {# The primary save sits above the switches, not below them: a member
+                 who fills in her name should meet the button before the long list
+                 of privacy rows, and the switches below save themselves anyway. #}
+              <div class="profile-save-row">
+                <button class="button button-primary" type="submit"><span data-save-label>Save profile</span></button>
+                <p class="form-status" role="status" aria-live="polite" data-save-status></p>
+              </div>
+
+            </form>
+          </section>
+
+          {# Password sign-in is the second card of this same column. #}
+          <section class="profile-panel" id="profile-panel-security" role="tabpanel"
+                   aria-labelledby="profile-tab-security" data-profile-panel="security">
+            <section class="profile-card" aria-labelledby="password-title">
+              <p class="eyebrow">Signing in</p>
+              <h2 id="password-title">Password sign-in</h2>
+              <form class="profile-form password-settings-form" data-password-settings-form>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                {% if has_password %}
+                <label class="form-field"><span>Current password</span><input name="current_password" type="password" maxlength="128" autocomplete="current-password" required /></label>
+                {% else %}
+                <p class="form-fineprint">You can add a password after signing in with your email code.</p>
+                {% endif %}
+                <label class="form-field"><span>New password</span><input name="new_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /><small>Use at least 12 characters.</small></label>
+                <button class="button button-soft" type="submit">{{ 'Change password' if has_password else 'Add password' }}</button>
+                <p class="form-status" role="status" aria-live="polite" data-password-settings-status></p>
+              </form>
+            </section>
+          </section>
+        </div>
+
+        {# ---------------------- Tab 3: Dates & reminders ------------------------ #}
+        <section class="profile-panel" id="profile-panel-dates" role="tabpanel"
+                 aria-labelledby="profile-tab-dates" data-profile-panel="dates">
+          <div class="dashboard-grid">
+            <div class="dashboard-col">
+              <section class="profile-card" id="dates" aria-labelledby="dates-title" data-dates-manager data-upcoming='{{ profile.upcoming | tojson }}'>
+                <p class="eyebrow">Yours alone until you share them</p>
+                <h2 id="dates-title">Your calendar &amp; dates</h2>
+                <p class="rail-note">Birthdays, anniversaries and memorial days. They sit private by default and only surface on your public page if you allow it.</p>
+
+                <form class="date-form" data-date-form>
+                  <label class="form-field">
+                    <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>What is it?</span>
+                    <input name="title" type="text" maxlength="80" required placeholder="Nani's birthday" />
+                  </label>
+                  <div class="form-row">
+                    <label class="form-field">
+                      <span>Month</span>
+                      <select name="month" required>
+                        {% for m in range(1, 13) %}<option value="{{ m }}" {{ 'selected' if m == 9 }}>{{ ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1] }}</option>{% endfor %}
+                      </select>
+                    </label>
+                    <label class="form-field">
+                      <span>Day</span>
+                      <input name="day" type="number" min="1" max="31" required value="14" />
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-field">
+                      <span>Year <small>optional</small></span>
+                      <input name="year" type="number" min="1900" max="2100" placeholder="1948" />
+                    </label>
+                    <label class="form-field">
+                      <span>Remind me</span>
+                      <select name="days_before">
+                        <option value="1">1 day before</option>
+                        <option value="3">3 days before</option>
+                        <option value="7">A week before</option>
+                        <option value="0">On the day</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="consent-field consent-compact">
+                    <span>Show this date publicly on my profile</span>
+                    <input type="checkbox" name="is_public" />
+                  </label>
+                  <button class="button button-primary button-small" type="submit"><span data-date-submit-label>Add the date</span></button>
+                  <p class="form-status" role="status" aria-live="polite" data-date-status></p>
+                </form>
+
+                <div class="upcoming-list" data-upcoming-list>
+                  {% if profile.upcoming %}
+                  {% for d in profile.upcoming %}
+                  {# Each reminder carries the lunar register of its own date, so the
+                     column reads as a sequence of moons rather than a list. #}
+                  {% set paksha = (d.tithi.paksha if d.tithi else '')|lower %}
+                  <div class="upcoming-item{% if 'shukla' in paksha %} is-shukla{% elif 'krishna' in paksha %} is-krishna{% endif %}" data-date-id="{{ d.id }}">
+                    <div class="upcoming-when {% if d.days_until <= d.days_before %}is-due{% endif %}">
+                      <strong>{{ d.days_until == 0 and 'Today' or (d.days_until == 1 and 'Tomorrow' or d.days_until ~ ' days') }}</strong>
+                      <span>{{ d.date_label }}</span>
+                    </div>
+                    <div class="upcoming-what">
+                      <strong>{{ d.title }}</strong>
+                      <span>{{ 'reminders on' if d.remind else 'no reminders' }}{{ ' · public' if d.is_public }}</span>
+                      {% if d.tithi %}<span class="upcoming-lunar">{{ d.tithi.tithi_name }} · {{ 'waxing' if 'shukla' in paksha else 'waning' }}</span>{% endif %}
+                    </div>
+                    <button class="upcoming-remove" type="button" data-date-remove="{{ d.id }}" aria-label="Remove {{ d.title }}">×</button>
+                  </div>
+                  {% endfor %}
+                  {% else %}
+                  <p class="rail-empty" data-upcoming-empty>No dates yet — add the first one above.</p>
+                  {% endif %}
+                </div>
+              </section>
+            </div>
+
+            <div class="dashboard-col dashboard-col-side">
+              <section class="profile-card" aria-labelledby="reminders-title" data-reminders-panel>
+                <p class="eyebrow">Only when something is due</p>
+                <h2 id="reminders-title">Reminders &amp; notifications</h2>
+
+                <form method="post" action="/profile" class="reminders-form" data-reminders-form>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <label class="consent-field">
+                    <span><strong>Daily digest by email</strong><small>One email at 9am IST, and only when a date is coming up.</small></span>
+                    <input type="checkbox" name="email_reminders" value="1" {{ 'checked' if profile.email_reminders }} data-digest-toggle /><input type="hidden" name="email_reminders" value="0" />
+                  </label>
+                  <button class="button button-primary button-small" type="submit"><span data-reminders-label>Save reminder settings</span></button>
+                  <p class="form-status" role="status" aria-live="polite" data-reminders-status></p>
+                </form>
+
+                <div class="reminders-actions">
+                  <button type="button" class="button button-soft button-small" data-enable-notifications><span class="icon-inline" data-icon="bell"></span> Enable browser reminders</button>
+                  <button type="button" class="button button-soft button-small" data-test-reminder>Show a sample</button>
+                  <button type="button" class="button button-soft button-small" data-digest-test><span data-digest-label>Preview my digest</span></button>
+                </div>
+                <div class="reminders-due" data-reminders-due></div>
+              </section>
+
+              {# Privacy lives on the right, one card of its own: every switch
+                 saves itself, and a reader without JavaScript posts this small
+                 form instead. Field names, ids and the CSRF token are the ones
+                 the rest of the page always used. #}
+              <section class="profile-card privacy-card" id="privacy" aria-labelledby="privacy-title">
+                <p class="eyebrow">You decide what is seen</p>
+                <h2 id="privacy-title"><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Privacy, field by field</h2>
+                <p class="rail-note">Each switch saves the moment you flip it.<noscript> On a browser without scripts, change the switches and press Save privacy.</noscript></p>
+                <form method="post" action="/profile" class="privacy-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <div class="privacy-block" aria-labelledby="privacy-title">
+                    {# The hidden 0 after each switch guarantees an unchecked box still
+                       reaches the server — absent would mean "leave as it is". #}
+                    <label class="consent-field">
+                      <span><strong>Public profile</strong><small>Off means only you and the archive desk see anything.</small></span>
+                      <input type="checkbox" name="is_public" value="1" {{ 'checked' if profile.is_public }} /><input type="hidden" name="is_public" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span>Show location publicly</span>
+                      <input type="checkbox" name="show_location" value="1" {{ 'checked' if profile.show_location }} /><input type="hidden" name="show_location" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span>Show family name publicly</span>
+                      <input type="checkbox" name="show_family_name" value="1" {{ 'checked' if profile.show_family_name }} /><input type="hidden" name="show_family_name" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span><strong>Show gotra publicly</strong><small>Off keeps it on your private profile only.</small></span>
+                      <input type="checkbox" name="show_gotra" value="1" {{ 'checked' if profile.show_gotra }} /><input type="hidden" name="show_gotra" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span><strong>Show bhairav publicly</strong><small>Off keeps it on your private profile only.</small></span>
+                      <input type="checkbox" name="show_bhairav" value="1" {{ 'checked' if profile.show_bhairav }} /><input type="hidden" name="show_bhairav" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span><strong>Show Isht Devi / Devta publicly</strong><small>Off keeps it on your private profile only, and it is never matched in member search.</small></span>
+                      <input type="checkbox" name="show_isht_deity" value="1" {{ 'checked' if profile.show_isht_deity }} /><input type="hidden" name="show_isht_deity" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span><strong>Show kuldevi publicly</strong><small>Off keeps it on your private profile only, and it is never matched in member search.</small></span>
+                      <input type="checkbox" name="show_kuldevi" value="1" {{ 'checked' if profile.show_kuldevi }} /><input type="hidden" name="show_kuldevi" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span><strong>Show social links publicly</strong><small>Off hides the link pills on your public page.</small></span>
+                      <input type="checkbox" name="show_social_links" value="1" {{ 'checked' if profile.show_social_links }} /><input type="hidden" name="show_social_links" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span>Show birthday (day &amp; month) publicly</span>
+                      <input type="checkbox" name="show_birthday" value="1" {{ 'checked' if profile.show_birthday }} /><input type="hidden" name="show_birthday" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span>Show email publicly</span>
+                      <input type="checkbox" name="show_email" value="1" {{ 'checked' if profile.show_email }} /><input type="hidden" name="show_email" value="0" />
+                    </label>
+                    <label class="consent-field">
+                      <span>Show my personal dates on my public page</span>
+                      <input type="checkbox" name="show_dates_publicly" value="1" {{ 'checked' if profile.show_dates_publicly }} /><input type="hidden" name="show_dates_publicly" value="0" />
+                    </label>
+                  </div>
+                  <noscript>
+                  <button class="button button-soft button-small privacy-save-fallback" type="submit">Save privacy</button>
+                  </noscript>
+                </form>
+              </section>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      {# A full-width strip closes the dashboard: the ordinary actions on the
+         left, the irreversible one on the right, drawn quietly. #}
+      <section class="account-actions-card account-strip" aria-label="Account and session">
+        <div class="account-actions-copy">
+          <p class="eyebrow">Account &amp; Data</p>
+          <p class="account-actions-note">Signing out releases this browser while preserving your account. Deletion permanently erases your profile, dates, and all stored data.</p>
+        </div>
+        <div class="account-actions-buttons">
+          <button class="button button-soft" type="button" data-signout>Sign out</button>
+          <form method="post" action="/profile/delete" class="danger-form"
+                data-delete-form
+                data-confirm="Permanently delete your profile? Your handle, personal dates, and all account data will be completely erased. This cannot be undone.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="button button-danger" data-busy-label="Deleting…">Delete profile permanently</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    {# The cropper sits outside every form: it submits nothing, and its buttons
+       must never trigger "Save profile". Escape closes it natively. #}
+    <dialog class="avatar-cropper" data-avatar-cropper aria-labelledby="avatar-cropper-title">
+      <div class="avatar-cropper-body">
+        <h2 class="avatar-cropper-title" id="avatar-cropper-title">Frame your photo</h2>
+        <p class="avatar-cropper-hint" id="avatar-cropper-hint">Drag the photo to move it, and use the slider to zoom. The circle is what members will see.</p>
+        <div class="avatar-cropper-stage" data-avatar-crop-stage aria-describedby="avatar-cropper-hint">
+          <img class="avatar-cropper-image" data-avatar-crop-image alt="The photo you chose, inside the circular frame." />
+          <span class="avatar-cropper-ring" aria-hidden="true"></span>
+        </div>
+        <label class="avatar-cropper-zoom">
+          <span>Zoom</span>
+          <input type="range" min="1" max="3" step="0.01" value="1" data-avatar-zoom aria-label="Zoom the photo" />
+        </label>
+        <p class="form-status" role="status" aria-live="polite" data-avatar-crop-status></p>
+        <div class="avatar-cropper-actions">
+          <button type="button" class="button button-soft button-small" data-avatar-cancel>Cancel</button>
+          <button type="button" class="button button-primary button-small" data-avatar-apply>Apply crop</button>
+        </div>
+      </div>
+    </dialog>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+{% if profile %}<a href="/calendar" class="text-link">Open the calendar <span aria-hidden="true">→</span></a>
+{% else %}<a href="/folktales" class="text-link">Browse the story archive <span aria-hidden="true">→</span></a>{% endif %}
+{% endblock %}

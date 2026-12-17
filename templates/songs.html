@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Kashmiri Songs, Bhajans & Chants · Satisar Archives{% endblock %}
+{% block meta_description %}Traditional Kashmiri songs, wedding verses, bhajans and chants with Romanized lyrics, English meanings and cultural context.{% endblock %}
+
+{% block body %}
+<div class="site-page songs-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero songs-hero">
+        <p class="eyebrow">Songs &amp; Chants · {{ songs|length }} entr{{ 'y' if songs|length == 1 else 'ies' }}</p>
+        <h1 class="page-title">Words that are sung, not only said.</h1>
+        <p class="page-lead">Traditional Kashmiri folk songs, rhymes, wedding verses and devotional chants, kept with a line-by-line English meaning and the cultural context of when each one is sung.</p>
+        <p class="songs-spelling-note">Romanized Kashmiri spellings here follow everyday spoken pronunciation. They vary across families and regions, and a family version belongs in the archive too.</p>
+      </section>
+
+      <div class="songs-tools">
+        <div class="songs-filters" role="group" aria-label="Filter songs by category">
+          {% for category in categories %}
+          <button type="button" class="filter-chip{{ ' is-active' if loop.first }}" data-song-filter="{{ category }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ category }}</button>
+          {% endfor %}
+        </div>
+        <p class="archive-count" aria-live="polite"><span data-song-count>{{ songs|length }}</span> song{{ 's' if songs|length != 1 }}</p>
+      </div>
+
+      <div class="story-editorial-grid songs-grid">
+        {% for song in songs %}
+        <article class="story-editorial-card song-card" data-song data-song-category="{{ song.category }}">
+          <div class="story-card-top">
+            <p class="story-card-kicker">{{ song.when_sung }}</p>
+            <span class="story-card-index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+          </div>
+          {% if song.status == "draft" %}<p class="song-draft-badge">Draft placeholder</p>{% endif %}
+          <h2 class="story-card-title"><a href="/songs/{{ song.slug }}">{{ song.title }}</a></h2>
+          <p class="story-card-subtitle">{{ song.subtitle }}</p>
+          <p class="story-card-excerpt">{{ song.excerpt }}</p>
+          <div class="story-card-footer">
+            <p class="story-card-meta">{{ song.attribution }}</p>
+            <a class="story-card-action" href="/songs/{{ song.slug }}">Read the song <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="empty-archive" data-song-empty hidden>
+        <span class="empty-mark" aria-hidden="true">♪</span>
+        <div class="empty-copy">
+          <h2>No songs in that category yet</h2>
+          <p>Choose “All songs”, or contribute the version your family remembers.</p>
+          <button type="button" class="text-link" data-song-clear>Clear filters →</button>
+        </div>
+      </div>
+
+      <section class="section section-border songs-invite">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A family version</p>
+            <h2 class="section-title">A song changes as it is carried.</h2>
+          </div>
+          <p class="section-description">If a relative sings one differently, that version matters too. Share the words you heard and the occasion they belonged to.</p>
+        </div>
+        <a class="button button-primary" href="/contribute">Share a song or chant <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/folktales" class="text-link">Explore the story archive →</a>
+{% endblock %}

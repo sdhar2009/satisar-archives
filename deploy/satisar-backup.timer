@@ -1,0 +1,13 @@
+[Unit]
+Description=Satisar Archives daily backup timer
+Documentation=file:/srv/satisar/PRODUCTION.md
+
+[Timer]
+# 04:15 UTC, comfortably after the 03:30 UTC digest, so a busy morning never
+# overlaps the copy. Persistent=true catches up after downtime.
+OnCalendar=*-*-* 04:15:00 UTC
+Persistent=true
+Unit=satisar-backup.service
+
+[Install]
+WantedBy=timers.target

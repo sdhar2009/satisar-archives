@@ -1,0 +1,38 @@
+{% macro day_grid(days, month, month_name, weekdays, first_weekday, current_year=2026) %}
+<div class="weekdays" aria-hidden="true">
+  {% for day in weekdays %}<span>{{ day }}</span>{% endfor %}
+</div>
+<div class="calendar-grid" data-calendar-grid>
+  {% for _ in range(first_weekday) %}<div class="calendar-empty" aria-hidden="true"></div>{% endfor %}
+  {% for entry in days %}
+  {% set p = (entry.data.paksha or "") | lower %}
+  {% set l = (entry.data.lunarDay or "") | lower %}
+  {% set illum = entry.data.illumination if entry.data.illumination is defined else (entry.illumination if entry.illumination is defined else "") %}
+  <a class="day-cell{% if entry.is_today %} is-today{% endif %}{% if entry.is_selected %} is-selected{% endif %}{% if "shukla" in p %} is-shukla{% elif "krishna" in p %} is-krishna{% endif %}{% if "purnima" in l or "punim" in l %} is-purnima{% elif "amavasya" in l or "mavas" in l %} is-amavasya{% endif %}{% if entry.data.panchak %} is-panchak{% endif %}{% if entry.data.isAdhik %} has-adhik{% endif %}{% if entry.data.observance %} has-observance{% endif %}"
+     href="/calendar?year={{ current_year }}&month={{ month }}&date={{ entry.key }}"
+     data-day-key="{{ entry.key }}"
+     aria-pressed="{{ "true" if entry.is_selected else "false" }}"
+     aria-label="{{ month_name }} {{ entry.day }}, {{ entry.data.paksha }} paksha, {{ entry.data.lunarDay }}{% if illum %} ({{ illum }}% illuminated){% endif %}{% if entry.data.observance %}, {{ entry.data.observance }}{% endif %}{% if entry.data.isAdhik %}, Adhik month{% endif %}">
+    <span class="day-cell-head">
+      <span class="day-number">{{ entry.day }}</span>
+      <span class="day-moon-glyph" title="{{ entry.data.paksha }} {{ entry.data.lunarDay }}{% if illum %} · {{ illum }}% illuminated{% endif %}">
+        {% if entry.data.moonSvg %}
+          {{ entry.data.moonSvg | safe }}
+        {% elif entry.moonSvg %}
+          {{ entry.moonSvg | safe }}
+        {% endif %}
+      </span>
+      {% if entry.is_today %}<span class="day-today-mark" title="Today"></span>{% endif %}
+    </span>
+    <span class="day-tithi"><span class="day-paksha">{{ entry.data.paksha }} · </span>{{ entry.data.lunarDay }}{% if entry.data.isAdhik %} (Adhik){% endif %}</span>
+    <span class="day-badges" aria-hidden="true">
+      {% if entry.data.isAdhik %}<span class="badge-dot is-adhik" title="Adhik month"></span>{% endif %}
+      {% if "purnima" in l or "punim" in l %}<span class="badge-dot is-purnima" title="Purnima"></span>{% elif "amavasya" in l or "mavas" in l %}<span class="badge-dot is-amavasya" title="Amavasya"></span>{% endif %}
+      {% if entry.data.panchak %}<span class="badge-dot is-panchak" title="Panchak"></span>{% endif %}
+      {% if entry.data.observance %}<span class="badge-dot is-observance" title="{{ entry.data.observance }}"></span>{% endif %}
+    </span>
+    {% if entry.data.observance %}<span class="day-event">{{ entry.data.observance }}</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% endmacro %}

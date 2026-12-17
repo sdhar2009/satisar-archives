@@ -1,0 +1,47 @@
+{% macro detail_panel(selected, selected_day, selected_parts, selected_label, selected_is_adhik, personal_dates, panchang_url, september_panchang_url, community_calendar_url) -%}
+{% if not selected %}
+<div class="calendar-empty-state"><div><span class="empty-mark" aria-hidden="true">☾</span><h3>Choose a day</h3><p>Select a date to see the tithi, paksha, lunar month, observance and sourced Panchang details.</p></div></div>
+{% else %}
+<div class="detail-header">
+  <p class="eyebrow">Selected date · Srinagar, india</p>
+  <h2 class="detail-date">{{ selected_label }}</h2>
+  <p class="detail-subtitle">Local Panchang times are shown in India Standard Time (IST).</p>
+  {% if selected_is_adhik %}<span class="adhik-chip" title="Intercalary lunar month">Adhik month</span>{% endif %}
+</div>
+{% if selected_day %}
+  <p class="details-note"><strong>Computed for Srinagar:</strong> the tithi, paksha, month and nakshatra below are calculated from the true lunar and solar positions at Srinagar sunrise (IST). Family and local practice can differ by a day.</p>
+  <div class="detail-grid">
+    <div class="detail-item"><div class="detail-label">Tithi</div><div class="detail-value">{{ selected_day.tithi }}</div></div>
+    <div class="detail-item"><div class="detail-label">Lunar day</div><div class="detail-value">{{ selected_day.lunarDay or "Not listed" }}</div></div>
+    <div class="detail-item"><div class="detail-label">Paksha</div><div class="detail-value">{{ selected_day.paksha or selected_parts.paksha or "Not listed" }}</div></div>
+    <div class="detail-item"><div class="detail-label">Lunar month</div><div class="detail-value">{{ selected_day.lunarMonth or selected_parts.lunarMonth or "Not listed" }}{% if selected_is_adhik %} <em>(Adhik)</em>{% endif %}</div></div>
+    {% if selected_day.nakshatra %}<div class="detail-item"><div class="detail-label">Nakshatra</div><div class="detail-value">{{ selected_day.nakshatra }}{% if selected_day.nakshatraEnd %} <span class="metric-sub">until {{ selected_day.nakshatraEnd }}</span>{% endif %}</div></div>{% endif %}
+    {% if selected_day.panchak %}<div class="detail-item"><div class="detail-label">Panchak</div><div class="detail-value">Active (Dhanishta to Revati)</div></div>{% endif %}
+    {% if selected_day.yoga %}<div class="detail-item"><div class="detail-label">Yoga</div><div class="detail-value">{{ selected_day.yoga }}</div></div>{% endif %}
+    {% if selected_day.karana %}<div class="detail-item"><div class="detail-label">Karana</div><div class="detail-value">{{ selected_day.karana }}</div></div>{% endif %}
+    {% if selected_day.sunrise %}<div class="detail-item"><div class="detail-label">Sunrise</div><div class="detail-value">{{ selected_day.sunrise }}</div></div>{% endif %}
+    {% if selected_day.sunset %}<div class="detail-item"><div class="detail-label">Sunset</div><div class="detail-value">{{ selected_day.sunset }}</div></div>{% endif %}
+  </div>
+  {% if selected_day.observance %}<div class="observance-card"><span class="detail-label">Observance</span><p>{{ selected_day.observance }}</p></div>{% endif %}
+  {% if selected_day.tithiTiming %}<p class="details-note"><strong>Tithi timing:</strong> {{ selected_day.tithiTiming }}</p>{% endif %}
+  {% if selected_day.significance %}<p class="details-note"><strong>Significance:</strong> {{ selected_day.significance }}</p>{% endif %}
+  {% if selected_day.customs %}<p class="details-note"><strong>Customs:</strong> {{ selected_day.customs }}</p>{% endif %}
+
+  {% if personal_dates %}
+  <div class="personal-dates-card">
+    <span class="detail-label">Your dates on this day</span>
+    {% for pd in personal_dates %}
+    <p class="personal-date-row"><strong>{{ pd.title }}</strong>{% if pd.notes %} — {{ pd.notes }}{% endif %}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <p class="details-note">
+    Computed for Srinagar sunrise in IST. A festival kept at night can show the previous tithi in the sunrise column; the observance note says which rule was used. Traditions may vary between families.
+  </p>
+{% else %}
+  <p class="details-note">No calendar entry is listed for this date yet.</p>
+{% endif %}
+<p class="details-note">Sources: <a href="{{ panchang_url }}" target="_blank" rel="noreferrer">Drik Panchang for Srinagar</a> · <a href="{{ september_panchang_url }}" target="_blank" rel="noreferrer">Srinagar September Panchang</a> · <a href="{{ community_calendar_url }}" target="_blank" rel="noreferrer">Kashmiri Hindu Calendar 2026–27</a>.</p>
+{% endif %}
+{%- endmacro %}

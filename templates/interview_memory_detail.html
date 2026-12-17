@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_arrow.html" import arrow_out %}
+
+{% block title %}{{ memory.title | truncate(44, true, '…') }} · Memories of home{% endblock %}
+{% block meta_description %}{{ (memory.excerpt or memory.title or '')[:152] }}{% endblock %}
+{% block og_description %}{{ (memory.excerpt or memory.title or '')[:200] }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ base_url }}/og/interview/{{ memory.slug }}.png{% endblock %}
+
+{% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ memory.title | tojson }},
+  "description": {{ memory.subtitle | tojson }},
+  "author": {"@type": "Person", "name": {{ memory.byline | tojson }}},
+  {% if memory.interviewer %}"contributor": {"@type": "Person", "name": {{ memory.interviewer | tojson }}},
+  {% endif %}"publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
+  "mainEntityOfPage": {{ (base_url ~ request.path) | tojson }},
+  "image": {{ (base_url ~ '/og/interview/' ~ memory.slug ~ '.png') | tojson }}
+}
+</script>
+{% endblock %}
+
+{% block body %}
+<main class="site-page archive-story-page interview-memory-page">
+  <article class="site-shell archive-reading-shell">
+    <nav class="archive-story-breadcrumb" aria-label="Breadcrumb">
+      <a href="/stories">Stories</a><span aria-hidden="true">/</span><a href="/stories#interviews">Interviews</a><span aria-hidden="true">/</span><span class="archive-story-breadcrumb-current" aria-current="page">Memories of home</span>
+    </nav>
+
+    <header class="archive-story-header interview-memory-header">
+      <div class="archive-story-kicker"><span class="archive-seal" aria-hidden="true">❧</span><span>From a family interview</span></div>
+      <p class="eyebrow">{{ memory.place }} <span aria-hidden="true">·</span> Living memory</p>
+      <h1 class="archive-story-title">{{ memory.title }}</h1>
+      <p class="archive-story-deck">{{ memory.subtitle }}</p>
+      {% set reading_minutes = ((memory.paragraphs|join(' ')).split()|length // 180 + 1) %}
+      <div class="archive-story-meta"><span>Interview based telling</span><span>As told by {{ memory.byline }}</span>{% if memory.interviewer %}<span class="interview-meta-credit">Interviewed by {{ memory.interviewer }}</span>{% endif %}<span>{{ reading_minutes }} min read</span></div>
+    </header>
+
+    {# The themes are already listed in the sidebar; the hero does not repeat
+       them. The reading strip sits right above the sheet. #}
+    {% set hide_read_time = true %}
+    {% set reader_strip = true %}
+    {% set listen_title = memory.title %}
+    {% set listen_target = '#story-prose' %}
+    {% include "_reader_tools.html" %}
+
+    <div class="archive-story-rule" aria-hidden="true"><span></span>❧<span></span></div>
+
+    <div class="archive-reading-layout interview-reading-layout">
+      <aside class="archive-reading-index" aria-label="Story themes">
+        <p class="eyebrow">Remembered here</p>
+        <div class="archive-story-tags">{% for theme in memory.themes %}<span>{{ theme }}</span>{% endfor %}</div>
+        <div class="archive-source-note"><span class="archive-source-mark" aria-hidden="true">❧</span><p>Archive series</p><strong>Memories of home<br>Oral history collection</strong></div>
+      </aside>
+      <div class="story-prose archive-story-prose interview-story-prose story-sheet" id="story-prose">
+        {% for paragraph in memory.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        <p class="interview-editorial-note">{{ memory.editorial_note }}</p>
+      </div>
+    </div>
+
+    {# A slim provenance strip at the foot of the sheet, not a tall box above
+       the story. #}
+    <aside class="archive-text-note interview-editor-note story-provenance"><span aria-hidden="true">✧</span><p><strong>A storyteller’s recollection.</strong> This piece is adapted from a recorded interview and edited for readability. Family practices vary; this is one person’s memory, not a claim about every Kashmiri household.</p></aside>
+
+    {% include "_story_interactions.html" %}
+
+    {% if related %}
+    <section class="interview-related" aria-labelledby="interview-related-title">
+      <div><p class="eyebrow">More voices from the collection</p><h2 id="interview-related-title">Other memories of home</h2></div>
+      <div class="interview-related-grid">{% for item in related %}<a href="/memories/{{ item.slug }}"><span>{{ item.place }}</span><strong>{{ item.title }}</strong><span class="interview-related-arrow" aria-hidden="true">{{ arrow_out(15) }}</span></a>{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    {% if related_links %}
+    <section class="keep-reading-strip related-in-archive" aria-labelledby="related-in-archive-title">
+      <p class="eyebrow" id="related-in-archive-title">Related in the archive</p>
+      <div class="keep-reading-links">
+        {% for link in related_links %}
+        <a href="{{ link.href }}">{{ link.label }} <span aria-hidden="true">→</span></a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="keep-reading-strip" aria-labelledby="keep-reading-title">
+      <p class="eyebrow" id="keep-reading-title">Keep reading</p>
+      <div class="keep-reading-links">
+        <a href="/stories#interviews">More memories of home <span aria-hidden="true">→</span></a>
+        <a href="/stories#interviews"><span aria-hidden="true">←</span> Back to interviews</a>
+        <a href="/calendar">The calendar <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="archive-story-ending" aria-labelledby="interview-contribute-title">
+      <div class="archive-ending-ornament" aria-hidden="true">❧</div>
+      <p class="eyebrow">Keep a memory in the archive</p>
+      <h2 id="interview-contribute-title">Would you like to share a memory?</h2>
+      <p>Tell us about a place, a person, a ritual, or an ordinary day you want remembered.</p>
+      <a class="button button-primary" href="/contribute">Share your story <span aria-hidden="true">→</span></a>
+      <a href="/stories#interviews" class="archive-return-link">Return to Memories of home</a>
+    </section>
+  </article>
+</main>
+{% endblock %}

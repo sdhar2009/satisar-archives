@@ -1,0 +1,24 @@
+[Unit]
+Description=Satisar Archives database backup (one-shot)
+Documentation=file:/srv/satisar/PRODUCTION.md
+
+[Service]
+Type=oneshot
+User=satisar
+Group=satisar
+WorkingDirectory=/srv/satisar
+EnvironmentFile=/etc/satisar/env
+# Invoked through bash on purpose: the executable bit can be lost when a
+# checkout is created on Windows, and this unit must never fail because of it.
+ExecStart=/bin/bash /srv/satisar/deploy/satisar-backup.sh
+TimeoutStartSec=10min
+# Output goes to the journal:  journalctl -u satisar-backup.service
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=-/var/backups/satisar
+RestrictSUIDSGID=true
+StateDirectory=satisar
+StateDirectoryMode=0700

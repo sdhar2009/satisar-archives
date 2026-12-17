@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_arrow.html" import arrow_out %}
+
+{% block title %}Interviews · Satisar Archives{% endblock %}
+{% block meta_description %}First-hand interviews with Kashmiri elders: festivals, kitchens, neighbours and journeys home, recorded with permission and edited with care.{% endblock %}
+
+{% block body %}
+<div class="site-page interviews-page">
+  <main>
+    <div class="site-shell">
+
+      <header class="page-hero interviews-hero">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Real interviews · in their own words</p>
+        <h1 class="page-title">Voices from <em>home.</em></h1>
+        <p class="page-lead">
+          First-hand recollections of festivals, kitchens, neighbours, kangris and the journeys
+          that reshaped home — recorded with permission and shared with the tellers’ names.
+        </p>
+        <p class="interviews-note">
+          {{ interview_memories|length }} interviews · each account is one person’s memory, and customs differ across Kashmir.
+        </p>
+      </header>
+
+      <div class="interview-memory-grid interviews-grid">
+        {% for memory in interview_memories %}
+        <article class="interview-memory-card">
+          <p class="interview-card-place"><span aria-hidden="true">⌖</span> {{ memory.place }}</p>
+          <h3><a href="/memories/{{ memory.slug }}">{{ memory.title }}</a></h3>
+          <p class="interview-card-byline">As told by <strong>{{ memory.byline }}</strong></p>
+          {% if memory.interviewer %}<p class="interview-card-interviewer">Interviewed by {{ memory.interviewer }}</p>{% endif %}
+          <p class="interview-card-subtitle">{{ memory.subtitle }}</p>
+          <p class="interview-card-excerpt">{{ memory.excerpt }}</p>
+          <div class="interview-card-themes">{% for theme in memory.themes[:3] %}<span>{{ theme }}</span>{% endfor %}</div>
+          <a class="interview-card-link" href="/memories/{{ memory.slug }}">Read this memory {{ arrow_out(14) }}</a>
+        </article>
+        {% endfor %}
+      </div>
+
+      <section class="interviews-cta" aria-labelledby="interviews-cta-title">
+        <div>
+          <p class="eyebrow">Add a voice</p>
+          <h2 id="interviews-cta-title">Someone in your family has a story like these.</h2>
+          <p>Record it with their permission and a keeper will read it before anything is published.</p>
+        </div>
+        <a class="button button-primary" href="/contribute">Share a memory <span class="button-arrow" aria-hidden="true">→</span></a>
+      </section>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/stories" class="text-link">Browse every story <span aria-hidden="true">→</span></a>
+{% endblock %}

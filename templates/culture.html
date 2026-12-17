@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Kashmiri Culture, Customs & Language · Satisar Archives{% endblock %}
+{% block meta_description %}Kashmiri festivals, home customs, language, food and songs remembered in context, with links to the archive's stories and glossary.{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Culture, held in many voices</p>
+        <h1 class="page-title">The details that make a life.</h1>
+        <p class="page-lead">Move between festivals, home customs, language, and food. The archive keeps cultural reference distinct from memories shared by a particular family.</p>
+        <nav class="culture-jumps" aria-label="Culture topics">
+          {% for theme in themes %}
+          <a class="filter-chip" href="#{{ theme.id }}">{{ theme.icon }} {{ theme.title }}</a>
+          {% endfor %}
+        </nav>
+      </section>
+
+      <section class="culture-topic-list">
+        {% for theme in themes %}
+        <article class="culture-topic" id="{{ theme.id }}">
+          <div class="culture-topic-symbol" aria-hidden="true">{{ theme.icon }}</div>
+          <div>
+            <p class="eyebrow">THEME {{ theme.number }} <span class="culture-topic-count">{{ theme.count }} {{ theme.count_label }}</span></p>
+            <h2>{{ theme.title }}</h2>
+            <p>{{ theme.text }}</p>
+            {% if theme.featured %}
+            <div class="culture-topic-featured">
+              <p class="culture-featured-label">{{ theme.featured_label }}</p>
+              <ul class="culture-featured-list">
+                {% for item in theme.featured %}
+                <li>
+                  <a href="{{ item.href }}">{{ item.title }} <span aria-hidden="true">→</span></a>
+                  {% if item.meta %}<span class="culture-featured-meta">{{ item.meta }}</span>{% endif %}
+                  {% if item.text %}<p>{{ item.text }}</p>{% endif %}
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+            {% if theme.help %}
+            <div class="culture-help">
+              <p>{{ theme.help_text }}</p>
+              <a class="text-link" href="{{ theme.help_link }}">{{ theme.help_title }} <span aria-hidden="true">→</span></a>
+            </div>
+            {% endif %}
+            <a class="text-link" href="{{ theme.link }}">{{ theme.action }} <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+
+      <section class="folklore-crosslink">
+        <p class="eyebrow">A story is culture, too</p>
+        <h2>Start with a Kashmiri tale.</h2>
+        <p>Read source-linked versions and explore the legends that travel through Kashmir’s shared storytelling traditions.</p>
+        <div class="crosslink-actions">
+          <a class="button button-primary" href="/stories#folktales">Open the story shelf →</a>
+          <a class="text-link" href="/songs">Or open the songbook →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/places" class="text-link">Explore places →</a>
+{% endblock %}

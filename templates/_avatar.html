@@ -1,0 +1,14 @@
+{#
+  One avatar bubble, used everywhere a member's face or initial appears.
+
+  Shows the member's optional profile photo when there is one; otherwise the
+  coloured initial that every page used before photos existed. The photo lives
+  in the public archive-images bucket, so image_url() is all that is needed.
+
+  Usage: {{ avatar(person) }} · {{ avatar(person, 'avatar-xl') }}
+#}
+{% macro avatar(person, cls='', attrs='') -%}
+{%- set who = person.display_name or person.author_name or '?' -%}
+{%- set photo = image_url(person.avatar_path) if person.avatar_path else '' -%}
+<span class="byline-avatar avatar-{{ person.avatar_color or 'moss' }}{{ ' ' ~ cls if cls }}"{% if attrs %} {{ attrs|safe }}{% endif %} aria-hidden="true">{% if photo %}<img src="{{ photo }}" alt="" loading="lazy" decoding="async" width="160" height="160">{% else %}{{ who[:1]|upper }}{% endif %}</span>
+{%- endmacro %}

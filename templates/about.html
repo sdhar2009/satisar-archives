@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}About the archive · Satisar Archives{% endblock %}
+{% block meta_description %}Why Satisar Archives exists: recording Kashmiri oral histories and the traditional calendar, and the two-tier review method behind everything published.{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">About the archive</p>
+        <h1 class="page-title">About the archive</h1>
+        <p class="page-lead">Satisar Archives is a home for Kashmiri cultural memory: oral histories, traditions, language, folklore, and the places connected to them.</p>
+      </section>
+
+      <section class="principle-grid">
+        {% for title, body in principles %}
+        <article class="principle-card">
+          <span class="feature-number">0{{ loop.index }}</span>
+          <h2>{{ title }}</h2>
+          <p>{{ body }}</p>
+        </article>
+        {% endfor %}
+      </section>
+
+      <section class="section section-border" id="mission">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The mission</p>
+            <h2 class="section-title">Memory that outlives the telling.</h2>
+            <p class="section-description">Kashmiri oral tradition lives in households, not in archives: a grandmother's
+              folktale, an elder's account of a village that no longer exists, the date of an observance that survives
+              because somebody still computes it by hand. When the teller is gone, the story usually goes too.</p>
+          </div>
+        </div>
+        <div class="about-body">
+          <p>Satisar Archives records those voices while they can still be recorded, keeps the traditional Kashmiri
+            calendar in continuous use, and publishes the result in a form a family can read tonight and a researcher
+            can cite later. Three kinds of material sit side by side, and the archive is careful never to blur them:
+            recorded interviews with elders, folktales and place histories that carry their sources, and the calendar
+            itself, computed rather than copied.</p>
+          <p>Everything public is downloadable as plain Markdown and every page is readable without an account.
+            Nothing here is locked behind a login, and nothing is published without permission from the person
+            whose memory it is.</p>
+        </div>
+      </section>
+
+      <section class="section section-border" id="methodology">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">How a story gets here</p>
+            <h2 class="section-title">Two tiers, one standard.</h2>
+            <p class="section-description">The archive publishes two different kinds of material. Both are attributed,
+              both are reviewed, and both say plainly what they are.</p>
+          </div>
+        </div>
+        <div class="tier-grid">
+          <article class="tier-card">
+            <p class="eyebrow">Tier one</p>
+            <h3>Curated Core</h3>
+            <p>The published spine of the archive: folktales, legends, place histories and recorded interviews,
+              edited at the desk from a recording, a printed collection or field notes.</p>
+            <ul>
+              <li>Every entry names its kind of source, so a legend is never mistaken for a transcript.</li>
+              <li>Editions and versions are kept distinct; a story may exist in more than one telling.</li>
+              <li>Corrections are welcomed from readers and applied to the published entry.</li>
+              <li>Published by a named desk, so responsibility for the wording is visible.</li>
+            </ul>
+          </article>
+          <article class="tier-card">
+            <p class="eyebrow">Tier two</p>
+            <h3>Community Submissions</h3>
+            <p>Memories sent by members and visitors through the contribution form: a family story, a custom, a word,
+              a photograph of a place.</p>
+            <ul>
+              <li>Consent is recorded explicitly, separately from permission to publish.</li>
+              <li>The submitted text stays private source material; only the edited public entry is published.</li>
+              <li>Nothing appears on the site until a reviewer approves it, and approval can be withdrawn.</li>
+              <li>Contributors choose whether they are credited by name or published anonymously.</li>
+            </ul>
+          </article>
+        </div>
+        <p class="tier-note">A submission is not a comment thread. It is source material that a person has trusted
+          the archive with, which is why the private text and the public wording are kept apart.</p>
+      </section>
+
+      <section class="section section-border" id="contribute">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">How to contribute</p>
+            <h2 class="section-title">Add a memory, or correct one.</h2>
+            <p class="section-description">The archive grows by people sending things in. There are three easy ways.</p>
+          </div>
+        </div>
+        <div class="tier-grid">
+          <article class="tier-card">
+            <h3>Send a story or a memory</h3>
+            <p>Use the contribution form for a folktale, a family custom, a word or saying, a place, or a recording
+              of an elder. You decide whether it may be published and whether your name appears.</p>
+            <div class="button-row">
+              <a class="button button-primary" href="/contribute">Contribute a memory →</a>
+            </div>
+          </article>
+          <article class="tier-card">
+            <h3>Suggest a correction</h3>
+            <p>Spotted a wrong date, a misremembered name, a place described from the wrong side of the river?
+              Every story, place and calendar entry accepts a suggested correction, which a reviewer either applies
+              or leaves alone.</p>
+            <div class="button-row">
+              <a class="button button-soft" href="/suggest">Suggest a correction</a>
+            </div>
+          </article>
+        </div>
+        <p class="tier-note">Prefer to write directly? The desk reads every message:
+          <a href="mailto:satisararchives@gmail.com">satisararchives@gmail.com</a>.</p>
+      </section>
+
+      <section class="section section-border">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Start exploring</p>
+            <h2 class="section-title">Follow a thread.</h2>
+          </div>
+        </div>
+        <div class="button-row">
+          <a class="button button-primary" href="/stories#folktales">Browse folktales →</a>
+          <a class="button button-soft" href="/stories">Visit the archive</a>
+          <a class="button button-soft" href="/calendar">Open the calendar</a>
+        </div>
+      </section>
+
+      <section class="section section-border">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">No one is locked in</p>
+            <h2 class="section-title">Take the whole archive with you.</h2>
+            <p class="section-description">Every public story and folktale as plain Markdown, in one file. If this site ever stops, nothing here becomes unreadable.</p>
+          </div>
+        </div>
+        <div class="button-row">
+          <a class="button button-soft" href="/download/archive.zip">Download the archive (.zip)</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}{% endblock %}

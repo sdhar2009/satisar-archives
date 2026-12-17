@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Kashmiri Glossary & Word Meanings · Satisar Archives{% endblock %}
+{% block meta_description %}Kashmiri words from the archive's folktales and recorded memories, with meanings, context and links to the source text.{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Glossary · {{ total }} words</p>
+        <h1 class="page-title">Words this archive keeps.</h1>
+        <p class="page-lead">
+          Every word here was taken from a folktale or a recorded memory in this collection — none
+          were added from outside it — and each one links back to the text it came from. The spelling
+          shown is the one that text used; where the archive holds two spellings, both are given.
+        </p>
+        <p class="gloss-intro-note">{{ note }}</p>
+      </section>
+
+      {% for group in groups %}
+      <section class="section section-border" id="{{ group.id }}">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">{{ group.entries|length }} word{{ '' if group.entries|length == 1 else 's' }}</p>
+            <h2 class="section-title">{{ group.title }}</h2>
+            <p class="section-description">{{ group.blurb }}</p>
+          </div>
+        </div>
+
+        <dl class="gloss-list">
+          {% for entry in group.entries %}
+          <div class="gloss-entry" id="w-{{ entry.term | lower | replace(' ', '-') }}">
+            <dt class="gloss-term">
+              <span class="gloss-word">{{ entry.term }}</span>
+              {% if entry.written and entry.written | lower != entry.term | lower %}
+              <span class="gloss-written">in the archive: {{ entry.written }}</span>
+              {% endif %}
+              {% if entry.also %}
+              <span class="gloss-written">also written {{ entry.also | join(' / ') }}</span>
+              {% endif %}
+            </dt>
+            <dd class="gloss-body">
+              <p class="gloss-meaning">{{ entry.meaning }}</p>
+              {% if entry.note %}<p class="gloss-context">{{ entry.note }}</p>{% endif %}
+              {% if entry.quote %}<blockquote class="gloss-quote">{{ entry.quote }}</blockquote>{% endif %}
+              <p class="gloss-source">
+                {{ entry.source.kind }} ·
+                <a href="{{ entry.source.url }}">{{ entry.source.title }}</a>
+              </p>
+            </dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </section>
+      {% endfor %}
+    </div>
+  </main>
+</div>
+{% endblock %}

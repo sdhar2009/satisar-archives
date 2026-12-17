@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Archive Impact & Public Numbers · Satisar Archives{% endblock %}
+{% block meta_description %}Live aggregate numbers from Satisar Archives: curated entries, community stories, approved submissions, members and monthly growth.{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Transparency</p>
+        <h1 class="page-title">What the archive actually holds</h1>
+        <p class="page-lead">Every figure here is counted from the archive's own database when the page loads. Nothing is estimated, and no member's name, email, story or location is shown — only totals.</p>
+      </section>
+
+      <section class="section" aria-labelledby="impact-totals-title">
+        <h2 class="visually-hidden" id="impact-totals-title">Current totals</h2>
+        <div class="impact-grid">
+          <article class="impact-card">
+            <p class="eyebrow">Curated archive</p>
+            <p class="impact-figure">{{ counts.curated }}</p>
+            <p class="impact-caption">Folktales and legends, interviews and chronicle episodes, edited at the desk with their sources noted.</p>
+            <p class="impact-breakdown">{{ counts.tales }} tales · {{ counts.interviews }} interviews · {{ counts.chronicles }} chronicles</p>
+          </article>
+          <article class="impact-card">
+            <p class="eyebrow">Community stories</p>
+            <p class="impact-figure">{{ counts.published }}</p>
+            <p class="impact-caption">Contributed memories that a reviewer approved and published to the story archive.</p>
+          </article>
+          <article class="impact-card">
+            <p class="eyebrow">Approved submissions</p>
+            <p class="impact-figure">{{ counts.approved }}</p>
+            <p class="impact-caption">Submissions marked approved on the review desk, whether or not they carry publication permission.</p>
+          </article>
+          <article class="impact-card">
+            <p class="eyebrow">Registered members</p>
+            <p class="impact-figure">{{ counts.members }}</p>
+            <p class="impact-caption">Profiles in the community. Joining is optional; reading never needs an account.</p>
+          </article>
+        </div>
+        <p class="impact-strip">
+          Since the community opened: <strong>{{ counts.posts }}</strong> community posts,
+          <strong>{{ counts.comments }}</strong> replies and <strong>{{ counts.follows }}</strong> follows between members.
+        </p>
+      </section>
+
+      <section class="section section-border" aria-labelledby="impact-growth-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The last six months</p>
+            <h2 class="section-title" id="impact-growth-title">Growth, month by month.</h2>
+            <p class="section-description">Counted from the timestamps the database already keeps on every row. Months with no activity are shown as zero rather than hidden.</p>
+          </div>
+        </div>
+        <div class="impact-table-wrap">
+        <table class="impact-table">
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">New members</th>
+              <th scope="col">Approved submissions</th>
+              <th scope="col">Stories published</th>
+              <th scope="col">Community posts</th>
+              <th scope="col">Replies</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for month in growth %}
+            <tr>
+              <th scope="row">{{ month.label }}</th>
+              <td>{{ month.members }}</td>
+              <td>{{ month.approved }}</td>
+              <td>{{ month.published }}</td>
+              <td>{{ month.posts }}</td>
+              <td>{{ month.comments }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+        <p class="impact-note">Member registration timestamps begin on 6 December 2026; the accounts created before that are counted in the total above but carry no date, so they do not appear in this table. Every other figure is a count of rows stamped with a creation time — no personal data, and no estimate.</p>
+      </section>
+
+      <section class="section section-border" aria-labelledby="impact-open-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Open archive</p>
+            <h2 class="section-title" id="impact-open-title">Every number here is one more memory.</h2>
+            <p class="section-description">The archive grows from people sending things in. Public pages need no account, and everything public downloads as Markdown, so the collection never depends on this site staying up.</p>
+          </div>
+        </div>
+        <div class="button-row">
+          <a class="button button-primary" href="/contribute">Contribute a memory →</a>
+          <a class="button button-soft" href="/about">How the archive verifies things</a>
+          <a class="button button-soft" href="/stories">Read the stories</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/contribute" class="text-link">Contribute a memory →</a>
+{% endblock %}

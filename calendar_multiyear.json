@@ -1,0 +1,3845 @@
+[
+  {
+    "date": "2026-01-02",
+    "year": 2026,
+    "month": 1,
+    "day": 2,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-01-03",
+    "year": 2026,
+    "month": 1,
+    "day": 3,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-01-18",
+    "year": 2026,
+    "month": 1,
+    "day": 18,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-01-19",
+    "year": 2026,
+    "month": 1,
+    "day": 19,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-01-26",
+    "year": 2026,
+    "month": 1,
+    "day": 26,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-01-29",
+    "year": 2026,
+    "month": 1,
+    "day": 29,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-01-31",
+    "year": 2026,
+    "month": 1,
+    "day": 31,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-02-01",
+    "year": 2026,
+    "month": 2,
+    "day": 1,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-02-02",
+    "year": 2026,
+    "month": 2,
+    "day": 2,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-02-17",
+    "year": 2026,
+    "month": 2,
+    "day": 17,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-02-18",
+    "year": 2026,
+    "month": 2,
+    "day": 18,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-02-25",
+    "year": 2026,
+    "month": 2,
+    "day": 25,
+    "name": "Zyeshta Ashtami (Kheer Bhawani Mela)",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": true
+  },
+  {
+    "date": "2026-02-28",
+    "year": 2026,
+    "month": 2,
+    "day": 28,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-03-02",
+    "year": 2026,
+    "month": 3,
+    "day": 2,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-03-03",
+    "year": 2026,
+    "month": 3,
+    "day": 3,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-03-04",
+    "year": 2026,
+    "month": 3,
+    "day": 4,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-03-18",
+    "year": 2026,
+    "month": 3,
+    "day": 18,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-03-19",
+    "year": 2026,
+    "month": 3,
+    "day": 19,
+    "name": "Chaitra Shukla Pratipada (Navreh / Kashmiri New Year)",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": true
+  },
+  {
+    "date": "2026-03-26",
+    "year": 2026,
+    "month": 3,
+    "day": 26,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-03-29",
+    "year": 2026,
+    "month": 3,
+    "day": 29,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-03-31",
+    "year": 2026,
+    "month": 3,
+    "day": 31,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-04-01",
+    "year": 2026,
+    "month": 4,
+    "day": 1,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-04-02",
+    "year": 2026,
+    "month": 4,
+    "day": 2,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-04-17",
+    "year": 2026,
+    "month": 4,
+    "day": 17,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-04-18",
+    "year": 2026,
+    "month": 4,
+    "day": 18,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-04-25",
+    "year": 2026,
+    "month": 4,
+    "day": 25,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-04-28",
+    "year": 2026,
+    "month": 4,
+    "day": 28,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-04-30",
+    "year": 2026,
+    "month": 4,
+    "day": 30,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-01",
+    "year": 2026,
+    "month": 5,
+    "day": 1,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-02",
+    "year": 2026,
+    "month": 5,
+    "day": 2,
+    "name": "Purnima (Raksha Bandhan / Shravana Purnima)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": true
+  },
+  {
+    "date": "2026-05-16",
+    "year": 2026,
+    "month": 5,
+    "day": 16,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-17",
+    "year": 2026,
+    "month": 5,
+    "day": 17,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-24",
+    "year": 2026,
+    "month": 5,
+    "day": 24,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-27",
+    "year": 2026,
+    "month": 5,
+    "day": 27,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-29",
+    "year": 2026,
+    "month": 5,
+    "day": 29,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-30",
+    "year": 2026,
+    "month": 5,
+    "day": 30,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-05-31",
+    "year": 2026,
+    "month": 5,
+    "day": 31,
+    "name": "Purnima (Raksha Bandhan / Shravana Purnima)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": true
+  },
+  {
+    "date": "2026-06-15",
+    "year": 2026,
+    "month": 6,
+    "day": 15,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-06-16",
+    "year": 2026,
+    "month": 6,
+    "day": 16,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-06-19",
+    "year": 2026,
+    "month": 6,
+    "day": 19,
+    "name": "Pann (Roth Pooja / Bhadrapada Shukla Vinayaka Chaturthi)",
+    "tithi": "Shukla Paksha Chaturthi",
+    "is_major": true
+  },
+  {
+    "date": "2026-06-23",
+    "year": 2026,
+    "month": 6,
+    "day": 23,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-06-26",
+    "year": 2026,
+    "month": 6,
+    "day": 26,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-06-28",
+    "year": 2026,
+    "month": 6,
+    "day": 28,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-06-29",
+    "year": 2026,
+    "month": 6,
+    "day": 29,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-06-30",
+    "year": 2026,
+    "month": 6,
+    "day": 30,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-07-14",
+    "year": 2026,
+    "month": 7,
+    "day": 14,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-07-15",
+    "year": 2026,
+    "month": 7,
+    "day": 15,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-07-22",
+    "year": 2026,
+    "month": 7,
+    "day": 22,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-07-25",
+    "year": 2026,
+    "month": 7,
+    "day": 25,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-07-27",
+    "year": 2026,
+    "month": 7,
+    "day": 27,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-07-28",
+    "year": 2026,
+    "month": 7,
+    "day": 28,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-07-29",
+    "year": 2026,
+    "month": 7,
+    "day": 29,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-08-13",
+    "year": 2026,
+    "month": 8,
+    "day": 13,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-08-14",
+    "year": 2026,
+    "month": 8,
+    "day": 14,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-08-21",
+    "year": 2026,
+    "month": 8,
+    "day": 21,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-08-24",
+    "year": 2026,
+    "month": 8,
+    "day": 24,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-08-26",
+    "year": 2026,
+    "month": 8,
+    "day": 26,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-08-27",
+    "year": 2026,
+    "month": 8,
+    "day": 27,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-08-28",
+    "year": 2026,
+    "month": 8,
+    "day": 28,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-09-12",
+    "year": 2026,
+    "month": 9,
+    "day": 12,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-09-19",
+    "year": 2026,
+    "month": 9,
+    "day": 19,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-09-22",
+    "year": 2026,
+    "month": 9,
+    "day": 22,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-09-24",
+    "year": 2026,
+    "month": 9,
+    "day": 24,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-09-25",
+    "year": 2026,
+    "month": 9,
+    "day": 25,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-09-26",
+    "year": 2026,
+    "month": 9,
+    "day": 26,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-10-11",
+    "year": 2026,
+    "month": 10,
+    "day": 11,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-10-12",
+    "year": 2026,
+    "month": 10,
+    "day": 12,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-10-19",
+    "year": 2026,
+    "month": 10,
+    "day": 19,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-10-22",
+    "year": 2026,
+    "month": 10,
+    "day": 22,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-10-24",
+    "year": 2026,
+    "month": 10,
+    "day": 24,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-10-25",
+    "year": 2026,
+    "month": 10,
+    "day": 25,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-10-26",
+    "year": 2026,
+    "month": 10,
+    "day": 26,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-11-10",
+    "year": 2026,
+    "month": 11,
+    "day": 10,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-11-11",
+    "year": 2026,
+    "month": 11,
+    "day": 11,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-11-17",
+    "year": 2026,
+    "month": 11,
+    "day": 17,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-11-20",
+    "year": 2026,
+    "month": 11,
+    "day": 20,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-11-22",
+    "year": 2026,
+    "month": 11,
+    "day": 22,
+    "name": "Herath (Shivratri / Phalguna Trayodashi)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": true
+  },
+  {
+    "date": "2026-11-23",
+    "year": 2026,
+    "month": 11,
+    "day": 23,
+    "name": "Salam / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": true
+  },
+  {
+    "date": "2026-11-24",
+    "year": 2026,
+    "month": 11,
+    "day": 24,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2026-12-09",
+    "year": 2026,
+    "month": 12,
+    "day": 9,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2026-12-10",
+    "year": 2026,
+    "month": 12,
+    "day": 10,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2026-12-17",
+    "year": 2026,
+    "month": 12,
+    "day": 17,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2026-12-20",
+    "year": 2026,
+    "month": 12,
+    "day": 20,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-12-22",
+    "year": 2026,
+    "month": 12,
+    "day": 22,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-12-23",
+    "year": 2026,
+    "month": 12,
+    "day": 23,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2026-12-24",
+    "year": 2026,
+    "month": 12,
+    "day": 24,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-01-08",
+    "year": 2027,
+    "month": 1,
+    "day": 8,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-01-09",
+    "year": 2027,
+    "month": 1,
+    "day": 9,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-01-16",
+    "year": 2027,
+    "month": 1,
+    "day": 16,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-01-18",
+    "year": 2027,
+    "month": 1,
+    "day": 18,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-01-20",
+    "year": 2027,
+    "month": 1,
+    "day": 20,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-01-21",
+    "year": 2027,
+    "month": 1,
+    "day": 21,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-01-22",
+    "year": 2027,
+    "month": 1,
+    "day": 22,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-02-06",
+    "year": 2027,
+    "month": 2,
+    "day": 6,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-02-07",
+    "year": 2027,
+    "month": 2,
+    "day": 7,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-02-14",
+    "year": 2027,
+    "month": 2,
+    "day": 14,
+    "name": "Zyeshta Ashtami (Kheer Bhawani Mela)",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": true
+  },
+  {
+    "date": "2027-02-17",
+    "year": 2027,
+    "month": 2,
+    "day": 17,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-02-19",
+    "year": 2027,
+    "month": 2,
+    "day": 19,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-02-20",
+    "year": 2027,
+    "month": 2,
+    "day": 20,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-02-21",
+    "year": 2027,
+    "month": 2,
+    "day": 21,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-03-08",
+    "year": 2027,
+    "month": 3,
+    "day": 8,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-03-09",
+    "year": 2027,
+    "month": 3,
+    "day": 9,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-03-16",
+    "year": 2027,
+    "month": 3,
+    "day": 16,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-03-19",
+    "year": 2027,
+    "month": 3,
+    "day": 19,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-03-21",
+    "year": 2027,
+    "month": 3,
+    "day": 21,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-03-22",
+    "year": 2027,
+    "month": 3,
+    "day": 22,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-04-06",
+    "year": 2027,
+    "month": 4,
+    "day": 6,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-04-07",
+    "year": 2027,
+    "month": 4,
+    "day": 7,
+    "name": "Chaitra Shukla Pratipada (Navreh / Kashmiri New Year)",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": true
+  },
+  {
+    "date": "2027-04-14",
+    "year": 2027,
+    "month": 4,
+    "day": 14,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-04-17",
+    "year": 2027,
+    "month": 4,
+    "day": 17,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-04-19",
+    "year": 2027,
+    "month": 4,
+    "day": 19,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-04-20",
+    "year": 2027,
+    "month": 4,
+    "day": 20,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-04-21",
+    "year": 2027,
+    "month": 4,
+    "day": 21,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-05-06",
+    "year": 2027,
+    "month": 5,
+    "day": 6,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-05-07",
+    "year": 2027,
+    "month": 5,
+    "day": 7,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-05-14",
+    "year": 2027,
+    "month": 5,
+    "day": 14,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-05-17",
+    "year": 2027,
+    "month": 5,
+    "day": 17,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-05-19",
+    "year": 2027,
+    "month": 5,
+    "day": 19,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-05-20",
+    "year": 2027,
+    "month": 5,
+    "day": 20,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-05-21",
+    "year": 2027,
+    "month": 5,
+    "day": 21,
+    "name": "Purnima (Raksha Bandhan / Shravana Purnima)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": true
+  },
+  {
+    "date": "2027-06-04",
+    "year": 2027,
+    "month": 6,
+    "day": 4,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-06-05",
+    "year": 2027,
+    "month": 6,
+    "day": 5,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-06-08",
+    "year": 2027,
+    "month": 6,
+    "day": 8,
+    "name": "Pann (Roth Pooja / Bhadrapada Shukla Vinayaka Chaturthi)",
+    "tithi": "Shukla Paksha Chaturthi",
+    "is_major": true
+  },
+  {
+    "date": "2027-06-12",
+    "year": 2027,
+    "month": 6,
+    "day": 12,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-06-15",
+    "year": 2027,
+    "month": 6,
+    "day": 15,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-06-17",
+    "year": 2027,
+    "month": 6,
+    "day": 17,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-06-18",
+    "year": 2027,
+    "month": 6,
+    "day": 18,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-06-19",
+    "year": 2027,
+    "month": 6,
+    "day": 19,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-07-04",
+    "year": 2027,
+    "month": 7,
+    "day": 4,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-07-05",
+    "year": 2027,
+    "month": 7,
+    "day": 5,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-07-12",
+    "year": 2027,
+    "month": 7,
+    "day": 12,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-07-15",
+    "year": 2027,
+    "month": 7,
+    "day": 15,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-07-17",
+    "year": 2027,
+    "month": 7,
+    "day": 17,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-07-18",
+    "year": 2027,
+    "month": 7,
+    "day": 18,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-07-19",
+    "year": 2027,
+    "month": 7,
+    "day": 19,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-08-02",
+    "year": 2027,
+    "month": 8,
+    "day": 2,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-08-03",
+    "year": 2027,
+    "month": 8,
+    "day": 3,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-08-10",
+    "year": 2027,
+    "month": 8,
+    "day": 10,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-08-13",
+    "year": 2027,
+    "month": 8,
+    "day": 13,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-08-15",
+    "year": 2027,
+    "month": 8,
+    "day": 15,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-08-16",
+    "year": 2027,
+    "month": 8,
+    "day": 16,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-08-17",
+    "year": 2027,
+    "month": 8,
+    "day": 17,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-01",
+    "year": 2027,
+    "month": 9,
+    "day": 1,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-02",
+    "year": 2027,
+    "month": 9,
+    "day": 2,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-09",
+    "year": 2027,
+    "month": 9,
+    "day": 9,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-12",
+    "year": 2027,
+    "month": 9,
+    "day": 12,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-14",
+    "year": 2027,
+    "month": 9,
+    "day": 14,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-15",
+    "year": 2027,
+    "month": 9,
+    "day": 15,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-16",
+    "year": 2027,
+    "month": 9,
+    "day": 16,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-09-30",
+    "year": 2027,
+    "month": 9,
+    "day": 30,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-01",
+    "year": 2027,
+    "month": 10,
+    "day": 1,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-08",
+    "year": 2027,
+    "month": 10,
+    "day": 8,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-11",
+    "year": 2027,
+    "month": 10,
+    "day": 11,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-13",
+    "year": 2027,
+    "month": 10,
+    "day": 13,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-14",
+    "year": 2027,
+    "month": 10,
+    "day": 14,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-15",
+    "year": 2027,
+    "month": 10,
+    "day": 15,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-30",
+    "year": 2027,
+    "month": 10,
+    "day": 30,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-10-31",
+    "year": 2027,
+    "month": 10,
+    "day": 31,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-11-07",
+    "year": 2027,
+    "month": 11,
+    "day": 7,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-11-10",
+    "year": 2027,
+    "month": 11,
+    "day": 10,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-11-12",
+    "year": 2027,
+    "month": 11,
+    "day": 12,
+    "name": "Herath (Shivratri / Phalguna Trayodashi)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": true
+  },
+  {
+    "date": "2027-11-13",
+    "year": 2027,
+    "month": 11,
+    "day": 13,
+    "name": "Salam / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": true
+  },
+  {
+    "date": "2027-11-14",
+    "year": 2027,
+    "month": 11,
+    "day": 14,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-11-28",
+    "year": 2027,
+    "month": 11,
+    "day": 28,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-11-29",
+    "year": 2027,
+    "month": 11,
+    "day": 29,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2027-12-06",
+    "year": 2027,
+    "month": 12,
+    "day": 6,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2027-12-09",
+    "year": 2027,
+    "month": 12,
+    "day": 9,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-12-11",
+    "year": 2027,
+    "month": 12,
+    "day": 11,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-12-12",
+    "year": 2027,
+    "month": 12,
+    "day": 12,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2027-12-13",
+    "year": 2027,
+    "month": 12,
+    "day": 13,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2027-12-28",
+    "year": 2027,
+    "month": 12,
+    "day": 28,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2027-12-29",
+    "year": 2027,
+    "month": 12,
+    "day": 29,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-01-05",
+    "year": 2028,
+    "month": 1,
+    "day": 5,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-01-08",
+    "year": 2028,
+    "month": 1,
+    "day": 8,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-01-10",
+    "year": 2028,
+    "month": 1,
+    "day": 10,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-01-11",
+    "year": 2028,
+    "month": 1,
+    "day": 11,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-01-12",
+    "year": 2028,
+    "month": 1,
+    "day": 12,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-01-27",
+    "year": 2028,
+    "month": 1,
+    "day": 27,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-01-28",
+    "year": 2028,
+    "month": 1,
+    "day": 28,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-02-03",
+    "year": 2028,
+    "month": 2,
+    "day": 3,
+    "name": "Zyeshta Ashtami (Kheer Bhawani Mela)",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": true
+  },
+  {
+    "date": "2028-02-06",
+    "year": 2028,
+    "month": 2,
+    "day": 6,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-02-08",
+    "year": 2028,
+    "month": 2,
+    "day": 8,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-02-09",
+    "year": 2028,
+    "month": 2,
+    "day": 9,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-02-10",
+    "year": 2028,
+    "month": 2,
+    "day": 10,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-02-25",
+    "year": 2028,
+    "month": 2,
+    "day": 25,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-02-26",
+    "year": 2028,
+    "month": 2,
+    "day": 26,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-03-04",
+    "year": 2028,
+    "month": 3,
+    "day": 4,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-03-07",
+    "year": 2028,
+    "month": 3,
+    "day": 7,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-03-09",
+    "year": 2028,
+    "month": 3,
+    "day": 9,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-03-10",
+    "year": 2028,
+    "month": 3,
+    "day": 10,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-03-11",
+    "year": 2028,
+    "month": 3,
+    "day": 11,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-03-26",
+    "year": 2028,
+    "month": 3,
+    "day": 26,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-03-27",
+    "year": 2028,
+    "month": 3,
+    "day": 27,
+    "name": "Chaitra Shukla Pratipada (Navreh / Kashmiri New Year)",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": true
+  },
+  {
+    "date": "2028-04-02",
+    "year": 2028,
+    "month": 4,
+    "day": 2,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-04-05",
+    "year": 2028,
+    "month": 4,
+    "day": 5,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-04-07",
+    "year": 2028,
+    "month": 4,
+    "day": 7,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-04-08",
+    "year": 2028,
+    "month": 4,
+    "day": 8,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-04-09",
+    "year": 2028,
+    "month": 4,
+    "day": 9,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-04-24",
+    "year": 2028,
+    "month": 4,
+    "day": 24,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-04-25",
+    "year": 2028,
+    "month": 4,
+    "day": 25,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-05-02",
+    "year": 2028,
+    "month": 5,
+    "day": 2,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-05-05",
+    "year": 2028,
+    "month": 5,
+    "day": 5,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-05-07",
+    "year": 2028,
+    "month": 5,
+    "day": 7,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-05-08",
+    "year": 2028,
+    "month": 5,
+    "day": 8,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-05-09",
+    "year": 2028,
+    "month": 5,
+    "day": 9,
+    "name": "Purnima (Raksha Bandhan / Shravana Purnima)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": true
+  },
+  {
+    "date": "2028-05-24",
+    "year": 2028,
+    "month": 5,
+    "day": 24,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-05-25",
+    "year": 2028,
+    "month": 5,
+    "day": 25,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-01",
+    "year": 2028,
+    "month": 6,
+    "day": 1,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-03",
+    "year": 2028,
+    "month": 6,
+    "day": 3,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-05",
+    "year": 2028,
+    "month": 6,
+    "day": 5,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-06",
+    "year": 2028,
+    "month": 6,
+    "day": 6,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-07",
+    "year": 2028,
+    "month": 6,
+    "day": 7,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-22",
+    "year": 2028,
+    "month": 6,
+    "day": 22,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-23",
+    "year": 2028,
+    "month": 6,
+    "day": 23,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-06-26",
+    "year": 2028,
+    "month": 6,
+    "day": 26,
+    "name": "Pann (Roth Pooja / Bhadrapada Shukla Vinayaka Chaturthi)",
+    "tithi": "Shukla Paksha Chaturthi",
+    "is_major": true
+  },
+  {
+    "date": "2028-06-30",
+    "year": 2028,
+    "month": 6,
+    "day": 30,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-07-03",
+    "year": 2028,
+    "month": 7,
+    "day": 3,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-07-05",
+    "year": 2028,
+    "month": 7,
+    "day": 5,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-07-06",
+    "year": 2028,
+    "month": 7,
+    "day": 6,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-07-07",
+    "year": 2028,
+    "month": 7,
+    "day": 7,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-07-22",
+    "year": 2028,
+    "month": 7,
+    "day": 22,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-07-23",
+    "year": 2028,
+    "month": 7,
+    "day": 23,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-07-30",
+    "year": 2028,
+    "month": 7,
+    "day": 30,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-08-02",
+    "year": 2028,
+    "month": 8,
+    "day": 2,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-08-04",
+    "year": 2028,
+    "month": 8,
+    "day": 4,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-08-05",
+    "year": 2028,
+    "month": 8,
+    "day": 5,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-08-20",
+    "year": 2028,
+    "month": 8,
+    "day": 20,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-08-21",
+    "year": 2028,
+    "month": 8,
+    "day": 21,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-08-28",
+    "year": 2028,
+    "month": 8,
+    "day": 28,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-08-31",
+    "year": 2028,
+    "month": 8,
+    "day": 31,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-09-02",
+    "year": 2028,
+    "month": 9,
+    "day": 2,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-09-03",
+    "year": 2028,
+    "month": 9,
+    "day": 3,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-09-04",
+    "year": 2028,
+    "month": 9,
+    "day": 4,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-09-19",
+    "year": 2028,
+    "month": 9,
+    "day": 19,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-09-20",
+    "year": 2028,
+    "month": 9,
+    "day": 20,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-09-27",
+    "year": 2028,
+    "month": 9,
+    "day": 27,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-09-30",
+    "year": 2028,
+    "month": 9,
+    "day": 30,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-02",
+    "year": 2028,
+    "month": 10,
+    "day": 2,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-03",
+    "year": 2028,
+    "month": 10,
+    "day": 3,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-04",
+    "year": 2028,
+    "month": 10,
+    "day": 4,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-18",
+    "year": 2028,
+    "month": 10,
+    "day": 18,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-19",
+    "year": 2028,
+    "month": 10,
+    "day": 19,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-26",
+    "year": 2028,
+    "month": 10,
+    "day": 26,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-29",
+    "year": 2028,
+    "month": 10,
+    "day": 29,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-10-31",
+    "year": 2028,
+    "month": 10,
+    "day": 31,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-11-01",
+    "year": 2028,
+    "month": 11,
+    "day": 1,
+    "name": "Salam / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": true
+  },
+  {
+    "date": "2028-11-02",
+    "year": 2028,
+    "month": 11,
+    "day": 2,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-11-17",
+    "year": 2028,
+    "month": 11,
+    "day": 17,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-11-18",
+    "year": 2028,
+    "month": 11,
+    "day": 18,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-11-25",
+    "year": 2028,
+    "month": 11,
+    "day": 25,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-11-28",
+    "year": 2028,
+    "month": 11,
+    "day": 28,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-11-30",
+    "year": 2028,
+    "month": 11,
+    "day": 30,
+    "name": "Herath (Shivratri / Phalguna Trayodashi)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": true
+  },
+  {
+    "date": "2028-12-01",
+    "year": 2028,
+    "month": 12,
+    "day": 1,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-02",
+    "year": 2028,
+    "month": 12,
+    "day": 2,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-16",
+    "year": 2028,
+    "month": 12,
+    "day": 16,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-17",
+    "year": 2028,
+    "month": 12,
+    "day": 17,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-24",
+    "year": 2028,
+    "month": 12,
+    "day": 24,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-27",
+    "year": 2028,
+    "month": 12,
+    "day": 27,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-29",
+    "year": 2028,
+    "month": 12,
+    "day": 29,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-30",
+    "year": 2028,
+    "month": 12,
+    "day": 30,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2028-12-31",
+    "year": 2028,
+    "month": 12,
+    "day": 31,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-01-15",
+    "year": 2029,
+    "month": 1,
+    "day": 15,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-01-16",
+    "year": 2029,
+    "month": 1,
+    "day": 16,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-01-23",
+    "year": 2029,
+    "month": 1,
+    "day": 23,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-01-26",
+    "year": 2029,
+    "month": 1,
+    "day": 26,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-01-28",
+    "year": 2029,
+    "month": 1,
+    "day": 28,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-01-29",
+    "year": 2029,
+    "month": 1,
+    "day": 29,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-01-30",
+    "year": 2029,
+    "month": 1,
+    "day": 30,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-02-13",
+    "year": 2029,
+    "month": 2,
+    "day": 13,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-02-14",
+    "year": 2029,
+    "month": 2,
+    "day": 14,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-02-21",
+    "year": 2029,
+    "month": 2,
+    "day": 21,
+    "name": "Zyeshta Ashtami (Kheer Bhawani Mela)",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": true
+  },
+  {
+    "date": "2029-02-24",
+    "year": 2029,
+    "month": 2,
+    "day": 24,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-02-26",
+    "year": 2029,
+    "month": 2,
+    "day": 26,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-02-27",
+    "year": 2029,
+    "month": 2,
+    "day": 27,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-02-28",
+    "year": 2029,
+    "month": 2,
+    "day": 28,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-03-15",
+    "year": 2029,
+    "month": 3,
+    "day": 15,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-03-16",
+    "year": 2029,
+    "month": 3,
+    "day": 16,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-03-23",
+    "year": 2029,
+    "month": 3,
+    "day": 23,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-03-26",
+    "year": 2029,
+    "month": 3,
+    "day": 26,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-03-28",
+    "year": 2029,
+    "month": 3,
+    "day": 28,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-03-29",
+    "year": 2029,
+    "month": 3,
+    "day": 29,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-03-30",
+    "year": 2029,
+    "month": 3,
+    "day": 30,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-04-14",
+    "year": 2029,
+    "month": 4,
+    "day": 14,
+    "name": "Chaitra Shukla Pratipada (Navreh / Kashmiri New Year)",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": true
+  },
+  {
+    "date": "2029-04-21",
+    "year": 2029,
+    "month": 4,
+    "day": 21,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-04-24",
+    "year": 2029,
+    "month": 4,
+    "day": 24,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-04-26",
+    "year": 2029,
+    "month": 4,
+    "day": 26,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-04-27",
+    "year": 2029,
+    "month": 4,
+    "day": 27,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-04-28",
+    "year": 2029,
+    "month": 4,
+    "day": 28,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-05-13",
+    "year": 2029,
+    "month": 5,
+    "day": 13,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-05-14",
+    "year": 2029,
+    "month": 5,
+    "day": 14,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-05-21",
+    "year": 2029,
+    "month": 5,
+    "day": 21,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-05-24",
+    "year": 2029,
+    "month": 5,
+    "day": 24,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-05-26",
+    "year": 2029,
+    "month": 5,
+    "day": 26,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-05-27",
+    "year": 2029,
+    "month": 5,
+    "day": 27,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-05-28",
+    "year": 2029,
+    "month": 5,
+    "day": 28,
+    "name": "Purnima (Raksha Bandhan / Shravana Purnima)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": true
+  },
+  {
+    "date": "2029-06-12",
+    "year": 2029,
+    "month": 6,
+    "day": 12,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-06-13",
+    "year": 2029,
+    "month": 6,
+    "day": 13,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-06-19",
+    "year": 2029,
+    "month": 6,
+    "day": 19,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-06-22",
+    "year": 2029,
+    "month": 6,
+    "day": 22,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-06-24",
+    "year": 2029,
+    "month": 6,
+    "day": 24,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-06-25",
+    "year": 2029,
+    "month": 6,
+    "day": 25,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-06-26",
+    "year": 2029,
+    "month": 6,
+    "day": 26,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-07-11",
+    "year": 2029,
+    "month": 7,
+    "day": 11,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-07-12",
+    "year": 2029,
+    "month": 7,
+    "day": 12,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-07-19",
+    "year": 2029,
+    "month": 7,
+    "day": 19,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-07-22",
+    "year": 2029,
+    "month": 7,
+    "day": 22,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-07-24",
+    "year": 2029,
+    "month": 7,
+    "day": 24,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-07-25",
+    "year": 2029,
+    "month": 7,
+    "day": 25,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-07-26",
+    "year": 2029,
+    "month": 7,
+    "day": 26,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-08-10",
+    "year": 2029,
+    "month": 8,
+    "day": 10,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-08-11",
+    "year": 2029,
+    "month": 8,
+    "day": 11,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-08-20",
+    "year": 2029,
+    "month": 8,
+    "day": 20,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-08-22",
+    "year": 2029,
+    "month": 8,
+    "day": 22,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-08-23",
+    "year": 2029,
+    "month": 8,
+    "day": 23,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-08-24",
+    "year": 2029,
+    "month": 8,
+    "day": 24,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-09-08",
+    "year": 2029,
+    "month": 9,
+    "day": 8,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-09-09",
+    "year": 2029,
+    "month": 9,
+    "day": 9,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-09-16",
+    "year": 2029,
+    "month": 9,
+    "day": 16,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-09-19",
+    "year": 2029,
+    "month": 9,
+    "day": 19,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-09-21",
+    "year": 2029,
+    "month": 9,
+    "day": 21,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-09-22",
+    "year": 2029,
+    "month": 9,
+    "day": 22,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-09-23",
+    "year": 2029,
+    "month": 9,
+    "day": 23,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-10-08",
+    "year": 2029,
+    "month": 10,
+    "day": 8,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-10-09",
+    "year": 2029,
+    "month": 10,
+    "day": 9,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-10-16",
+    "year": 2029,
+    "month": 10,
+    "day": 16,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-10-20",
+    "year": 2029,
+    "month": 10,
+    "day": 20,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-10-21",
+    "year": 2029,
+    "month": 10,
+    "day": 21,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-10-22",
+    "year": 2029,
+    "month": 10,
+    "day": 22,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-11-06",
+    "year": 2029,
+    "month": 11,
+    "day": 6,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-11-07",
+    "year": 2029,
+    "month": 11,
+    "day": 7,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-11-14",
+    "year": 2029,
+    "month": 11,
+    "day": 14,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-11-17",
+    "year": 2029,
+    "month": 11,
+    "day": 17,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-11-19",
+    "year": 2029,
+    "month": 11,
+    "day": 19,
+    "name": "Herath (Shivratri / Phalguna Trayodashi)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": true
+  },
+  {
+    "date": "2029-11-20",
+    "year": 2029,
+    "month": 11,
+    "day": 20,
+    "name": "Salam / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": true
+  },
+  {
+    "date": "2029-11-21",
+    "year": 2029,
+    "month": 11,
+    "day": 21,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2029-12-06",
+    "year": 2029,
+    "month": 12,
+    "day": 6,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2029-12-07",
+    "year": 2029,
+    "month": 12,
+    "day": 7,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2029-12-14",
+    "year": 2029,
+    "month": 12,
+    "day": 14,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2029-12-17",
+    "year": 2029,
+    "month": 12,
+    "day": 17,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-12-19",
+    "year": 2029,
+    "month": 12,
+    "day": 19,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2029-12-20",
+    "year": 2029,
+    "month": 12,
+    "day": 20,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-01-04",
+    "year": 2030,
+    "month": 1,
+    "day": 4,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-01-05",
+    "year": 2030,
+    "month": 1,
+    "day": 5,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-01-12",
+    "year": 2030,
+    "month": 1,
+    "day": 12,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-01-15",
+    "year": 2030,
+    "month": 1,
+    "day": 15,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-01-17",
+    "year": 2030,
+    "month": 1,
+    "day": 17,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-01-18",
+    "year": 2030,
+    "month": 1,
+    "day": 18,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-01-19",
+    "year": 2030,
+    "month": 1,
+    "day": 19,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-02-03",
+    "year": 2030,
+    "month": 2,
+    "day": 3,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-02-04",
+    "year": 2030,
+    "month": 2,
+    "day": 4,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-02-11",
+    "year": 2030,
+    "month": 2,
+    "day": 11,
+    "name": "Zyeshta Ashtami (Kheer Bhawani Mela)",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": true
+  },
+  {
+    "date": "2030-02-14",
+    "year": 2030,
+    "month": 2,
+    "day": 14,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-02-16",
+    "year": 2030,
+    "month": 2,
+    "day": 16,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-02-17",
+    "year": 2030,
+    "month": 2,
+    "day": 17,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-02-18",
+    "year": 2030,
+    "month": 2,
+    "day": 18,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-03-04",
+    "year": 2030,
+    "month": 3,
+    "day": 4,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-03-05",
+    "year": 2030,
+    "month": 3,
+    "day": 5,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-03-12",
+    "year": 2030,
+    "month": 3,
+    "day": 12,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-03-15",
+    "year": 2030,
+    "month": 3,
+    "day": 15,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-03-17",
+    "year": 2030,
+    "month": 3,
+    "day": 17,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-03-18",
+    "year": 2030,
+    "month": 3,
+    "day": 18,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-03-19",
+    "year": 2030,
+    "month": 3,
+    "day": 19,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-04-03",
+    "year": 2030,
+    "month": 4,
+    "day": 3,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-04-04",
+    "year": 2030,
+    "month": 4,
+    "day": 4,
+    "name": "Chaitra Shukla Pratipada (Navreh / Kashmiri New Year)",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": true
+  },
+  {
+    "date": "2030-04-11",
+    "year": 2030,
+    "month": 4,
+    "day": 11,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-04-14",
+    "year": 2030,
+    "month": 4,
+    "day": 14,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-04-16",
+    "year": 2030,
+    "month": 4,
+    "day": 16,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-04-17",
+    "year": 2030,
+    "month": 4,
+    "day": 17,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-04-18",
+    "year": 2030,
+    "month": 4,
+    "day": 18,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-05-02",
+    "year": 2030,
+    "month": 5,
+    "day": 2,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-05-03",
+    "year": 2030,
+    "month": 5,
+    "day": 3,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-05-10",
+    "year": 2030,
+    "month": 5,
+    "day": 10,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-05-13",
+    "year": 2030,
+    "month": 5,
+    "day": 13,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-05-15",
+    "year": 2030,
+    "month": 5,
+    "day": 15,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-05-16",
+    "year": 2030,
+    "month": 5,
+    "day": 16,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-05-17",
+    "year": 2030,
+    "month": 5,
+    "day": 17,
+    "name": "Purnima (Raksha Bandhan / Shravana Purnima)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": true
+  },
+  {
+    "date": "2030-06-01",
+    "year": 2030,
+    "month": 6,
+    "day": 1,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-06-02",
+    "year": 2030,
+    "month": 6,
+    "day": 2,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-06-05",
+    "year": 2030,
+    "month": 6,
+    "day": 5,
+    "name": "Pann (Roth Pooja / Bhadrapada Shukla Vinayaka Chaturthi)",
+    "tithi": "Shukla Paksha Chaturthi",
+    "is_major": true
+  },
+  {
+    "date": "2030-06-09",
+    "year": 2030,
+    "month": 6,
+    "day": 9,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-06-12",
+    "year": 2030,
+    "month": 6,
+    "day": 12,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-06-14",
+    "year": 2030,
+    "month": 6,
+    "day": 14,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-06-15",
+    "year": 2030,
+    "month": 6,
+    "day": 15,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-06-16",
+    "year": 2030,
+    "month": 6,
+    "day": 16,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-06-30",
+    "year": 2030,
+    "month": 6,
+    "day": 30,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-01",
+    "year": 2030,
+    "month": 7,
+    "day": 1,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-08",
+    "year": 2030,
+    "month": 7,
+    "day": 8,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-11",
+    "year": 2030,
+    "month": 7,
+    "day": 11,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-13",
+    "year": 2030,
+    "month": 7,
+    "day": 13,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-14",
+    "year": 2030,
+    "month": 7,
+    "day": 14,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-15",
+    "year": 2030,
+    "month": 7,
+    "day": 15,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-30",
+    "year": 2030,
+    "month": 7,
+    "day": 30,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-07-31",
+    "year": 2030,
+    "month": 7,
+    "day": 31,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-08-07",
+    "year": 2030,
+    "month": 8,
+    "day": 7,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-08-10",
+    "year": 2030,
+    "month": 8,
+    "day": 10,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-08-12",
+    "year": 2030,
+    "month": 8,
+    "day": 12,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-08-13",
+    "year": 2030,
+    "month": 8,
+    "day": 13,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-08-14",
+    "year": 2030,
+    "month": 8,
+    "day": 14,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-08-29",
+    "year": 2030,
+    "month": 8,
+    "day": 29,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-09-05",
+    "year": 2030,
+    "month": 9,
+    "day": 5,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-09-08",
+    "year": 2030,
+    "month": 9,
+    "day": 8,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-09-10",
+    "year": 2030,
+    "month": 9,
+    "day": 10,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-09-11",
+    "year": 2030,
+    "month": 9,
+    "day": 11,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-09-12",
+    "year": 2030,
+    "month": 9,
+    "day": 12,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-09-27",
+    "year": 2030,
+    "month": 9,
+    "day": 27,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-09-28",
+    "year": 2030,
+    "month": 9,
+    "day": 28,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-10-05",
+    "year": 2030,
+    "month": 10,
+    "day": 5,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-10-08",
+    "year": 2030,
+    "month": 10,
+    "day": 8,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-10-10",
+    "year": 2030,
+    "month": 10,
+    "day": 10,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-10-11",
+    "year": 2030,
+    "month": 10,
+    "day": 11,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-10-12",
+    "year": 2030,
+    "month": 10,
+    "day": 12,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-10-27",
+    "year": 2030,
+    "month": 10,
+    "day": 27,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-10-28",
+    "year": 2030,
+    "month": 10,
+    "day": 28,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-11-03",
+    "year": 2030,
+    "month": 11,
+    "day": 3,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-11-06",
+    "year": 2030,
+    "month": 11,
+    "day": 6,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-11-08",
+    "year": 2030,
+    "month": 11,
+    "day": 8,
+    "name": "Herath (Shivratri / Phalguna Trayodashi)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": true
+  },
+  {
+    "date": "2030-11-09",
+    "year": 2030,
+    "month": 11,
+    "day": 9,
+    "name": "Salam / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": true
+  },
+  {
+    "date": "2030-11-10",
+    "year": 2030,
+    "month": 11,
+    "day": 10,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-11-25",
+    "year": 2030,
+    "month": 11,
+    "day": 25,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-11-26",
+    "year": 2030,
+    "month": 11,
+    "day": 26,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  },
+  {
+    "date": "2030-12-03",
+    "year": 2030,
+    "month": 12,
+    "day": 3,
+    "name": "Durgashtami / Ashtami",
+    "tithi": "Shukla Paksha Ashtami",
+    "is_major": false
+  },
+  {
+    "date": "2030-12-06",
+    "year": 2030,
+    "month": 12,
+    "day": 6,
+    "name": "Ekadashi",
+    "tithi": "Shukla Paksha Ekadashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-12-08",
+    "year": 2030,
+    "month": 12,
+    "day": 8,
+    "name": "Purnimanta Trayodashi (Herath / Shivratri)",
+    "tithi": "Shukla Paksha Trayodashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-12-09",
+    "year": 2030,
+    "month": 12,
+    "day": 9,
+    "name": "Gauri Tritiya / Herath Truvah",
+    "tithi": "Shukla Paksha Chaturdashi",
+    "is_major": false
+  },
+  {
+    "date": "2030-12-10",
+    "year": 2030,
+    "month": 12,
+    "day": 10,
+    "name": "Purnima (Punam)",
+    "tithi": "Shukla Paksha Purnima",
+    "is_major": false
+  },
+  {
+    "date": "2030-12-25",
+    "year": 2030,
+    "month": 12,
+    "day": 25,
+    "name": "Amavasya (Mavas)",
+    "tithi": "Krishna Paksha Amavasya",
+    "is_major": false
+  },
+  {
+    "date": "2030-12-26",
+    "year": 2030,
+    "month": 12,
+    "day": 26,
+    "name": "Shukla Paksha Pratipada",
+    "tithi": "Shukla Paksha Prathama",
+    "is_major": false
+  }
+]

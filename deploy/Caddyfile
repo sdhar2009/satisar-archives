@@ -1,0 +1,63 @@
+# Satisar Archives — Caddy reverse proxy
+#
+# Caddy is the whole HTTPS story: it fetches and renews a Let's Encrypt
+# certificate for the domain below, redirects http to https, and forwards to the
+# Flask app on loopback. The app itself stays bound to 127.0.0.1 and is never
+# reachable from the internet directly.
+#
+# Install:
+#     sudo cp /srv/satisar/deploy/Caddyfile /etc/caddy/Caddyfile
+#     sudo caddy validate --config /etc/caddy/Caddyfile     # optional but useful
+#     sudo systemctl reload caddy
+#
+# BEFORE reloading, replace satisar.example.org below with your real domain and
+# point that domain's DNS A record (and AAAA if you have IPv6) at this VPS.
+# Caddy cannot issue a certificate until the name resolves here.
+
+{
+	# Optional. Uncomment to receive certificate-expiry notices. An address
+	# here is only used for ACME, never shown on the site.
+	# email admin@example.org
+}
+
+satisar.example.org {
+	# Text compresses a lot; this is the only "caching layer" the site needs.
+	encode zstd gzip
+
+	# Match the app's own request-size limit, so oversized uploads get a clean
+	# answer from the proxy instead of travelling to the app first.
+	request_body {
+		max_size 1MB
+	}
+
+	reverse_proxy 127.0.0.1:5000 {
+		# Caddy already sets X-Forwarded-For (the app uses it for rate
+		# limiting when TRUST_PROXY=1). Pass the original scheme and host too,
+		# so share links and redirects stay on https.
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+		transport http {
+			read_timeout 30s
+			write_timeout 30s
+		}
+	}
+
+	# The app sets its own security headers, but sending HSTS here covers
+	# responses Caddy answers itself (errors, redirects).
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# A human message instead of a bare 502 while the service restarts or
+	# while you are applying an update.
+	handle_errors {
+		@unavailable expression {err.status_code} in [502, 503, 504]
+		respond @unavailable "Satisar Archives is briefly unavailable. Please try again in a moment." 503
+	}
+
+	# Access logs go to the journal (no log files to rotate):
+	#     sudo journalctl -u caddy -f
+}

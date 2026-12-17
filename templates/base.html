@@ -1,0 +1,263 @@
+{% from "_avatar.html" import avatar %}
+<!DOCTYPE html>
+<html lang="en" class="h-full antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Satisar Archives{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="description" content="{% block meta_description %}A living archive of Kashmiri memory: folktales, sacred places, interviews, a full Kashmiri calendar, and the family stories that would otherwise be lost.{% endblock %}" />
+  {% block robots %}{% endblock %}
+  <link rel="canonical" href="{% block canonical %}{{ base_url }}{{ request.path }}{% endblock %}" />
+  <link rel="icon" href="/static/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/static/images/logo-180.png" />
+  <link rel="manifest" href="/static/site.webmanifest" />
+  <meta property="og:title" content="{% block og_title %}{{ self.title() | striptags | trim }}{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}{{ self.meta_description() | striptags | trim }}{% endblock %}" />
+  <meta property="og:image" content="{% block og_image %}{{ base_url }}/static/images/og-image.jpg{% endblock %}" />
+  <meta property="og:url" content="{% block og_url %}{{ self.canonical() | trim }}{% endblock %}" />
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}" />
+  <meta property="og:site_name" content="Satisar Archives" />
+  <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}" />
+  <meta name="twitter:title" content="{% block twitter_title %}{{ self.og_title() | striptags | trim }}{% endblock %}" />
+  <meta name="twitter:description" content="{% block twitter_description %}{{ self.meta_description() | striptags | trim }}{% endblock %}" />
+  <meta name="twitter:image" content="{{ self.og_image() | trim }}" />
+  {% block jsonld %}{% endblock %}
+  <meta name="theme-color" content="#315d49" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Inter sets every datum, label and control. Newsreader — a sharp editorial
+       serif with an optical-size axis — is rationed to the lines that should
+       read like lettering cut into a temple wall.
+       Both are requested as *ranges* so the intermediate weights the stylesheet
+       actually uses (560, 620, 660, …) render as real cuts instead of the
+       browser synthesising them. -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Resolve the saved theme before the stylesheet paints. -->
+  <script src="/static/js/theme-boot.js?v={{ asset_v('js/theme-boot.js') }}"></script>
+  <link rel="stylesheet" href="/static/css/globals.css?v={{ asset_v('css/globals.css') }}" />
+  {# The icon registry fills every [data-icon] before the first paint is settled. #}
+  <script src="/static/js/icons.js?v={{ asset_v('js/icons.js') }}" defer></script>
+  <script src="/static/js/site.js?v={{ asset_v('js/site.js') }}" defer></script>
+  <script src="/static/js/story-favorites.js?v={{ asset_v('js/story-favorites.js') }}" defer></script>
+  <script src="/static/js/story-shelves.js?v={{ asset_v('js/story-shelves.js') }}" defer></script>
+  <script src="/static/js/folktale-explorer.js?v={{ asset_v('js/folktale-explorer.js') }}" defer></script>
+  {# Category filters on the songs shelf; a no-op elsewhere. #}
+  <script src="/static/js/song-explorer.js?v={{ asset_v('js/song-explorer.js') }}" defer></script>
+  {# View toggle and copy-verses on a song page; a no-op elsewhere. #}
+  <script src="/static/js/song-reader.js?v={{ asset_v('js/song-reader.js') }}" defer></script>
+  <script src="/static/js/story-share.js?v={{ asset_v('js/story-share.js') }}" defer></script>
+  <script src="/static/js/reader-controls.js?v={{ asset_v('js/reader-controls.js') }}" defer></script>
+  {# Inline glossary marks: a no-op on pages without story prose. #}
+  <script src="/static/js/glossary.js?v={{ asset_v('js/glossary.js') }}" defer></script>
+  <script src="/static/js/story-comments.js?v={{ asset_v('js/story-comments.js') }}" defer></script>
+  {# Appreciate / reflect / withdraw on archive tales, chronicles and interviews. #}
+  <script src="/static/js/story-interactions.js?v={{ asset_v('js/story-interactions.js') }}" defer></script>
+  {# Click-to-zoom lightbox for archival story plates; a no-op elsewhere. #}
+  <script src="/static/js/archive-plate.js?v={{ asset_v('js/archive-plate.js') }}" defer></script>
+  {# Each privacy switch on /profile saves itself the moment it is flipped. #}
+  <script src="/static/js/profile-privacy.js?v={{ asset_v('js/profile-privacy.js') }}" defer></script>
+  <script src="/static/js/account-actions.js?v={{ asset_v('js/account-actions.js') }}" defer></script>
+  {# Profile photo upload: no-op on pages without the field. #}
+  <script src="/static/js/profile-avatar.js?v={{ asset_v('js/profile-avatar.js') }}" defer></script>
+  {# Only the keeper's desk has the transcript tools; elsewhere this is a no-op. #}
+  <script src="/static/js/transcript.js?v={{ asset_v('js/transcript.js') }}" defer></script>
+</head>
+<body class="min-h-full flex flex-col{% if tour_step %} has-tour{% endif %}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="db-banner" data-db-banner{% if not db_degraded %} hidden{% endif %} role="alert">
+    <strong>The archive is running without its database.</strong>
+    <span>What you see below may be incomplete. The keeper has been alerted.</span>
+  </div>
+  <header class="site-header">
+    <div class="site-nav-shell">
+      <a href="/" class="brand" aria-label="Satisar Archives home">
+        <img class="brand-mark" src="/static/images/logo.png" alt="Satisar Archives" width="46" height="46" />
+        <span class="brand-copy">
+          <span class="brand-name">Satisar Archives</span>
+          <span class="brand-tagline">Memory · Place · Culture</span>
+        </span>
+      </a>
+
+      <form class="header-search" role="search" action="/search" method="get">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
+        </svg>
+        <input type="search" name="q" aria-label="Search the archive" placeholder="Search the archive"
+               autocomplete="off" value="{{ request.args.get('q', '') if request.path == '/search' else '' }}" />
+      </form>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        {% for link in nav_links if link.href in primary_nav %}
+        <a href="{{ link.href }}" class="nav-link" {% if is_active(link.href, active_path) %}aria-current="page"{% endif %}>{{ link.label }}</a>
+        {% endfor %}
+        {# Everything that is not a primary link and not already an icon. Without
+           this menu Culture, Places, Interviews and Suggest were only
+           reachable from the footer. #}
+        <div class="nav-more" data-more-wrap>
+          <button type="button" class="nav-link nav-more-toggle" data-more-toggle
+                  aria-expanded="false" aria-haspopup="true" aria-controls="more-menu">
+            More <svg class="nav-more-caret" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div class="nav-more-menu" id="more-menu" data-more-menu hidden>
+            <a href="/glossary" class="nav-more-link" {% if is_active('/glossary', active_path) %}aria-current="page"{% endif %}>Glossary</a>
+            {% for link in nav_links if link.href not in primary_nav and link.href not in ('/community', '/people') %}
+            <a href="{{ link.href }}" class="nav-more-link" {% if is_active(link.href, active_path) %}aria-current="page"{% endif %}>{{ link.label }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-icon-link{{ ' is-active' if request.path == '/community' }}" href="/community"
+           aria-label="Community feed" title="Community feed">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.8L3 21l1.9-4.5a8.2 8.2 0 0 1-.9-3.7 8.4 8.4 0 0 1 8.5-8.3 8.4 8.4 0 0 1 8.5 8.3Z"></path>
+            <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"></path>
+          </svg>
+        </a>
+        <a class="nav-icon-link{{ ' is-active' if request.path == '/people' }}" href="/people"
+           aria-label="People" title="People">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 19v-1.6a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V19"></path><circle cx="9" cy="7" r="3.4"></circle>
+            <path d="M22 19v-1.6a4 4 0 0 0-3-3.9"></path><path d="M16.5 4a3.4 3.4 0 0 1 0 6.6"></path>
+          </svg>
+        </a>
+        {% if request.path and request.path != "/" %}
+        <button type="button" class="back-nav" data-back-button aria-label="Go back">
+          <span aria-hidden="true">←</span><span class="back-label">Back</span>
+        </button>
+        {% endif %}
+        <div class="bell-wrap" data-bell-wrap>
+          <button type="button" class="bell-button" data-bell-button aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="bell-dot" data-bell-dot hidden></span>
+          </button>
+          <div class="bell-menu" data-bell-menu hidden>
+            <p class="bell-title">Notifications</p>
+            <div class="bell-body" data-bell-body><p class="bell-empty">Nothing yet.</p></div>
+            <a href="{{ '/community' if current_profile else '/profile' }}" class="bell-footer">{{ 'Open the community →' if current_profile else 'Create a profile →' }}</a>
+          </div>
+        </div>
+        {% if current_profile %}
+        <a class="nav-avatar" href="/profile" aria-label="Your profile">
+          {{ avatar(current_profile) }}
+        </a>
+        {% else %}
+        <a class="profile-pill" href="/profile">Profile</a>
+        {% endif %}
+        <button type="button" class="theme-toggle" data-theme-toggle
+                aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+          <span class="theme-toggle-label" data-theme-label>Dark</span>
+        </button>
+        <button type="button" class="menu-toggle" data-menu-toggle
+                aria-expanded="false" aria-controls="mobile-navigation"
+                aria-label="Open navigation menu">☰</button>
+      </div>
+    </div>
+
+    <nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
+      <form class="header-search mobile-search" role="search" action="/search" method="get">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
+        </svg>
+        <input type="search" name="q" aria-label="Search the archive" placeholder="Search the archive"
+               autocomplete="off" value="{{ request.args.get('q', '') if request.path == '/search' else '' }}" />
+      </form>
+      {% if request.path and request.path != "/" %}<button type="button" class="mobile-back" data-back-button>← Back</button>{% endif %}
+      {# Fourteen flat rows did not fit a phone. Three labelled groups — the
+         same destinations, in the order a reader actually uses them. #}
+      {% set mobile_groups = [
+        ('Archive', [('/', 'Home'), ('/stories', 'Stories'), ('/stories#interviews', 'Interviews'),
+                     ('/songs', 'Songs & Chants'), ('/places', 'Places'), ('/calendar', 'Calendar'),
+                     ('/culture', 'Culture')]),
+        ('Community', [('/community', 'Community'), ('/people', 'People'), ('/rooms', 'Family rooms')]),
+        ('Participate & info', [('/contribute', 'Contribute'), ('/glossary', 'Glossary'),
+                                ('/suggest', 'Suggest a fix'), ('/about', 'About'),
+                                ('/impact', 'Impact')])
+      ] %}
+      {% for group_label, group_links in mobile_groups %}
+      <div class="mobile-nav-group">
+        <p class="mobile-nav-label">{{ group_label }}</p>
+        <div class="mobile-nav-grid">
+          {% for href, label in group_links %}
+          <a href="{{ href }}" class="nav-link{{ ' nav-link-profile' if href == '/profile' }}" data-menu-link{% if is_active(href, active_path) %} aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+      {# Profile is not another destination in the list; it is the drawer's own
+         footer row, under a hairline, one tap from anywhere. #}
+      <a href="/profile" class="mobile-nav-footer" data-menu-link{% if is_active('/profile', active_path) %} aria-current="page"{% endif %}>
+        Your profile
+        <span aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </header>
+
+  {# Dims the page so the green calls to action underneath stop competing with
+     the open menu. Sits below the sticky header, so the drawer stays crisp. #}
+  <div class="mobile-nav-scrim" data-menu-scrim aria-hidden="true"></div>
+
+  <div id="main-content" class="site-content" tabindex="-1">
+  {% block body %}{% endblock %}
+  </div>
+
+  <div class="toast-host" data-toast-host aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="site-shell footer-inner">
+      <nav class="footer-nav" aria-label="Calendar">
+        <a href="/festivals">Observances</a>
+        <a href="/calendar.ics">Subscribe (ICS)</a>
+      </nav>
+      <a href="/" class="footer-brand"><img src="/static/images/logo.png" alt="Satisar Archives" width="22" height="23" class="footer-logo" /> Satisar Archives</a>
+      <span class="footer-tagline"><span class="footer-ornament" aria-hidden="true">✳</span> Memory · Place · Culture</span>
+      <nav class="footer-nav" aria-label="More sections">
+        <a href="/songs">Songs</a>
+        <a href="/culture">Culture</a>
+        <a href="/places">Places</a>
+        <a href="/glossary">Glossary</a>
+        <a href="/impact">Impact</a>
+        <a href="/about">About</a>
+      </nav>
+      {% block footer_link %}
+      <a href="/about" class="text-link">About the archive →</a>
+      {% endblock %}
+    </div>
+    <div class="site-shell footer-contact">
+      <span>Queries, reports, problems or feedback — write to us:</span>
+      <a href="mailto:satisararchives@gmail.com">satisararchives@gmail.com</a>
+      <a href="mailto:satisararchives@yahoo.com">satisararchives@yahoo.com</a>
+    </div>
+  </footer>
+  {% if tour_step %}
+  <aside class="tour-bar" aria-label="Guided tour, step {{ tour_step.number }} of {{ tour_step.total }}">
+    <div class="tour-bar-inner">
+      <span class="tour-bar-count">{{ tour_step.number }} / {{ tour_step.total }}</span>
+      <p class="tour-bar-text">
+        <strong>{{ tour_step.label }}</strong>
+        <span>{{ tour_step.hint }}</span>
+      </p>
+      <div class="tour-bar-actions">
+        {% if tour_step.prev %}<a class="tour-bar-link" href="{{ tour_step.prev }}">Back</a>{% endif %}
+        {% if tour_step.next %}
+        <a class="tour-bar-next" href="{{ tour_step.next }}">Next page →</a>
+        {% else %}
+        <a class="tour-bar-next" href="/tour?done=1">Finish tour</a>
+        {% endif %}
+        <a class="tour-bar-exit" href="{{ tour_step.path }}" aria-label="Leave the tour">✕</a>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "48f7e0c597a64e67a6b3aa6075d02fb9"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

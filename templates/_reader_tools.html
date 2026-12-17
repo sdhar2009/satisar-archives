@@ -1,0 +1,36 @@
+{# Reading time, a three-step text size, and — for elders who would rather
+   listen — a read-aloud control. The buttons only scale the prose; headers,
+   navigation and layout keep their own scale.
+
+   On a story page this renders as a slim utility strip directly above the
+   reading sheet, aligned to the reading column. When the hero already prints
+   the reading time, set `hide_read_time = true` so it is not said twice.
+
+   The listen cluster is revealed by site.js only when window.speechSynthesis
+   exists, so a browser without speech support never shows a dead control.
+   Each page sets `listen_title` and `listen_target` before including this. #}
+<div class="reader-tools{% if reader_strip %} reader-tools-strip{% endif %}" data-reader-tools>
+  {% if not hide_read_time %}
+  <span class="read-time">{{ reading_minutes|default(1) }} min read</span>
+  {% endif %}
+  <div class="reader-tools-controls">
+    <div class="text-size-toggle" role="group" aria-label="Reading text size">
+      <button type="button" data-reading-size="sm" aria-pressed="false" title="Smaller text" aria-label="Smaller reading text">A−</button>
+      <button type="button" data-reading-size="md" aria-pressed="true" title="Default text" aria-label="Default reading text">A</button>
+      <button type="button" data-reading-size="lg" aria-pressed="false" title="Larger text" aria-label="Larger reading text">A+</button>
+    </div>
+
+    <div class="listen-cluster" data-listen-group
+         data-speech-title="{{ listen_title|default('') }}"
+         data-speech-target="{{ listen_target|default('#story-prose') }}">
+      <button type="button" class="listen-button" data-listen aria-pressed="false">
+        <span class="icon-inline" data-icon="play"></span>
+        <span data-listen-label>Listen</span>
+      </button>
+      <button type="button" class="listen-button listen-button-stop" data-listen-stop
+              aria-label="Stop reading aloud" title="Stop">
+        <span class="icon-inline" data-icon="stop"></span>
+      </button>
+    </div>
+  </div>
+</div>

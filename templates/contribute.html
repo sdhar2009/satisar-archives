@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Contribute a Memory, Recipe, Story or Song · Satisar Archives{% endblock %}
+{% block meta_description %}Share a Kashmiri memory, recipe, story, song or bhajan with Satisar Archives. The team reviews every submission privately before publication.{% endblock %}
+{% block og_title %}Contribute a Memory, Recipe, Story or Song · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Contribute with care</p>
+        <h1 class="page-title">A memory can begin here.</h1>
+        <p class="page-lead">Share a written memory with Satisar Archives. The team will review it privately and contact you if you leave an email address.</p>
+      </section>
+
+      {% if prompt_text %}
+      <div class="question-card">
+        <div class="question-copy">
+          <strong>This week's question</strong>
+          <p>{{ prompt_text }}</p>
+        </div>
+        <a class="button button-soft" href="#contribution-form-title">Answer below</a>
+      </div>
+      {% endif %}
+
+      <section class="contribute-layout">
+        <div class="contribute-copy">
+          <div class="draft-pill" data-draft-pill hidden role="status" aria-live="polite">
+            <span data-draft-message>Draft restored</span>
+            <button type="button" class="draft-pill-action" data-draft-clear>Clear draft</button>
+            <button type="button" class="draft-pill-close" data-draft-dismiss aria-label="Dismiss draft notice">×</button>
+          </div>
+          {# A summary row on phones (collapsed on load by contribute.js), the
+             full guidance on desktop, so the form sits immediately below. #}
+          <details class="contribute-guidelines" data-collapse-on-mobile open>
+            <summary class="contribute-guidelines-summary">
+              <span class="contribute-guidelines-title">
+                <span class="eyebrow">People first</span>
+                Let the storyteller lead.
+              </span>
+              <span class="contribute-guidelines-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div class="contribute-guidelines-body">
+              <p class="section-description">Only submit a memory you have permission to share. You decide whether the archive may contact you; public sharing requires a separate review and permission check.</p>
+              <ul class="contribute-points">
+                <li>Skip any detail that should remain private.</li>
+                <li>Keep the storyteller’s wording and point of view recognizable.</li>
+                <li>Name the family, place, and source only as they agree.</li>
+                <li>A submission is held for review and is never published automatically.</li>
+              </ul>
+              {# Inside the disclosure: on a phone the collapsed box keeps the form
+                 near the top, and this link travels with the guidance it belongs to. #}
+              <a class="text-link contribute-guidelines-link" href="/stories">Visit the interview archive →</a>
+            </div>
+          </details>
+          <p class="contribution-privacy-note">Spotted a name, date or place that needs correcting? <a class="text-link" href="/suggest">Suggest a correction</a>.</p>
+          <p class="contribution-privacy-note">This form accepts written memories, recipes, stories and song lyrics. Please don’t include highly sensitive personal information.</p>
+        </div>
+
+        <section class="contribution-form-card" aria-labelledby="contribution-form-title" data-contribution-form>
+          <p class="eyebrow">Share a memory</p>
+          <h2 id="contribution-form-title">Start with the story.</h2>
+          <p class="form-intro">Your submission goes to the archive for review. It won’t appear publicly just because you sent it.</p>
+
+          <form class="contribution-form" novalidate data-draft-managed>
+            <label class="form-field">
+              <span>Your name</span>
+              <input name="contributorName" type="text" autocomplete="name" maxlength="120" required />
+            </label>
+            <label class="form-field">
+              <span>Email <small>optional, for follow-up</small></span>
+              <input name="email" type="email" autocomplete="email" maxlength="254" />
+            </label>
+            <label class="form-field">
+              <span>What are you sharing?</span>
+              <select name="contributionType" data-contribution-type>
+                {% for value, label in contribution_types %}
+                <option value="{{ value }}" {{ 'selected' if value == 'memory' }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="form-field">
+              <span data-title-label>Story title</span>
+              <input name="storyTitle" type="text" maxlength="120" required />
+            </label>
+            <label class="form-field">
+              <span>What is it about?</span>
+              <select name="category" required>
+                <option value="" disabled selected>Choose a topic</option>
+                {% for category in categories %}
+                <option value="{{ category }}">{{ category }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <div class="form-row">
+              <label class="form-field">
+                <span>Place <small>optional</small></span>
+                <input name="location" type="text" maxlength="160" />
+              </label>
+              <label class="form-field">
+                <span>Time period <small>optional</small></span>
+                <input name="timePeriod" type="text" maxlength="120" placeholder="For example, the 1970s" />
+              </label>
+            </div>
+            <div class="form-field memory-field" data-memory-field>
+              <label class="memory-field-label" for="storyText">Your memory</label>
+              <div class="memory-input">
+                <textarea id="storyText" name="storyText" rows="7" minlength="30" maxlength="50000" required placeholder="Write it in your own words. You can share a short memory to begin."></textarea>
+                <div class="memory-upload-overlay" data-doc-empty>
+                  <button type="button" class="memory-upload-pill" data-doc-picker aria-label="Choose a PDF, DOCX or TXT document to pre-fill your memory">
+                    <svg class="memory-upload-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+                    <span>Choose a document</span>
+                  </button>
+                  <span class="memory-upload-hint">.pdf, .docx, or .txt to pre-fill (up to 25 MB)</span>
+                </div>
+              </div>
+              <input class="visually-hidden" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" data-doc-input aria-label="Choose a PDF, DOCX or TXT document" />
+              <div class="story-length-meta">
+                <span class="story-length-left">
+                  <small>30–50,000 characters</small>
+                  <button type="button" class="memory-attach" data-doc-picker data-doc-attach aria-label="Attach a document to pre-fill your memory" hidden>Attach a document</button>
+                </span>
+                <output class="story-length-counter is-too-short" data-story-counter aria-live="polite">0 / 50,000 characters</output>
+              </div>
+              <div class="document-bar" data-doc-field hidden>
+                <div class="document-bar-row">
+                  <div class="document-bar-copy">
+                    <p class="document-file" data-doc-name hidden></p>
+                    <p class="document-bar-note" data-doc-note>Text imported · original file kept unchanged for the archive desk</p>
+                  </div>
+                  <div class="document-bar-actions" data-doc-actions>
+                    <button type="button" class="document-action" data-doc-picker aria-label="Replace the attached document">Replace</button>
+                    <button type="button" class="document-action document-action-remove" data-doc-remove aria-label="Remove the attached document">Remove</button>
+                  </div>
+                </div>
+                <p class="field-status" role="status" aria-live="polite" data-doc-status></p>
+                <div class="document-preview" data-doc-preview hidden>
+                  <div class="document-pages" data-doc-pages></div>
+                  <p class="document-caption" data-doc-caption></p>
+                </div>
+                <p class="document-scan-note" data-doc-scan-note hidden>This looks like a scanned PDF — your full original document will be sent for archive review. Add a title and a brief summary.</p>
+              </div>
+            </div>
+
+            <div class="song-fields" data-song-fields hidden>
+              <p class="song-fields-note">Share a traditional Kashmiri song, wedding verse or bhajan. Use the title field above for the song title.</p>
+              <label class="form-field">
+                <span>Occasion / context <small>optional</small></span>
+                <input name="occasion" type="text" maxlength="160" placeholder="For example, hawan, wedding, festival" />
+              </label>
+              <label class="form-field">
+                <span>Lyrics <small>Romanized Kashmiri or Devanagari</small></span>
+                <textarea name="lyrics" rows="7" maxlength="50000" placeholder="Write the words as you remember them."></textarea>
+              </label>
+              <label class="form-field">
+                <span>Meaning / notes <small>optional</small></span>
+                <textarea name="meaningNotes" rows="4" maxlength="20000" placeholder="What the song means, when it is sung, or any notes."></textarea>
+              </label>
+              <label class="form-field">
+                <span>Contributor attribution <small>optional</small></span>
+                <input name="contributorAttribution" type="text" maxlength="200" placeholder="Who sang or taught this song?" />
+              </label>
+            </div>
+
+            {% if images_enabled %}
+            <div class="form-field photo-field" data-photo-field>
+              <span>Add photos <small>optional · up to 5</small></span>
+              <label class="button photo-picker" data-photo-picker>
+                <svg class="photo-picker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 16 5-5 3.5 3.5 2.5-2.5 5 5"/></svg>
+                <span data-photo-picker-label>Add photos</span>
+                <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple data-photo-input aria-label="Choose photos to add" />
+              </label>
+              <input type="hidden" name="image_paths" value="[]" data-photo-paths />
+              <div class="photo-preview-list" data-photo-list hidden></div>
+              <dialog class="photo-lightbox" data-photo-lightbox aria-label="Photo preview">
+                <div class="photo-lightbox-frame">
+                  <button type="button" class="photo-lightbox-close" data-photo-lightbox-close aria-label="Close photo preview">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                  </button>
+                  <img data-photo-lightbox-image alt="" />
+                </div>
+              </dialog>
+              <p class="field-status" role="status" aria-live="polite" data-photo-status></p>
+              <small>Photos are resized and location data is stripped. Add them only if the people shown have agreed.</small>
+            </div>
+            {% endif %}
+
+            <div class="consent-group">
+              <label class="consent-field">
+                <input name="submissionConsent" type="checkbox" required />
+                <span>I have permission to submit this story for private archive review. I understand it will not be published automatically.</span>
+              </label>
+              <label class="consent-field">
+                <input name="publicationPermission" type="checkbox" />
+                <span>I give Satisar Archives permission to publish this story if it is selected after review.</span>
+              </label>
+              <div class="consent-field attribution-field" data-attribution>
+                <span class="attribution-lead">Include my</span>
+                <label class="attribution-toggle">
+                  <input name="include_name" type="checkbox" checked data-attribution-checkbox />
+                  <span>Name</span>
+                </label>
+                {% if contributor_profile and contributor_profile["handle"] %}
+                <label class="attribution-toggle">
+                  <input name="include_handle" type="checkbox" checked data-attribution-checkbox />
+                  <span>Handle</span>
+                </label>
+                {% else %}
+                <span class="attribution-note">· <a class="text-link" href="{{ url_for('profile_page', next='/contribute') }}" data-draft-signin>Sign in</a> to include your @handle</span>
+                {% endif %}
+                <span class="attribution-note attribution-anon" data-attribution-anon hidden>· Will publish as Anonymous</span>
+              </div>
+            </div>
+
+            <label class="form-honeypot" aria-hidden="true">
+              Leave this field empty
+              <input name="website" tabindex="-1" autocomplete="off" />
+            </label>
+
+            <button class="button button-primary contribution-submit" type="submit">
+              <span data-submit-label>Submit for review</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+          </form>
+        </section>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="/static/vendor/pdfjs/pdf.min.js?v={{ asset_v('vendor/pdfjs/pdf.min.js') }}" defer></script>
+<script src="/static/js/contribute.js?v={{ asset_v('js/contribute.js') }}" defer></script>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/about" class="text-link">About the archive →</a>
+{% endblock %}

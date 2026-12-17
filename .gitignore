@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.env*
+!.env.example
+data/*.db
+data/admin_key.txt
+data/app_secret.txt
+data/last_digest.txt
+.preview-data/
+.deps/
+.venv/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

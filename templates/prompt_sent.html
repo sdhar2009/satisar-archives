@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Prompt sent · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Review desk</p>
+        <h1 class="page-title">Prompt {{ index + 1 }} sent.</h1>
+        <p class="page-lead">"{{ prompt }}"</p>
+        <p class="details-note">
+          {{ sent }} of {{ recipients }} subscribers received it. Messages prepared without an email
+          provider stay on the outbox below, never in the log.
+        </p>
+        <div class="button-row">
+          <a class="button button-primary" href="/review">Back to the desk</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

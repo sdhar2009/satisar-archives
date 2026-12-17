@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Suggest a correction · Satisar Archives{% endblock %}
+{% block meta_description %}Suggest a correction to a story, place, date or name in Satisar Archives. Every suggestion is reviewed by the archive team before publication.{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">A family's knowledge matters</p>
+        <h1 class="page-title">Suggest a correction</h1>
+        <p class="page-lead">
+          If a name, a date, a place or a telling in the archive is not right, tell us.
+          Every suggestion is read by the archive team before anything in the collection changes.
+        </p>
+      </section>
+
+      {% if sent %}
+      <div class="profile-banner is-saved">
+        Thank you — your suggestion is with the archive team. Nothing in the archive changes until a keeper reviews it.
+      </div>
+      {% endif %}
+
+      {% if errors %}
+      <div class="profile-banner is-error">
+        <ul class="suggestion-errors">
+          {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <section class="contribute-layout">
+        <div class="contribute-copy">
+          <div class="draft-pill" data-draft-pill hidden role="status" aria-live="polite">
+            <span data-draft-message>Draft restored</span>
+            <button type="button" class="draft-pill-action" data-draft-clear>Clear draft</button>
+            <button type="button" class="draft-pill-close" data-draft-dismiss aria-label="Dismiss draft notice">×</button>
+          </div>
+          <p class="eyebrow">Kept with care</p>
+          <h2 class="section-title">Corrections are reviewed, never applied on their own.</h2>
+          <p class="section-description">
+            The archive belongs to the families it records. If a spelling, a year, a village name or
+            the way a story is told needs changing, the person who knows can say so here.
+          </p>
+          <ul class="contribute-points">
+            <li>Say which entry you mean and which part of it is wrong.</li>
+            <li>Write the wording you would use instead, as plainly as you like.</li>
+            <li>Add a line of context if it helps a keeper decide.</li>
+            <li>A suggestion stays private until a keeper approves it.</li>
+          </ul>
+          <p class="contribution-privacy-note">
+            This form is for corrections to the archive, not for new memories — those go through
+            <a class="text-link" href="/contribute">Contribute</a>.
+          </p>
+        </div>
+
+        <section class="contribution-form-card" aria-labelledby="suggestion-form-title">
+          <p class="eyebrow">Suggest a correction</p>
+          <h2 id="suggestion-form-title">What should read differently?</h2>
+          <p class="form-intro">One correction per form, please. A keeper reads every suggestion.</p>
+
+          <form class="contribution-form" method="post" action="/suggest" data-suggest-form data-draft-managed novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <label class="form-field">
+              <span>Which entry?</span>
+              <select name="target" required>
+                {% for table, spec in targets.items() %}
+                <optgroup label="{{ spec.label }}">
+                  {% for entry in entries if entry.table == table %}
+                  <option value="{{ entry.value }}" {{ 'selected' if entry.value == values.target }}>{{ entry.label }}</option>
+                  {% endfor %}
+                </optgroup>
+                {% endfor %}
+              </select>
+            </label>
+
+            {% if current %}
+            <div class="suggestion-current">
+              <span><strong>How it reads now</strong></span>
+              {% for field, value in current.items() %}
+              {% if value %}<span>{{ targets[values.target.split(':')[0]].fields[field] }}: {{ value }}</span>{% endif %}
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <label class="form-field">
+              <span>What needs correcting?</span>
+              <select name="field_name" required>
+                {% for table, spec in targets.items() %}
+                <optgroup label="{{ spec.label }}">
+                  {% for field, label in spec.fields.items() %}
+                  <option value="{{ field }}" {{ 'selected' if field == values.field_name }}>{{ label }}</option>
+                  {% endfor %}
+                </optgroup>
+                {% endfor %}
+              </select>
+              <small>Choose the part of the entry, then write the correction below.</small>
+            </label>
+
+            <label class="form-field">
+              <span>What should it say instead?</span>
+              <textarea name="suggested_value" rows="4" minlength="3" maxlength="4000" required placeholder="Write the corrected wording, name or date.">{{ values.suggested_value }}</textarea>
+            </label>
+
+            <label class="form-field">
+              <span>Why? <small>optional, but it helps a keeper decide</small></span>
+              <textarea name="rationale" rows="3" maxlength="2000" placeholder="For example: this is the name our family used, or the date our elders kept.">{{ values.rationale }}</textarea>
+            </label>
+
+            <div class="form-row">
+              <label class="form-field">
+                <span>Your name</span>
+                <input name="contributor_name" type="text" autocomplete="name" maxlength="120" required value="{{ values.contributor_name }}" />
+              </label>
+              <label class="form-field">
+                <span>Email <small>optional, for follow-up</small></span>
+                <input name="email" type="email" autocomplete="email" maxlength="254" value="{{ values.email }}" />
+              </label>
+            </div>
+
+            <button class="button button-primary" type="submit">Send suggestion</button>
+            <p class="form-status" role="status" aria-live="polite" data-suggest-status></p>
+            <p class="contribution-privacy-note">Suggestions are stored privately and reviewed before any change is made.</p>
+          </form>
+        </section>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="/static/js/suggest.js?v={{ asset_v('js/suggest.js') }}" defer></script>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/contribute" class="text-link">Share a memory instead <span aria-hidden="true">→</span></a>
+{% endblock %}

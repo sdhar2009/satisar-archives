@@ -1,0 +1,13 @@
+{
+  "name": "Satisar Archives",
+  "short_name": "Satisar",
+  "description": "Preserving our roots, one story at a time.",
+  "icons": [
+    { "src": "/static/images/logo-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/static/images/logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#315d49",
+  "background_color": "#f7f6f1",
+  "display": "standalone",
+  "start_url": "/"
+}

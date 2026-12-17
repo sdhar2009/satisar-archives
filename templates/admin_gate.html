@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Keeper's key · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell profile-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Archive keeper only</p>
+        <h1 class="page-title">This desk is private.</h1>
+        <p class="page-lead">Enter the keeper's key to open the review desk and the admin settings. The key is entered over a secure POST — it is never placed in the address bar.</p>
+      </section>
+
+      <section class="profile-card">
+        <form method="post" action="/admin/login" class="profile-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="next" value="{{ wanted_path }}" />
+          <label class="form-field">
+            <span>Keeper's key</span>
+            <input name="key" type="password" required placeholder="Paste the key" autocomplete="off" />
+          </label>
+          <button class="button button-primary" type="submit">Open the desk</button>
+          {% if key_error %}
+          <p class="form-status" role="alert">That key didn't match. Check the key and try again.</p>
+          {% endif %}
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}{% endblock %}

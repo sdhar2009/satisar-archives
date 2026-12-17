@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
+
+{% block title %}{{ room.name }} · Family room · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <a class="story-back-link" href="/rooms"><span class="icon-inline" data-icon="arrow-left"></span> All family rooms</a>
+
+      <section class="page-hero room-hero">
+        <p class="eyebrow">Family room · private</p>
+        <h1 class="page-title">{{ room.name }}</h1>
+        {% if room.description %}<p class="page-lead">{{ room.description }}</p>{% endif %}
+        <p class="room-meta">
+          <span>{{ members|length }} {{ 'member' if members|length == 1 else 'members' }}</span>
+          <span class="room-invite">Invite code <code>{{ room.invite_code }}</code></span>
+        </p>
+        <p class="rail-note">Share that code only with family. Everyone in the room can read and add memories here; nothing on this page is public.</p>
+      </section>
+
+      {% if error %}<p class="form-banner is-error" role="alert">{{ error }}</p>{% endif %}
+
+      <div class="room-layout">
+        <section class="profile-card" aria-labelledby="room-stories-title">
+          <p class="eyebrow">Kept here</p>
+          <h2 id="room-stories-title">The family's memories</h2>
+
+          {% if stories %}
+          <ul class="room-story-list">
+            {% for story in stories %}
+            <li class="room-story">
+              <div class="room-story-head">
+                <h3>{{ story.title }}</h3>
+                {% if story.status == 'submitted' %}
+                <span class="room-chip">with the archive desk</span>
+                {% else %}
+                <span class="room-chip room-chip-private">{{ 'can be published' if story.publication_permission else 'private only' }}</span>
+                {% endif %}
+              </div>
+              <p class="room-story-body">{{ story.body }}</p>
+              <p class="room-story-meta">
+                {{ story.attribution or 'A family memory' }} · {{ story.created_at|timeago }}
+              </p>
+              {% if story.status == 'private' and story.publication_permission %}
+              <form method="post" action="/rooms/{{ room.id }}/stories/{{ story.id }}/publish">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="button button-soft button-small" type="submit">Send to the archive desk</button>
+              </form>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="rail-note">Nothing written here yet. The first memory can be one line.</p>
+          {% endif %}
+        </section>
+
+        <div class="room-side">
+          <section class="profile-card" aria-labelledby="room-add-title">
+            <p class="eyebrow">Add a memory</p>
+            <h2 id="room-add-title">Write it down</h2>
+            <form method="post" action="/rooms/{{ room.id }}/stories" class="profile-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <label class="form-field">
+                <span>Title</span>
+                <input name="title" type="text" maxlength="120" required placeholder="Nani's Herath morning" />
+              </label>
+              <label class="form-field">
+                <span>The memory</span>
+                <textarea name="body" rows="6" maxlength="12000" required placeholder="Write it the way your family tells it — names, places, the small details."></textarea>
+              </label>
+              <label class="form-field">
+                <span>Whose memory is it? <small>optional</small></span>
+                <input name="attribution" type="text" maxlength="120" placeholder="As told by Bua, 2026" />
+              </label>
+              <label class="consent-field">
+                <input type="checkbox" name="publication_permission" value="1" />
+                <span>Our family agrees this one may be considered for the public archive, after the archive desk reviews it.</span>
+              </label>
+              <button class="button button-primary" type="submit">Keep this memory</button>
+            </form>
+          </section>
+
+          <section class="profile-card" aria-labelledby="room-members-title">
+            <p class="eyebrow">At the table</p>
+            <h2 id="room-members-title">Members</h2>
+            <ul class="room-member-list">
+              {% for member in members %}
+              <li>
+                {{ avatar(member) }}
+                <span><strong>{{ member.display_name }}</strong><small>@{{ member.handle }}{% if member.role == 'owner' %} · opened the room{% endif %}</small></span>
+              </li>
+              {% endfor %}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/rooms" class="text-link">Family rooms <span aria-hidden="true">→</span></a>
+{% endblock %}

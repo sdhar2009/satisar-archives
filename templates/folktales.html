@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell story-archive-shell">
+      <section class="page-hero folklore-hero">
+        <p class="eyebrow">Satisar Archives · Story collection</p>
+        <h1 class="page-title">Stories carried by Kashmir.</h1>
+        <p class="page-lead">Browse complete folk narratives, sacred-place traditions, and histories of temples and landscapes. Filter by type, open any title to read the full story, and follow its source.</p>
+        <a class="glossary-inline-link" href="/glossary">Meet the words these stories carry — explore the glossary <span aria-hidden="true">→</span></a>
+        <div class="archive-type-note"><span aria-hidden="true">✺</span><p><strong>Different kinds of stories, clearly named.</strong> Devotional legends, recorded folktales, and documented place histories are kept distinct.</p></div>
+      </section>
+
+      <div class="folktale-explorer" id="folktale-explorer" data-folktale-explorer>
+        <div class="folktale-tools">
+          <label class="folktale-search">
+            <span aria-hidden="true">⌕</span>
+            <input data-search type="text" placeholder="Find a story, place, or theme" aria-label="Search the story archive" />
+          </label>
+          <div class="folktale-filters" role="group" aria-label="Filter stories by type">
+            {% for category in categories %}
+            <button type="button" class="filter-chip{{ ' is-active' if loop.first }}" data-category-filter="{{ category }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ category }}</button>
+            {% endfor %}
+            <button type="button" class="filter-chip" data-saved-filter aria-pressed="false">♡ Saved stories (<span data-saved-count>{{ saved_count }}</span>)</button>
+          </div>
+          <div class="folktale-filter-footer">
+            <p class="archive-count" aria-live="polite"><span data-visible-count>{{ folktales|length }}</span> stor{{ "y" if folktales|length == 1 else "ies" }}</p>
+            <p class="tale-status" data-tale-status aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="folktale-grid" data-tale-grid>
+          {% for tale in folktales %}
+          {% set is_saved = tale.slug in saved_slugs %}
+          <article class="folktale-card tale-tone-{{ loop.index0 % 3 }}" data-tale data-category="{{ tale.category }}" data-tale-id="{{ tale.slug }}" data-saved="{{ 'true' if is_saved else 'false' }}">
+            <div class="tale-card-top">
+              <span class="tale-symbol" aria-hidden="true">{{ tale.symbol }}</span>
+              <button class="save-tale{{ ' is-saved' if is_saved }}" type="button" aria-pressed="{{ 'true' if is_saved else 'false' }}" data-save-tale="{{ tale.slug }}">{{ 'Saved ♥' if is_saved else 'Save ♡' }}</button>
+            </div>
+            <p class="eyebrow">{{ tale.category }} · {{ tale.kind }}</p>
+            <h2><a href="/folktales/{{ tale.slug }}">{{ tale.title }}</a></h2>
+            <p class="tale-subtitle">{{ tale.subtitle }}</p>
+            <p class="tale-summary">{{ tale.summary }}</p>
+            <a class="tale-card-link" href="/folktales/{{ tale.slug }}">Read the complete story <span aria-hidden="true">→</span></a>
+          </article>
+          {% endfor %}
+        </div>
+
+        <div class="empty-archive" data-empty-state hidden>
+          <span class="empty-mark" aria-hidden="true">⌕</span>
+          <div class="empty-copy">
+            <h2>No stories match those filters</h2>
+            <p>Try another word or choose “All stories.”</p>
+            <button type="button" class="text-link" data-clear-filters>Clear filters →</button>
+          </div>
+        </div>
+
+        <aside class="folklore-note"><span aria-hidden="true">✳</span><p><strong>Many voices, many tellings.</strong> Each published account is labelled with its source and kind. Family versions may differ, and those differences belong in the archive too.</p></aside>
+      </div>
+
+      <section class="section section-border folklore-invite">
+        <div class="section-heading">
+          <div><p class="eyebrow">Your family’s version</p><h2 class="section-title">A tale changes as it travels.</h2></div>
+          <p class="section-description">If a relative tells one differently, that version matters too. The archive keeps family voices distinct from published retellings.</p>
+        </div>
+        <a class="button button-primary" href="/contribute">Share a family telling <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/calendar" class="text-link">Explore the calendar →</a>
+{% endblock %}

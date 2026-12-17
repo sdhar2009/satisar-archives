@@ -1,0 +1,486 @@
+{
+  "note": "Spelling is left as the teller left it: “vakhs” stays plural, “Harissa” keeps its capital, and where the archive holds two spellings of a name, both are printed.",
+  "groups": [
+    {
+      "id": "winter",
+      "title": "Winter and the house",
+      "blurb": "The valley's cold has its own vocabulary, and most of it is about keeping one small fire alive."
+    },
+    {
+      "id": "kitchen",
+      "title": "The kitchen",
+      "blurb": "Food here is a calendar: what is cooked says what time of year it is, and who is expected."
+    },
+    {
+      "id": "story",
+      "title": "Words for story and song",
+      "blurb": "The archive keeps telling as well as text — these are the names for the forms it was carried in."
+    },
+    {
+      "id": "belief",
+      "title": "Gods, serpents and sages",
+      "blurb": "Springs, lakes and mountains in these stories are inhabited; the vocabulary is not decorative."
+    },
+    {
+      "id": "land",
+      "title": "The land's own names",
+      "blurb": "Older names for water and stone, kept beside the ones on the map."
+    },
+    {
+      "id": "places",
+      "title": "Places people came from",
+      "blurb": "Word elements that turn a place name into a description, and the towns the memories name."
+    }
+  ],
+  "entries": [
+    {
+      "term": "kangri",
+      "written": "kangri",
+      "group": "winter",
+      "meaning": "A small earthenware pot of embers set in a woven willow basket, carried under a pheran. Its heat is the reason a Kashmiri winter could be sat through.",
+      "note": "The archive's memory counts them rather than describing them: how many under one pheran, how long one basket of embers lasts, how far a grandmother will walk to refill it.",
+      "quote": "how many kangris under one pheran at a table for four, how long one willow-basket of embers should last",
+      "source": {
+        "kind": "Family memory",
+        "title": "Grandmother's kangri and the arithmetic of snow",
+        "url": "/stories/archive/kangri-winters"
+      }
+    },
+    {
+      "term": "pheran",
+      "written": "pheran",
+      "group": "winter",
+      "meaning": "The long, loose woollen gown worn through the valley's winter — wide enough to carry a kangri inside it.",
+      "note": "The two words belong to each other: the garment exists in the shape it does because of what it has to hold.",
+      "quote": "how many kangris under one pheran at a table for four",
+      "source": {
+        "kind": "Family memory",
+        "title": "Grandmother's kangri and the arithmetic of snow",
+        "url": "/stories/archive/kangri-winters"
+      }
+    },
+    {
+      "term": "samovar",
+      "written": "samovar",
+      "group": "winter",
+      "meaning": "The brass tea urn with a tube of charcoal down its middle, which kept a household's water hot for hours without a stove.",
+      "note": "In the coppersmith's memory the object is judged by ear, not by eye.",
+      "quote": "Even now a good Kashmiri samovar passed between families is checked - not for the water it holds, but for the sound it makes when empty.",
+      "source": {
+        "kind": "Family memory",
+        "title": "The coppersmith of Zaina Kadal",
+        "url": "/stories/archive/coppersmith-zaina-kadal"
+      }
+    },
+    {
+      "term": "harissa",
+      "written": "Harissa",
+      "group": "kitchen",
+      "meaning": "The winter dish of pounded meat cooked slowly with rice and whole spices overnight, eaten in the cold mornings.",
+      "note": "It is a night's work, not a recipe: someone had to stay awake to mind it.",
+      "quote": "Harissa takes all night - pounded meat, cinnamon, fennel, patience, and then stone-grinding - and in the households that made it, someone was always awake to mind it.",
+      "source": {
+        "kind": "Family memory",
+        "title": "Harissa before dawn: a kitchen of winter watches",
+        "url": "/stories/archive/harissa-samovar"
+      }
+    },
+    {
+      "term": "wazwan",
+      "written": "wazwan",
+      "group": "kitchen",
+      "meaning": "The ceremonial feast of many dishes, cooked by wazas and served in a fixed order, that marks a Kashmiri wedding.",
+      "note": "The archive calls it an architecture, which is the right word: the order of the dishes is the ceremony.",
+      "quote": "At a Tral wedding a wazwan has a fixed architecture, and every aunt has a fixed opinion about who built it right.",
+      "source": {
+        "kind": "Family memory",
+        "title": "Aunt Gori's dum aloo and the taste of a wedding",
+        "url": "/stories/archive/dum-aloo-wedding"
+      }
+    },
+    {
+      "term": "dum aloo",
+      "written": "dum aloo",
+      "group": "kitchen",
+      "meaning": "Potatoes cooked slowly under a sealed lid in a spiced yoghurt gravy. Dum is the slow, sealed cooking the name describes.",
+      "note": "In this memory it is the dish that decides whether a wedding kitchen was run properly.",
+      "quote": "Aunt Gori insisted dum aloo begins the night before",
+      "source": {
+        "kind": "Family memory",
+        "title": "Aunt Gori's dum aloo and the taste of a wedding",
+        "url": "/stories/archive/dum-aloo-wedding"
+      }
+    },
+    {
+      "term": "vakh",
+      "written": "vakhs",
+      "group": "story",
+      "meaning": "A short verse saying of Lalla (Lalleshwari), the fourteenth-century mystic — meant to be quoted in ordinary conversation, not only read.",
+      "note": "The plural as the archive writes it is vakhs; the singular is the unit people quote.",
+      "quote": "the fourteenth-century mystic whose vakhs are still sung in every Kashmiri kitchen",
+      "source": {
+        "kind": "Recorded story",
+        "title": "Lalleshwari and the sudden emptiness",
+        "url": "/stories/archive/lalleshwari-pot"
+      }
+    },
+    {
+      "term": "dastan",
+      "written": "dastan",
+      "group": "story",
+      "meaning": "A long spoken narrative carried whole by a teller — held in the voice rather than fixed on a page.",
+      "quote": "There is a dastan Kashmiri tellers kept whole across centuries of turmoil",
+      "source": {
+        "kind": "Recorded story",
+        "title": "Nunda Rishi: the dastan of the silent saint",
+        "url": "/stories/archive/nunda-rishi-dastan"
+      }
+    },
+    {
+      "term": "Bhand Pather",
+      "written": "Bhand Pather",
+      "group": "story",
+      "meaning": "The valley's masked folk theatre — satire and story performed in the open, with music, by hereditary troupes.",
+      "note": "The Akanandun tale has lived in more than one form, and this is the one that kept it on its feet.",
+      "quote": "has also lived on in Kashmiri folk performance, including Bhand Pather.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Akanandun",
+        "url": "/folktales/akanandun"
+      }
+    },
+    {
+      "term": "Naga",
+      "written": "Naga",
+      "group": "belief",
+      "meaning": "A serpent being of springs, lakes and the world beneath the water — in these stories never simply a snake.",
+      "note": "Nagas are neighbours, in-laws and rivals here; the tale turns on a marriage between their world and ours.",
+      "quote": "A spring, a Naga child, and a princess who would not forget",
+      "source": {
+        "kind": "Folktale",
+        "title": "Himal and Nagrai",
+        "url": "/folktales/himal-nagrai"
+      }
+    },
+    {
+      "term": "Nagrai",
+      "written": "Nagrai",
+      "group": "belief",
+      "meaning": "The serpent-child of the spring: the name the tale gives its hero, from the same root as Naga.",
+      "note": "Two spellings of the princess's name are in the collection — Himal in the folktale, Heemal in the recorded telling. Both are kept.",
+      "quote": "The couple named him Nagrai and raised him as their own.",
+      "source": {
+        "kind": "Recorded story",
+        "title": "Himal and Nagrai",
+        "url": "/folktales/himal-nagrai"
+      }
+    },
+    {
+      "term": "Jalodbhava",
+      "written": "Jalodbhava",
+      "also": [
+        "Jalobhav"
+      ],
+      "group": "belief",
+      "meaning": "'Born of water' — the being who made the lake dangerous, and who had to be answered before the valley could be lived in.",
+      "note": "The two tales spell the name differently; the archive keeps both rather than choosing.",
+      "quote": "Nagas lived around the lake, while a powerful being named Jalodbhava made the waters dangerous for those who tried to live there.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Satisar: the lake before Kashmir",
+        "url": "/folktales/satisar"
+      }
+    },
+    {
+      "term": "Sharika",
+      "written": "Sharika",
+      "group": "belief",
+      "meaning": "The goddess of Hari Parbat — the valley's own form of the Mother, and the power the hill is named for.",
+      "quote": "until Sharika took the form of a bird and brought a divine stone.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Sharika and the stone at Hari Parbat",
+        "url": "/folktales/sharika-hari-parbat"
+      }
+    },
+    {
+      "term": "Parvati",
+      "written": "Parvati",
+      "group": "belief",
+      "meaning": "Shiva's consort, and the listener to whom the Amarnath secret is told.",
+      "note": "The cave legend is framed as a conversation between the two of them, which is why the story is about a listener as much as a teller.",
+      "quote": "A story told about the cave begins with Parvati asking Shiva about the mystery of life and death.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Amarnath: the secret in the cave",
+        "url": "/folktales/amarnath-cave"
+      }
+    },
+    {
+      "term": "yogi",
+      "written": "yogi",
+      "group": "belief",
+      "meaning": "A wandering ascetic — in these tales always arriving at a household that wants something badly.",
+      "note": "The price is not hidden or softened: at twelve, the boy goes back. The tale lives on that sentence.",
+      "quote": "He offered to grant their wish, but asked for a promise in return: when the boy reached twelve years of age, the parents would give him back.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Akanandun",
+        "url": "/folktales/akanandun"
+      }
+    },
+    {
+      "term": "rishi",
+      "written": "Rishi",
+      "group": "belief",
+      "meaning": "A sage or seer; in the valley's usage also part of a saint's name, as in Nunda Rishi.",
+      "quote": "Nunda Rishi: the dastan of the silent saint",
+      "source": {
+        "kind": "Recorded story",
+        "title": "Nunda Rishi: the dastan of the silent saint",
+        "url": "/stories/archive/nunda-rishi-dastan"
+      }
+    },
+    {
+      "term": "Satisar",
+      "written": "Satisar",
+      "group": "land",
+      "meaning": "'Sati's lake' — the water that filled the valley before it was drained, in the archive's origin account.",
+      "note": "The name is the archive's own: it is also the name of this whole collection.",
+      "quote": "Satisar: the lake before Kashmir",
+      "source": {
+        "kind": "Folktale",
+        "title": "Satisar: the lake before Kashmir",
+        "url": "/folktales/satisar"
+      }
+    },
+    {
+      "term": "Vitasta",
+      "written": "Vitasta",
+      "group": "land",
+      "meaning": "The Sanskrit name of the river that runs the length of the valley; on maps today, the Jhelum.",
+      "note": "The archive gives both registers in one sentence — the old name, and what a household actually calls it.",
+      "quote": "That spring - Verinag - becomes the Vitasta, the river every Kashmiri household still calls Maa Veth, the mother river.",
+      "source": {
+        "kind": "Recorded story",
+        "title": "The river that walked out of a spring",
+        "url": "/stories/archive/vitasta-spring"
+      }
+    },
+    {
+      "term": "Maa Veth",
+      "written": "Maa Veth",
+      "group": "land",
+      "meaning": "'Mother Veth' — the everyday name of the Vitasta, the river the valley addresses as a parent.",
+      "quote": "the river every Kashmiri household still calls Maa Veth, the mother river.",
+      "source": {
+        "kind": "Recorded story",
+        "title": "The river that walked out of a spring",
+        "url": "/stories/archive/vitasta-spring"
+      }
+    },
+    {
+      "term": "Varahamula",
+      "written": "Varahamula",
+      "group": "land",
+      "meaning": "The place where the lake was let out of the mountains; Baramulla keeps the sound of the old name.",
+      "quote": "the mountains were cut through at the place remembered as Varahamula, now associated with Baramulla.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Satisar: the lake before Kashmir",
+        "url": "/folktales/satisar"
+      }
+    },
+    {
+      "term": "Harmukh",
+      "written": "Harmukh",
+      "group": "land",
+      "meaning": "The high mountain above Gangabal, at whose foot the pilgrimage lakes lie.",
+      "note": "The archive's line about it is a piece of weather-lore as much as devotion: no shadow crosses the peak.",
+      "quote": "At the foot of Harmukh, the mountain whose peak no shadow dares cross, two high lakes lie like a gaze held open: Gangabal and Nundkol.",
+      "source": {
+        "kind": "Recorded story",
+        "title": "The ice-tears of Harmukh",
+        "url": "/stories/archive/harmukh-ganga"
+      }
+    },
+    {
+      "term": "Hari Parbat",
+      "written": "Hari Parbat",
+      "group": "land",
+      "meaning": "The hill above Srinagar, held to be the goddess Sharika's stone grown into a mountain.",
+      "quote": "A devotional origin legend remembers Hari Parbat as a lake troubled by Jalobhav, until Sharika took the form of a bird and brought a divine stone.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Sharika and the stone at Hari Parbat",
+        "url": "/folktales/sharika-hari-parbat"
+      }
+    },
+    {
+      "term": "parbat",
+      "written": "Parbat",
+      "group": "land",
+      "meaning": "Mountain, hill — the plain word inside Hari Parbat, the hill that gives the old city its skyline.",
+      "note": "Kept here because it is the kind of word a reader can start noticing in other names once it has been pointed out.",
+      "quote": null,
+      "source": {
+        "kind": "Folktale",
+        "title": "Sharika and the stone at Hari Parbat",
+        "url": "/folktales/sharika-hari-parbat"
+      }
+    },
+    {
+      "term": "Martand",
+      "written": "Martand",
+      "group": "land",
+      "meaning": "The Sun — and the temple built to him on the plateau above Anantnag.",
+      "quote": "Kashmir's historic Sun temple, dedicated to Surya and set in a wide landscape near Anantnag.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Martand: the Sun temple on the plateau",
+        "url": "/folktales/martand-sun-temple"
+      }
+    },
+    {
+      "term": "Amarnath",
+      "written": "Amarnath",
+      "group": "land",
+      "meaning": "The cave shrine, and the pilgrimage to it — the place where the secret of life and death is said to have been told.",
+      "quote": "Shiva chose a remote cave in the mountains.",
+      "source": {
+        "kind": "Folktale",
+        "title": "Amarnath: the secret in the cave",
+        "url": "/folktales/amarnath-cave"
+      }
+    },
+    {
+      "term": "Sharada",
+      "written": "Sharada",
+      "also": [
+        "Sharda"
+      ],
+      "group": "land",
+      "meaning": "The goddess of learning and speech, and the temple and spring named for her at Sharada Peeth.",
+      "note": "The archive writes the shrine both ways: Sharada in the tale, Sharda in its citation.",
+      "quote": "links the Sharada shrine's spring with a woman whose food appeared by divine grace",
+      "source": {
+        "kind": "Folktale",
+        "title": "Sharada and the bowl from the spring",
+        "url": "/folktales/sharada-spring"
+      }
+    },
+    {
+      "term": "Nilamata Purana",
+      "written": "Nilamata Purana",
+      "group": "land",
+      "meaning": "The valley's own purana — the text that carries its sacred geography, including the Vitasta's origin.",
+      "note": "Useful to know because it means the valley's landscape has a written source, not only an oral one.",
+      "quote": "The Vitasta Mahatmya tradition of the Nilamata Purana",
+      "source": {
+        "kind": "Recorded story",
+        "title": "The river that walked out of a spring",
+        "url": "/stories/archive/vitasta-spring"
+      }
+    },
+    {
+      "term": "kadal",
+      "written": "Kadal",
+      "group": "places",
+      "meaning": "Bridge. The old city's quarters are still known by the bridge they grew around — Habba Kadal, Zaina Kadal.",
+      "note": "The lane in the coppersmith's memory is named the way most of old Srinagar is named: by a structure long since rebuilt.",
+      "quote": "There was a lane in Zaina Kadal where every hammerstroke came back off seven thresholds",
+      "source": {
+        "kind": "Family memory",
+        "title": "The coppersmith of Zaina Kadal",
+        "url": "/stories/archive/coppersmith-zaina-kadal"
+      }
+    },
+    {
+      "term": "khud",
+      "written": "khud",
+      "group": "places",
+      "meaning": "A lane, or a quarter of one — a small unit of the old city, usually named for the trade practised in it.",
+      "note": "The archive glosses the compound rather than assuming the reader knows it, which is the right instinct.",
+      "quote": "A Krala-khud (coppersmith-lane) family memory of Srinagar's old city",
+      "source": {
+        "kind": "Family memory",
+        "title": "The coppersmith of Zaina Kadal",
+        "url": "/stories/archive/coppersmith-zaina-kadal"
+      }
+    },
+    {
+      "term": "Krala-khud",
+      "written": "Krala-khud",
+      "group": "places",
+      "meaning": "The coppersmiths' lane: the trade plus the quarter, said as one word.",
+      "quote": "A Krala-khud (coppersmith-lane) family memory of Srinagar's old city",
+      "source": {
+        "kind": "Family memory",
+        "title": "The coppersmith of Zaina Kadal",
+        "url": "/stories/archive/coppersmith-zaina-kadal"
+      }
+    },
+    {
+      "term": "bagh",
+      "written": "Bagh",
+      "group": "places",
+      "meaning": "Garden — the word inside Wazir Bagh, where one family's memories begin.",
+      "note": "Many Srinagar localities are still named for gardens that are now built over.",
+      "quote": "A family memory from the Wazir Bagh households, Srinagar",
+      "source": {
+        "kind": "Family memory",
+        "title": "Grandmother's kangri and the arithmetic of snow",
+        "url": "/stories/archive/kangri-winters"
+      }
+    },
+    {
+      "term": "Khatoon",
+      "written": "Khatoon",
+      "group": "places",
+      "meaning": "'Lady' — the honorific in Habba Khatoon, the poet-queen of Sopore whose Kashmiri lyrics are still sung.",
+      "note": "A Persian and Urdu title in ordinary Kashmiri use, which is worth knowing when a name is mistaken for a surname.",
+      "quote": "Habba Khatoon, the poet-queen of Sopore",
+      "source": {
+        "kind": "Recorded story",
+        "title": "Habba Khatoon, the poet-queen of Sopore",
+        "url": "/stories/archive/habba-khatoon"
+      }
+    },
+    {
+      "term": "Tral",
+      "written": "Tral",
+      "group": "places",
+      "meaning": "A town in the southern valley — the kitchen behind one family's dum aloo is there.",
+      "quote": "A family memory carried out of a Tral kitchen",
+      "source": {
+        "kind": "Family memory",
+        "title": "Aunt Gori's dum aloo and the taste of a wedding",
+        "url": "/stories/archive/dum-aloo-wedding"
+      }
+    },
+    {
+      "term": "Gulgam",
+      "written": "Gulgam",
+      "group": "places",
+      "meaning": "A village in Kupwara, in the north — named in the Sharada legend as the home of the woman the spring fed.",
+      "quote": "a poor Kashmiri Pandit woman from Gulgam, in Kupwara",
+      "source": {
+        "kind": "Folktale",
+        "title": "Sharada and the bowl from the spring",
+        "url": "/folktales/sharada-spring"
+      }
+    },
+    {
+      "term": "Pampore",
+      "written": "Pampore",
+      "group": "places",
+      "meaning": "The saffron-growing town south-east of Srinagar, on the old road out of the city.",
+      "quote": "A girl from the saffron country of Pampore wrote love lyrics in Kashmiri so plain they felt like gossip",
+      "source": {
+        "kind": "Recorded story",
+        "title": "Habba Khatoon, the poet-queen of Sopore",
+        "url": "/stories/archive/habba-khatoon"
+      }
+    }
+  ]
+}

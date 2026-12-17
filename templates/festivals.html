@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Observances · Satisar Archives{% endblock %}
+{% block meta_description %}Named Kashmiri observances from the archive's calendar — each with its lunar date, the years it falls in, and a calendar file you can subscribe to.{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Calendar · observances</p>
+        <h1 class="page-title">The days that return.</h1>
+        <p class="page-lead">
+          Every named observance in the archive, with the lunar date it falls on. Subscribe once and
+          these dates arrive in your own calendar each year.
+        </p>
+        <div class="button-row">
+          <a class="button button-primary" href="/calendar.ics">Subscribe to the calendar</a>
+          <a class="button button-soft" href="/calendar">Open the full calendar</a>
+        </div>
+      </section>
+
+      <section class="section section-border">
+        <ul class="festival-list">
+          {% for festival in festivals %}
+          <li class="festival-row">
+            <a class="festival-name" href="/festivals/{{ festival.slug }}">{{ festival.title }}</a>
+            <span class="festival-when">
+              {% if festival.next %}next {{ festival.next | human_date }}{% else %}dates to be confirmed{% endif %}
+            </span>
+            <span class="festival-count">{{ festival.dates | length }} date{{ '' if festival.dates|length == 1 else 's' }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

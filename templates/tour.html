@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Explore the website · Satisar Archives{% endblock %}
+{% block meta_description %}A page-by-page tour of Satisar Archives: the Kashmiri panchang, folktales, interviews, places, the community and how to add a memory.{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Guided tour · {{ total }} pages</p>
+        <h1 class="page-title">Explore the website.</h1>
+        <p class="page-lead">
+          A walkthrough in the order a new visitor should meet this place: the front page,
+          the five-year panchang, the story shelves with their read-aloud reader, folktales,
+          places, the community, the people, what the archive has gathered, how a memory gets
+          in, and the profile where you choose what the archive may show. One page at a time —
+          a slim bar follows you and carries you to the next one.
+        </p>
+        <div class="button-row">
+          <a class="button button-primary" href="/?tour=1">Start the tour →</a>
+          <a class="button button-soft" href="/about">Read what this archive is first</a>
+        </div>
+        <p class="tour-aside">No account needed. Leave at any moment with the ✕ in the bar.</p>
+      </section>
+
+      {% if done %}
+      <section class="section">
+        <div class="tour-done">
+          <p class="eyebrow">Tour complete</p>
+          <h2>That is the whole of it.</h2>
+          <p>
+            Ten pages, and nothing behind them: no paid tier, no account required to read, and
+            nothing published without the contributor's permission. Reading stays open to
+            everyone — Listen, appreciate and share included; only a reflection asks you to keep
+            a page here. If you would rather walk through it again later, this page is in your
+            profile.
+          </p>
+          <div class="button-row">
+            <a class="button button-primary" href="/contribute">Send a memory</a>
+            <a class="button button-soft" href="/tour">See the tour again</a>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="section section-border">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The whole walkthrough</p>
+            <h2 class="section-title">Every page, in order.</h2>
+            <p class="section-description">Read it here, or take it one page at a time — the number in each card is the step, and "Walk me through it" opens that page with the guide beside you.</p>
+          </div>
+        </div>
+
+        <ol class="tour-list">
+          {% for step in steps %}
+          <li class="tour-item" id="step-{{ loop.index }}">
+            <div class="tour-item-head">
+              <span class="tour-item-number" aria-hidden="true">{{ loop.index }}</span>
+              <div>
+                <p class="tour-item-page">{{ step.label }}</p>
+                <h3 class="tour-item-title">{{ step.title }}</h3>
+              </div>
+            </div>
+            <p class="tour-item-what">{{ step.what }}</p>
+            <ul class="tour-item-do">
+              {% for line in step.do %}<li>{{ line }}</li>{% endfor %}
+            </ul>
+            <div class="tour-item-actions">
+              <a class="tour-item-walk" href="{{ step.path }}?tour={{ loop.index }}">Walk me through it →</a>
+              <a class="tour-item-open" href="{{ step.path }}">Just open {{ step.label | lower }}</a>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

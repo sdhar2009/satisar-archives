@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Family rooms · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell">
+      <section class="page-hero">
+        <p class="eyebrow">Private · by invitation</p>
+        <h1 class="page-title">A table for one family.</h1>
+        <p class="page-lead">A family room is a private place to write down the stories, names and dates a family wants to keep together. Nothing in a room appears on the public archive. When the family is ready, one memory at a time can be sent to the archive desk, where the usual permission and review rules apply.</p>
+      </section>
+
+      {% if error %}<p class="form-banner is-error" role="alert">{{ error }}</p>{% endif %}
+
+      {% if not profile %}
+      <div class="empty-archive">
+        <span class="empty-mark" aria-hidden="true">✳</span>
+        <div class="empty-copy">
+          <h2>A room needs a member</h2>
+          <p><a class="text-link" href="/profile">Create your profile</a> first — rooms are tied to a verified member, not a device.</p>
+        </div>
+      </div>
+      {% else %}
+      <section class="profile-card" aria-labelledby="my-rooms-title">
+        <p class="eyebrow">Your rooms</p>
+        <h2 id="my-rooms-title">Where your family writes</h2>
+        {% if rooms %}
+        <ul class="room-list">
+          {% for room in rooms %}
+          <li class="room-list-item">
+            <a class="room-list-link" href="/rooms/{{ room.id }}">
+              <strong>{{ room.name }}</strong>
+              <span>{{ room.members }} {{ 'member' if room.members == 1 else 'members' }} · {{ room.stories }} {{ 'memory' if room.stories == 1 else 'memories' }}</span>
+            </a>
+            <span class="room-role">{{ 'owner' if room.role == 'owner' else 'member' }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="rail-note">No room yet. Open one below, or join with a code from a family member.</p>
+        {% endif %}
+      </section>
+
+      <div class="room-forms">
+        <section class="profile-card" aria-labelledby="room-create-title">
+          <p class="eyebrow">Start a room</p>
+          <h2 id="room-create-title">Open a family table</h2>
+          <form method="post" action="/rooms" class="profile-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label class="form-field">
+              <span>Room name</span>
+              <input name="name" type="text" maxlength="60" required placeholder="The Dhar family, Jawahar Nagar" />
+            </label>
+            <label class="form-field">
+              <span>Who is this for? <small>optional</small></span>
+              <textarea name="description" rows="2" maxlength="300" placeholder="Cousins spread across three cities, keeping Nani's stories in one place."></textarea>
+            </label>
+            <button class="button button-primary" type="submit">Open the room</button>
+          </form>
+        </section>
+
+        <section class="profile-card" aria-labelledby="room-join-title">
+          <p class="eyebrow">Join a room</p>
+          <h2 id="room-join-title">I have an invite code</h2>
+          <p class="rail-note">Six characters, given to you by the person who opened the room.</p>
+          <form method="post" action="/rooms/join" class="profile-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label class="form-field">
+              <span>Invite code</span>
+              <input name="code" type="text" maxlength="12" required autocomplete="off" placeholder="e.g. K7Q2MD" class="room-code-input" />
+            </label>
+            <button class="button button-soft" type="submit">Join the room</button>
+          </form>
+        </section>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/people" class="text-link">People <span aria-hidden="true">→</span></a>
+{% endblock %}

@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
+
+{% block title %}Review desk · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell review-shell">
+      <section class="page-hero review-hero">
+        <p class="eyebrow">Private review desk</p>
+        <h1 class="page-title">Stories waiting for review</h1>
+        <p class="page-lead">This page is not linked from the navigation — share the address only with reviewers. A submission is <strong>private source material</strong>: nothing is published until you approve it. Approving a submission that has publication permission publishes the <strong>public entry</strong> you edit below to <strong>/stories</strong>; archiving or un-approving withdraws it again.</p>
+      </section>
+
+      {% if digest_notice %}
+      <div class="profile-banner is-saved digest-banner">Digest run just now — {{ digest_notice }} email{{ 's' if digest_notice != '1' }} sent{{ ' to opted-in members' if digest_notice != '0' }}.</div>
+      {% endif %}
+
+      {# Compact jumps so a keeper on a phone reaches each desk in one tap.
+         The whole page is behind keeper auth; these only scroll within it. #}
+      <nav class="review-jumps" aria-label="Review desk sections">
+        <a class="review-jump" href="#pending-stories">Pending stories</a>
+        <a class="review-jump" href="#corrections">Corrections</a>
+        <a class="review-jump" href="#story-reflections">Story reflections</a>
+        <a class="review-jump" href="#engine">Engine</a>
+      </nav>
+
+      <section class="engine-bar" id="engine" aria-labelledby="engine-title">
+        <div class="engine-bar-head">
+          <p class="eyebrow" id="engine-title">Archive engine</p>
+          <span class="engine-deploy">{{ engine.deploy }}</span>
+        </div>
+        <div class="engine-grid">
+          {% for item in engine.subsystems %}
+          <div class="engine-cell">
+            <span>{{ item.label }}</span>
+            <strong class="{{ 'is-postgres' if 'PostgreSQL' in item.mode }}">{{ item.mode }}</strong>
+          </div>
+          {% endfor %}
+          <div class="engine-cell"><span>story_contributions</span><strong>{{ engine.counts.story_contributions if engine.counts.story_contributions is not none else '—' }}</strong></div>
+          <div class="engine-cell"><span>correction_suggestions</span><strong>{{ engine.counts.correction_suggestions if engine.counts.correction_suggestions is not none else '—' }}</strong></div>
+          <div class="engine-cell"><span>story_comments</span><strong>{{ engine.counts.story_comments if engine.counts.story_comments is not none else '—' }}</strong></div>
+          <div class="engine-cell engine-cell-wide"><span>Cache policy</span><strong>{{ engine.cache }}</strong></div>
+        </div>
+      </section>
+
+      {% if totals %}
+      <div class="review-totals">
+        <div class="review-total"><strong>{{ totals.stories }}</strong><span>published stories</span></div>
+        <div class="review-total"><strong>{{ totals.reactions }}</strong><span>reactions</span></div>
+        <div class="review-total"><strong>{{ totals.comments }}</strong><span>comments</span></div>
+        <div class="review-total"><strong>{{ totals.views }}</strong><span>story views</span></div>
+        <div class="review-total"><strong>{{ totals.subscribers }}</strong><span>subscribers</span></div>
+        <div class="review-total"><strong>{{ totals.profiles }}</strong><span>profiles</span></div>
+        <div class="review-total"><strong>{{ totals.follows }}</strong><span>follows</span></div>
+      </div>
+
+      <section class="review-card review-digest" id="digest" aria-labelledby="digest-title">
+        <header class="review-card-head">
+          <div>
+            <p class="eyebrow">Email reminders</p>
+            <h2 id="digest-title">Daily digest · 9:00am IST</h2>
+          </div>
+          <span class="review-status-chip {{ 'chip-public' if digest_status.smtp_configured else '' }}">{{ 'SMTP live' if digest_status.smtp_configured else 'desk mode' }}</span>
+        </header>
+        <div class="review-consents">
+          <span class="{{ 'consent-yes' if digest_status.opted_in else 'consent-maybe' }}">{{ digest_status.opted_in }} member{{ '' if digest_status.opted_in == 1 else 's' }} opted in</span>
+          <span class="{{ 'consent-yes' if digest_status.sent_today else 'consent-maybe' }}">{{ 'sent today' if digest_status.sent_today else 'not sent today' }}</span>
+          <span class="consent-maybe">last run: {{ digest_status.last }}</span>
+          <span class="consent-maybe">next check in {{ digest_status.next_in_minutes }} min</span>
+        </div>
+        {% if not digest_status.smtp_configured %}
+        <p class="review-meta">No SMTP configured, so emails are <strong>not delivered</strong> — they are journalled in the outbox below instead. Set SMTP_HOST / SMTP_USER / SMTP_PASSWORD to send for real (see <code>ADMIN_GUIDE.md</code>).</p>
+        {% endif %}
+        <form method="post" action="/admin/digest/send" class="digest-send-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button class="button button-soft review-button" type="submit">Send digests now</button>
+          <span class="review-meta">Force-sends to every opted-in member with something due — safe even after the morning run.</span>
+        </form>
+      </section>
+
+      <section class="review-card" id="calendar-metric" aria-labelledby="calendar-metric-title">
+        <header class="review-card-head">
+          <div>
+            <p class="eyebrow">The only number that matters</p>
+            <h2 id="calendar-metric-title">Calendar opens</h2>
+          </div>
+          <span class="review-meta">last 7 days</span>
+        </header>
+        <div class="review-consents">
+          <span class="consent-maybe">{{ calendar_week }} calendar page{{ '' if calendar_week == 1 else 's' }}</span>
+        </div>
+        <p class="review-meta">Counted on the server, without cookies. It answers one question: does the calendar get opened in an ordinary week?</p>
+      </section>
+
+      <section class="review-card" id="weekly-prompt" aria-labelledby="weekly-prompt-title">
+        <header class="review-card-head">
+          <div>
+            <p class="eyebrow">Weekly prompt</p>
+            <h2 id="weekly-prompt-title">One question, once a week</h2>
+          </div>
+        </header>
+        <p class="review-meta">
+          Sends this week's memory prompt to every newsletter subscriber, with a link that opens the
+          contribution form under that question. Recipients are the people who already asked to hear
+          from the archive.
+        </p>
+        <form method="post" action="/review/prompt/send" class="digest-send-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button class="button button-soft review-button" type="submit">Send this week's prompt</button>
+          <span class="review-meta">Only one send per click — nothing repeats on its own.</span>
+        </form>
+      </section>
+
+      {% if profiles %}
+      <section class="review-profiles" aria-labelledby="review-profiles-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Community members</p>
+            <h2 class="section-title" id="review-profiles-title">Profiles &amp; their privacy choices</h2>
+          </div>
+        </div>
+        <div class="review-list">
+          {% for p in profiles %}
+          <article class="review-card">
+            <header class="review-card-head">
+              <div>
+                <p class="eyebrow">{{ avatar(p) }} {{ p.handle }}</p>
+                <h2>{{ p.display_name }}</h2>
+              </div>
+              <span class="review-status-chip {{ 'chip-public' if p.is_public else '' }}">{{ 'public' if p.is_public else 'private' }}</span>
+            </header>
+            <div class="review-consents">
+              <span class="{{ 'consent-yes' if p.show_location else 'consent-maybe' }}">{{ 'location public' if p.show_location else 'location private' }}</span>
+              <span class="{{ 'consent-yes' if p.show_birthday else 'consent-maybe' }}">{{ 'birthday public' if p.show_birthday else 'birthday private' }}</span>
+              <span class="{{ 'consent-yes' if p.show_email else 'consent-maybe' }}">{{ 'email public' if p.show_email else 'email private' }}</span>
+              <span class="{{ 'consent-yes' if p.show_dates_publicly else 'consent-maybe' }}">{{ 'dates public' if p.show_dates_publicly else 'dates private' }}</span>
+            </div>
+            <p class="review-meta">Access level: {{ p.archive_access }} · updated {{ p.updated_at[:10] }}{% if p.followers %} · <strong>{{ p.followers }}</strong> follower{{ 's' if p.followers != 1 }}{% endif %}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      {% endif %}
+
+      {% if supabase_mode %}
+      <div class="review-note">
+        <strong>Supabase mode.</strong>
+        Submissions are stored in your Supabase project. Manage statuses in the
+        Supabase dashboard (Table Editor → story_contributions): setting
+        <em>status</em> to <code>approved</code> on a row with
+        <em>publication_permission = true</em> triggers the publish-to-archive
+        migration automatically.
+      </div>
+      {% endif %}
+
+      <section class="review-card" id="corrections" aria-labelledby="corrections-title">
+        <header class="review-card-head">
+          <div>
+            <p class="eyebrow">Reader suggestions</p>
+            <h2 id="corrections-title">Suggested corrections</h2>
+          </div>
+          <span class="review-status-chip">{{ pending_corrections }} pending</span>
+        </header>
+        <p class="review-meta">
+          A suggestion changes nothing by itself. Approving writes the proposed wording into the live
+          dataset and keeps a record of it; rejecting leaves the entry exactly as it is.
+        </p>
+        {% if corrections %}
+        <div class="review-suggestions">
+          {% for c in corrections %}
+          <article class="review-suggestion status-{{ c.status }}">
+            <p class="review-meta">
+              <strong>{{ c.kind_label }}:</strong> {{ c.target_label }}
+              · <em>{{ c.field_label }}</em>
+              · {{ c.created_at[:10] }}
+              {% if c.contributor_name %} · {{ c.contributor_name }}{% endif %}
+              {% if c.email %} · <a href="mailto:{{ c.email }}">{{ c.email }}</a>{% endif %}
+              {% if c.status != 'pending' %} · decided {{ c.reviewed_at[:10] if c.reviewed_at else 'recently' }}{% endif %}
+            </p>
+            <p class="review-meta"><strong>Now:</strong> <span class="review-current">{{ c.current_value or '— empty —' }}</span></p>
+            <blockquote class="review-story">{{ c.suggested_value }}</blockquote>
+            {% if c.rationale %}<p class="review-meta"><strong>Why:</strong> {{ c.rationale }}</p>{% endif %}
+            {% if c.status == 'pending' %}
+            <div class="review-actions">
+              <form method="post" action="/review/corrections/{{ c.id }}/status">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="status" value="approved" />
+                <button class="button button-primary review-button" type="submit">Approve &amp; update dataset</button>
+              </form>
+              <form method="post" action="/review/corrections/{{ c.id }}/status">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="status" value="rejected" />
+                <button class="button button-soft review-button" type="submit">Reject</button>
+              </form>
+            </div>
+            {% else %}
+            <div class="review-actions"><span class="review-status-chip">{{ c.status }}</span></div>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="review-meta">No suggestions yet. Readers can send one from any story, place or calendar entry.</p>
+        {% endif %}
+      </section>
+
+      {% if not supabase_mode and submissions|length == 0 %}
+      <div class="empty-archive">
+        <span class="empty-mark" aria-hidden="true">✳</span>
+        <div class="empty-copy">
+          <h2>Nothing to review yet</h2>
+          <p>New submissions from the contribute form will appear here.</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <section class="review-section" aria-labelledby="review-codes-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Sign-in codes</p>
+            <h2 class="section-title" id="review-codes-title">Codes are never shown here</h2>
+          </div>
+        </div>
+        <p class="review-meta">For safety, sign-in codes are hashed at rest and are never displayed on this desk, in logs, or in the email outbox. Configure SMTP so members receive their own codes.</p>
+      </section>
+
+      {% if outbox %}
+      <section class="review-section" aria-labelledby="review-outbox-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Email outbox</p>
+            <h2 class="section-title" id="review-outbox-title">Last emails the archive prepared</h2>
+          </div>
+        </div>
+        <div class="review-list review-outbox-list">
+          {% for m in outbox %}
+          <details class="review-card review-mail-card">
+            <summary class="review-mail-head">
+              <span><strong>{{ m.subject }}</strong> · {{ m.to_email }}</span>
+              <span class="review-status-chip {{ 'chip-public' if m.sent_via == 'smtp' else '' }}">{{ m.sent_via }}</span>
+            </summary>
+            <p class="review-meta">{{ m.kind }} · {{ m.created_at[:16].replace('T', ' ') }}</p>
+            <pre class="review-mail-body">{{ m.body }}</pre>
+          </details>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="review-section" aria-labelledby="review-admin-guide-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Keeper's reference</p>
+            <h2 class="section-title" id="review-admin-guide-title">Admin URLs &amp; settings</h2>
+          </div>
+        </div>
+        <div class="review-card review-admin-guide">
+          <ul class="admin-url-list">
+            <li><code>/review</code><span>This desk. A new browser is asked for the keeper key first.</span></li>
+            <li><code>/admin/login</code><span>Where the keeper pastes the key (POST only). The key is never put in a URL; a random session token is issued instead.</span></li>
+            <li><code>/admin/digest/send</code><span>Force-run the 9am digest immediately.</span></li>
+            <li><code>/admin/logout</code><span>Ends the admin session on this browser.</span></li>
+            <li><code>ADMIN_GUIDE.md</code><span>Full guide: SMTP env vars, BASE_URL, SEED_STARTERS, data locations.</span></li>
+          </ul>
+          <form method="post" action="/admin/logout" class="digest-send-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button class="button button-soft review-button" type="submit">Sign out of the desk</button>
+          </form>
+        </div>
+      </section>
+
+      <span class="visually-hidden" id="pending-stories"></span>
+      <div class="review-list">
+        {% for s in submissions %}
+        <article class="review-card status-{{ s.status }}" id="sub-{{ s.id }}">
+          <header class="review-card-head">
+            <div>
+              <p class="eyebrow">{{ s.category }}{% if s.contribution_type_label and s.contribution_type_label != 'Memory' %} · {{ s.contribution_type_label }}{% endif %}</p>
+              <h2>{{ s.story_title }}</h2>
+            </div>
+            <span class="review-status-chip">{{ s.status }}</span>
+          </header>
+
+          <p class="review-meta">
+            <strong>{{ s.contributor_name }}</strong>
+            {% if s.email %} · <a href="mailto:{{ s.email }}">{{ s.email }}</a>{% endif %}
+            {% if s.location %} · {{ s.location }}{% endif %}
+            {% if s.time_period %} · {{ s.time_period }}{% endif %}
+            · {{ s.created_at[:10] }}
+          </p>
+          {% if s.occasion %}<p class="review-meta"><strong>Occasion / context:</strong> {{ s.occasion }}</p>{% endif %}
+          {% if s.contributor_attribution %}<p class="review-meta"><strong>Contributor attribution:</strong> {{ s.contributor_attribution }}</p>{% endif %}
+
+          <div class="review-consents">
+            <span class="{{ 'consent-yes' if s.submission_consent else 'consent-no' }}">{{ "✓ submission consent" if s.submission_consent else "✗ no submission consent" }}</span>
+            <span class="{{ 'consent-yes' if s.publication_permission else 'consent-maybe' }}">{{ "✓ publication permission" if s.publication_permission else "— no publication permission yet" }}</span>
+            <span class="{{ 'consent-yes' if s.attribution_ok else 'consent-maybe' }}">{{ "✓ credited by name" if s.attribution_ok else "— published as “" ~ anonymous_credit ~ "”" }}</span>
+            <span class="consent-maybe">{{ "public text edited" if s.public_text else "public text = source" }}</span>
+            {% if s.published_slug %}
+            <span class="consent-published">◈ live at <a href="/stories/{{ s.published_slug }}">/stories/{{ s.published_slug }}</a></span>
+            {% endif %}
+          </div>
+
+          <p class="review-meta"><strong>Private source material</strong> — kept in the local review database and never published. Only the public entry below is copied to <code>/stories</code>.</p>
+          {% if s.image_paths_list %}
+          <div class="review-photo-gallery">
+            {% for image_path in s.image_paths_list %}
+            <figure class="review-photo">
+              <img src="{{ image_url(image_path) }}" alt="Photograph {{ loop.index }} attached to this submission" loading="lazy" />
+              <figcaption>Photograph {{ loop.index }} — published only if this entry is approved.</figcaption>
+            </figure>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% if s.lyrics %}
+          <blockquote class="review-story">{{ s.lyrics }}</blockquote>
+          {% if s.meaning_notes %}<p class="review-meta"><strong>Meaning / notes:</strong> {{ s.meaning_notes }}</p>{% endif %}
+          {% else %}
+          <blockquote class="review-story">{{ s.story_text }}</blockquote>
+          {% endif %}
+          {% if s.internal_notes %}
+          <p class="review-meta"><strong>Internal notes (private):</strong> {{ s.internal_notes }}</p>
+          {% endif %}
+          {% if s.raw_source_ref %}
+          <p class="review-meta"><strong>Private source reference:</strong> {{ s.raw_source_ref }}</p>
+          {% endif %}
+
+          <details class="review-edit" {{ 'open' if not s.public_text }}>
+            <summary><span><strong>Public entry</strong> · what readers will see at /stories</span></summary>
+            <form method="post" action="/review/{{ s.id }}/fields" class="profile-form review-edit-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <label class="form-field">
+                <span>Public text — the edited version readers see</span>
+                <textarea name="public_text" id="public_text" rows="6" maxlength="20000" placeholder="Leave blank to publish the private source above unchanged.">{{ s.public_text or '' }}</textarea>
+                <div class="transcript-tools" data-transcript-tools
+                     data-transcript-target="#public_text" data-transcript-key="{{ s.id }}">
+                  <label>Transcript <input type="file" accept=".txt,.md,text/plain" data-transcript-file /></label>
+                  <button type="button" class="button button-soft review-button" data-transcript-tidy>Split speaker turns</button>
+                  <p class="transcript-status" data-transcript-status role="status"></p>
+                </div>
+                <small>Copy the source in and quietly edit it here: keep the speaker’s meaning, keep uncertain words uncertain, and leave out anything they did not agree to share.</small>
+              </label>
+              <label class="form-field">
+                <span>Credit shown under the story</span>
+                <input type="text" name="credited_as" maxlength="120" value="{{ s.credited_as or '' }}" placeholder="{{ anonymous_credit }}" />
+              </label>
+              <label class="consent-field">
+                <input type="checkbox" name="attribution_ok" value="1" {{ 'checked' if s.attribution_ok }} />
+                <span>The contributor agreed to be credited by name (unticked publishes as “{{ anonymous_credit }}”)</span>
+              </label>
+              <label class="form-field">
+                <span>Internal notes — private, reviewers only</span>
+                <textarea name="internal_notes" rows="3" maxlength="2000">{{ s.internal_notes or '' }}</textarea>
+              </label>
+              <label class="form-field">
+                <span>Private source reference — never published</span>
+                <input type="text" name="raw_source_ref" maxlength="200" value="{{ s.raw_source_ref or '' }}" placeholder="e.g. recording 2026-03-12a (kept offline)" />
+              </label>
+              <button class="button button-primary review-button" type="submit">Save public entry</button>
+            </form>
+          </details>
+
+          <div class="review-actions">
+            {% if s.status != 'approved' %}
+            <form method="post" action="/review/{{ s.id }}/status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="approved" />
+              <button class="button button-primary review-button" type="submit" {{ '' if s.publication_permission else 'disabled title="Needs publication permission before approval"' }}>Approve{% if s.publication_permission %} &amp; publish{% endif %}</button>
+            </form>
+            {% endif %}
+            {% if s.status != 'archived' %}
+            <form method="post" action="/review/{{ s.id }}/status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="archived" />
+              <button class="button button-soft review-button" type="submit">Archive</button>
+            </form>
+            {% endif %}
+            {% if s.status != 'submitted' %}
+            <form method="post" action="/review/{{ s.id }}/status">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="submitted" />
+              <button class="button button-soft review-button" type="submit">Back to submitted</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/review/{{ s.id }}/delete" data-confirm-delete>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="review-delete" type="submit">Delete</button>
+            </form>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <span class="visually-hidden" id="story-reflections"></span>
+      {% if story_comments %}
+      <section class="review-comments" id="story-comments" aria-labelledby="story-comments-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Moderation</p>
+            <h2 class="section-title" id="story-comments-title">Recent story reflections</h2>
+          </div>
+        </div>
+        <div class="review-list">
+          {% for c in story_comments %}
+          <article class="review-card review-comment-card">
+            <header class="review-card-head">
+              <div>
+                <p class="eyebrow">{{ c.kind_label }} · {{ c.story_title }}</p>
+                <h2><a href="{{ c.story_href }}#reflections">{{ c.author_name }}</a></h2>
+              </div>
+              <form method="post" action="/review/story-comments/{{ c.id }}/delete" data-confirm-delete>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="review-delete" type="submit">Delete</button>
+              </form>
+            </header>
+            <blockquote class="review-story">{{ c.body }}</blockquote>
+            <p class="review-meta">{{ c.created_at|timeago }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if comments %}
+      <section class="review-comments" aria-labelledby="review-comments-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Moderation</p>
+            <h2 class="section-title" id="review-comments-title">Recent comments</h2>
+          </div>
+        </div>
+        <div class="review-list">
+          {% for c in comments %}
+          <article class="review-card review-comment-card">
+            <header class="review-card-head">
+              <div>
+                <p class="eyebrow">{{ c.story_title or "Unknown story" }}</p>
+                <h2>{{ c.author_name }}</h2>
+              </div>
+              <form method="post" action="/review/comments/{{ c.id }}/delete" data-confirm-delete>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="review-delete" type="submit">Delete</button>
+              </form>
+            </header>
+            <blockquote class="review-story">{{ c.body }}</blockquote>
+            <p class="review-meta">{{ c.created_at|timeago }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}{% endblock %}

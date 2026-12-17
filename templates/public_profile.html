@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
+
+{% block title %}{% if profile.is_public %}{{ profile.display_name }} · Satisar Archives{% else %}Your profile · Satisar Archives{% endif %}{% endblock %}
+{# Only a public page names its member in share tags, and only the fields the
+   member chose to publish can ever reach a <meta> tag. Heritage and contact
+   fields are never copied into a description. #}
+{% block meta_description %}{% if profile.is_public %}{{ profile.display_name }} (@{{ profile.handle }}) is a member of Satisar Archives.{% if profile.bio %} {{ profile.bio }}{% endif %}{% else %}A living archive of Kashmiri memory: folktales, sacred places, interviews and a full Kashmiri calendar.{% endif %}{% endblock %}
+{% block og_title %}{% if profile.is_public %}{{ profile.display_name }} · Satisar Archives{% else %}Satisar Archives{% endif %}{% endblock %}
+{% block og_image %}{{ base_url }}/static/images/og-image.jpg{% endblock %}
+
+{% block body %}
+<div class="site-page">
+  <main>
+    <div class="site-shell profile-shell">
+      {% if private_preview %}
+      <p class="preview-banner" role="status">
+        <strong>This is your page, as visitors would see it.</strong>
+        It is hidden right now — switch on “Public profile” in
+        <a class="text-link" href="/profile">your settings</a> to let others find you.
+      </p>
+      {% endif %}
+      <section class="page-hero public-hero">
+        <div class="public-hero-card">
+          {{ avatar(profile, 'avatar-xl') }}
+          <div class="public-hero-copy">
+            <p class="eyebrow">Community member</p>
+            <h1 class="page-title">{{ profile.display_name }}{% if profile.show_family_name and profile.family_name %} <span class="public-family">{{ profile.family_name }}</span>{% endif %}</h1>
+            <p class="public-handle">@{{ profile.handle }}</p>
+            {% if profile.bio %}<p class="page-lead">{{ profile.bio }}</p>{% endif %}
+            <p class="public-meta">
+              {% if profile.show_location and profile.location %}<span><span class="icon-inline" data-icon="eye"></span> {{ profile.location }}</span>{% endif %}
+              {% if profile.show_gotra and profile.gotra %}<span>Gotra · {{ profile.gotra }}</span>{% endif %}
+              {% if profile.show_bhairav and profile.bhairav %}<span>Bhairav · {{ profile.bhairav }}</span>{% endif %}
+              {% if profile.show_kuldevi and profile.kuldevi %}<span class="heritage-chip">Kuldevi / Kuldevta · {{ profile.kuldevi }}</span>{% endif %}
+              {% if profile.show_isht_deity and profile.isht_deity %}<span class="heritage-chip">Isht Devi / Devta · {{ profile.isht_deity }}</span>{% endif %}
+              {% if profile.show_birthday and profile.birthday %}<span>🎂 {{ profile.birthday }}</span>{% endif %}
+              {% if profile.show_email and profile.email %}<span><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></span>{% endif %}
+            </p>
+            {# Only what the member chose to publish, and every address was
+               normalised to https:// before it was stored. #}
+            {% if profile.show_social_links and profile.social_links_map %}
+            {% set social_labels = {'linkedin': 'LinkedIn', 'instagram': 'Instagram', 'medium': 'Medium', 'x': 'X', 'website': 'Website'} %}
+            <div class="public-social" aria-label="Elsewhere">
+              {% for key, url in profile.social_links_map.items() %}
+              <a href="{{ url }}" target="_blank" rel="noopener noreferrer nofollow">
+                <span class="icon-inline" data-icon="{{ 'globe' if key == 'website' else key }}"></span>
+                <span>{{ social_labels.get(key, key|title) }}</span>
+              </a>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <div class="public-stats" data-follow-stats>
+              {% if profile.viewer_can_see_follow_lists %}
+              <a class="public-stat" data-followers-stat href="/u/{{ profile.handle }}/followers"><strong>{{ profile.followers }}</strong><span>{{ 'follower' if profile.followers == 1 else 'followers' }}</span></a>
+              <a class="public-stat" href="/u/{{ profile.handle }}/following"><strong>{{ profile.following_count }}</strong><span>following</span></a>
+              {% else %}
+              <div class="public-stat" data-followers-stat><strong>{{ profile.followers }}</strong><span>{{ 'follower' if profile.followers == 1 else 'followers' }}</span></div>
+              <div class="public-stat"><strong>{{ profile.following_count }}</strong><span>following</span></div>
+              {% endif %}
+              {% if public_dates %}<div class="public-stat"><strong>{{ public_dates|length }}</strong><span>dates shared</span></div>{% endif %}
+            </div>
+            <div class="public-follow-row">
+              {% if profile.is_me %}
+              <a class="button button-soft" href="/profile">Edit your profile</a>
+              {% elif profile.viewer_has_profile %}
+              <button type="button" class="button follow-button {{ 'is-following' if profile.viewer_follows }}" data-follow data-handle="{{ profile.handle }}" aria-pressed="{{ 'true' if profile.viewer_follows else 'false' }}"><span data-follow-label>{{ 'Following ✓' if profile.viewer_follows else 'Follow' }}</span></button>
+              {% else %}
+              <a class="button button-soft" href="/profile">Create a profile to follow</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {% if profile.viewer_has_profile and not profile.is_me %}
+      <section class="profile-card note-card" aria-labelledby="public-note-title">
+        <p class="eyebrow">A word in private</p>
+        <h2 id="public-note-title">Send {{ profile.display_name }} a note</h2>
+        <p class="note-lead">It arrives in their notification bell with your name on it. No email addresses are exchanged, and nothing is kept beyond the line you write.</p>
+        <form class="note-form" data-note-form data-handle="{{ profile.handle }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <textarea name="body" rows="2" maxlength="400" placeholder="Say hello, ask about a recipe, share a memory…" aria-label="Your note to {{ profile.display_name }}" required></textarea>
+          <button class="button button-primary button-small" type="submit">Send note</button>
+        </form>
+        <p class="note-status" data-note-status role="status" hidden></p>
+      </section>
+      {% elif not profile.viewer_has_profile %}
+      <section class="profile-card note-card" aria-labelledby="public-note-title">
+        <p class="eyebrow">A word in private</p>
+        <h2 id="public-note-title">Send {{ profile.display_name }} a note</h2>
+        <p class="note-lead"><a class="text-link" href="/profile">Create a profile</a> to leave a note, follow {{ profile.display_name }}, or reply to their posts.</p>
+      </section>
+      {% endif %}
+
+      {% if posts %}
+      <section class="profile-card" aria-labelledby="public-posts-title">
+        <p class="eyebrow">In the community</p>
+        <h2 id="public-posts-title">Recent posts</h2>
+        <ul class="public-posts">
+          {% for p in posts %}
+          <li class="public-post">
+            <p class="public-post-body">{{ p.body }}</p>
+            <p class="public-post-meta">
+              <span>{{ p.created_at|timeago }}</span>
+              <span>♥ {{ p.likes }}</span>
+              <span>💬 {{ p.comment_count }}</span>
+              <a class="text-link" href="/community/{{ p.id }}">Open the conversation →</a>
+            </p>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if public_dates %}
+      <section class="profile-card" aria-labelledby="public-dates-title">
+        <p class="eyebrow">Dates they share</p>
+        <h2 id="public-dates-title">Birthdays &amp; remembered days</h2>
+        <div class="public-dates-grid">
+          {% for d in public_dates %}
+          <div class="public-date-chip">
+            <strong>{{ ['January','February','March','April','May','June','July','August','September','October','November','December'][d.month - 1] }} {{ d.day }}</strong>
+            <span>{{ d.title }}{% if d.year %} · {{ d.year }}{% endif %}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if comments %}
+      <section class="profile-card" aria-labelledby="public-comments-title">
+        <p class="eyebrow">In conversation</p>
+        <h2 id="public-comments-title">Recent comments</h2>
+        <ol class="comment-list">
+          {% for c in comments %}
+          <li class="comment-item">
+            <div class="comment-bubble">
+              <p class="comment-head"><strong>{% if c.story_slug %}<a href="/stories/{{ c.story_slug }}#comments">{{ c.story_title }}</a>{% else %}{{ c.story_title or 'A story' }}{% endif %}</strong> <span>{{ c.created_at|timeago }}</span></p>
+              <p class="comment-body">{{ c.body }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+
+      {% if not public_dates and not comments and not posts %}
+      <div class="empty-archive">
+        <span class="empty-mark" aria-hidden="true">✳</span>
+        <div class="empty-copy">
+          <h2>Nothing shared yet</h2>
+          <p>This member hasn't posted, shared public dates or joined a conversation yet.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/stories" class="text-link">Community stories <span aria-hidden="true">→</span></a>
+{% endblock %}

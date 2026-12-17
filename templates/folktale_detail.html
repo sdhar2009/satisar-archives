@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tale.title }} · Satisar Archives{% endblock %}
+{% block meta_description %}{{ (tale.summary or tale.subtitle or '')[:155] }}{% endblock %}
+{% block og_title %}{{ tale.title }} · Satisar Archives{% endblock %}
+{% block og_description %}{{ (tale.summary or tale.subtitle or '')[:200] }}{% endblock %}
+{% block og_image %}{{ base_url }}/og/folktale/{{ tale.slug }}.png{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ tale.title | tojson }},
+  "description": {{ (tale.summary or '') | tojson }},
+  "publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
+  "mainEntityOfPage": {{ (base_url ~ '/folktales/' ~ tale.slug) | tojson }},
+  "image": {{ (base_url ~ '/og/folktale/' ~ tale.slug ~ '.png') | tojson }}
+}
+</script>
+{% endblock %}
+
+{% block body %}
+<main class="site-page">
+  <article class="site-shell story-detail-shell">
+    <a href="/stories#folktales" class="story-back-link">← All stories</a>
+    <header class="story-detail-header">
+      <p class="eyebrow">{{ tale.category }} <span aria-hidden="true">·</span> {{ tale.kind }}</p>
+      <h1 class="page-title">{{ tale.title }}</h1>
+      <p class="page-lead">{{ tale.subtitle }}</p>
+      <p class="story-deck">{{ tale.summary }}</p>
+    </header>
+
+    {% set hide_read_time = true %}
+    {% set reader_strip = true %}
+    {% set listen_title = tale.title %}
+    {% set listen_target = '#story-prose' %}
+    {% include "_reader_tools.html" %}
+
+    <div class="story-reading-column">
+      <div class="story-prose story-sheet" id="story-prose" data-glossary-prose>
+        {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      </div>
+      <aside class="story-source-card">
+        <p class="eyebrow">About this telling</p>
+        <h2>Source &amp; story type</h2>
+        <p>{{ tale.sourceLabel }}</p>
+        <p>This is presented as a {{ tale.kind|lower }}. Details may differ between sources and family tellings.</p>
+        {% if tale.sourceUrl or tale.readingUrl %}
+        <div class="story-source-links">
+          {% if tale.sourceUrl %}<a class="text-link" href="{{ tale.sourceUrl }}" target="_blank" rel="noreferrer">Open cited source ↗</a>{% endif %}
+          {% if tale.readingUrl %}<a class="text-link" href="{{ tale.readingUrl }}" target="_blank" rel="noreferrer">Read more ↗</a>{% endif %}
+        </div>
+        {% endif %}
+        {% if place %}<a class="story-place-link" href="{{ place.href }}">Explore {{ place.label }} →</a>{% endif %}
+        <a class="archive-glossary-link" href="/glossary">Explore the glossary <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+
+    {% include "_story_interactions.html" %}
+
+    <section class="archive-story-ending folktale-ending" aria-labelledby="folktale-ending-title">
+      <div class="archive-ending-ornament" aria-hidden="true">❧</div>
+      <p class="eyebrow">Keep the telling alive</p>
+      <h2 id="folktale-ending-title">What story did your family carry?</h2>
+      <p>Share a memory, a folktale, or the words you heard growing up.</p>
+      <a class="button button-primary" href="/contribute">Add your own story <span aria-hidden="true">→</span></a>
+    </section>
+  </article>
+</main>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/stories#folktales" class="text-link">Back to all stories →</a>
+{% endblock %}

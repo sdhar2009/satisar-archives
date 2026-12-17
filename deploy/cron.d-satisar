@@ -1,0 +1,20 @@
+# Satisar Archives — cron schedule (alternative to the systemd timers).
+#
+# Only use this if you are NOT enabling satisar-digest.timer and
+# satisar-backup.timer. Installing both would run each job twice — harmless for
+# the digest (the SQLite per-day claim collapses duplicates) but wasteful.
+#
+# Install with:
+#     sudo cp python-app/deploy/cron.d-satisar /etc/cron.d/satisar
+#     sudo chown root:root /etc/cron.d/satisar
+#     sudo chmod 644 /etc/cron.d/satisar
+#
+# /etc/cron.d files take a user field, and are read by the system cron daemon.
+# Times are the server's local time, so this assumes the VPS is on UTC — check
+# with `timedatectl`. If it is not, adjust the hours.
+
+# 09:00 India Standard Time == 03:30 UTC
+30 3 * * *  satisar  cd /srv/satisar/python-app && .venv/bin/python tools/run_digest.py
+# Backup, after the digest. Run through bash so the executable bit does not
+# matter.
+15 4 * * *  satisar  /bin/bash /srv/satisar/python-app/deploy/satisar-backup.sh

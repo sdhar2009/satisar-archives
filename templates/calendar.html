@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% from "_calendar_grid.html" import day_grid %}
+
+{% block title %}{% if share_title %}{{ share_title }}{% else %}Calendar · Kashmiri observances & lunar dates · Satisar Archives{% endif %}{% endblock %}
+{% block meta_description %}{{ share_description or 'The traditional Kashmiri calendar with lunar month, tithi, festivals and observances for Srinagar, plus personal dates and a calendar feed.' }}{% endblock %}
+{% block og_title %}{% if share_title %}{{ share_title }}{% else %}Calendar · Kashmiri observances & lunar dates · Satisar Archives{% endif %}{% endblock %}
+{% block og_type %}article{% endblock %}
+{# The shared link previews and opens that one day, but the canonical page is
+   the calendar itself: the day is a selection on it, not a separate page. #}
+{% block canonical %}{{ base_url }}/calendar{% endblock %}
+{% block og_url %}{% if share_title %}{{ base_url }}/calendar?date={{ selected }}{% else %}{{ self.canonical() | trim }}{% endif %}{% endblock %}
+
+{% macro ritual_node(node, is_open=False) %}
+      <li class="ritual-node{% if node.is_estimated %} is-estimated{% endif %}{% if node.days_until == 0 %} is-today{% endif %}{% if node.days_until < 0 %} is-kept{% endif %}">
+        <span class="ritual-node-dot" aria-hidden="true"></span>
+        <details class="ritual-node-card"{% if is_open %} open{% endif %}>
+          <summary class="ritual-node-summary">
+            <span class="ritual-summary-row">
+              <span class="ritual-node-head">
+                <h3 class="ritual-name">{{ node.festival_name }}</h3>
+                <span class="ritual-countdown" aria-label="Days until">
+                  {% if node.days_until == 0 %}today{% elif node.days_until == 1 %}tomorrow{% elif node.days_until > 1 %}in {{ node.days_until }} days{% elif node.days_until == -1 %}yesterday{% else %}{{ -node.days_until }} days ago{% endif %}
+                </span>
+              </span>
+              <span class="ritual-node-chevron" aria-hidden="true">⌄</span>
+            </span>
+            <span class="ritual-date">
+              {{ node.date_label }}
+              {% if node.is_estimated %}<span class="ritual-approx">approx.</span>{% endif %}
+              <span class="ritual-lunar">· {{ node.lunar_date }}</span>
+            </span>
+          </summary>
+          <div class="ritual-node-body">
+            <p class="ritual-significance">{{ node.significance }}</p>
+            <ul class="ritual-items" aria-label="Household preparations">
+              {% for item in node.ritual_items %}
+              <li><span class="ritual-pill">{{ item }}</span></li>
+              {% endfor %}
+            </ul>
+            <a class="ritual-suggest" href="/suggest?target=calendar:{{ node.id }}">Suggest a correction</a>
+          </div>
+        </details>
+      </li>
+{% endmacro %}
+
+{% block body %}
+<div class="calendar-page-container" id="calendarApp">
+  
+  {# Prominent Centered Year Stepper (1900 to 2100) #}
+  <div class="calendar-year-nav-bar" aria-label="Year navigation (1900 to 2100)">
+    <div class="calendar-year-stepper">
+      <a href="/calendar?year={{ current_year - 1 }}&month={{ month }}" 
+         class="year-step-btn" 
+         data-year-nav 
+         data-target-year="{{ current_year - 1 }}" 
+         title="Previous Year: {{ current_year - 1 }}" 
+         aria-label="Previous Year">‹</a>
+      <div class="year-select-wrap">
+        <select class="year-select-dropdown" 
+                id="calendarYearSelect" 
+                aria-label="Jump to year">
+          {% for y in range(1900, 2101) %}
+            <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <a href="/calendar?year={{ current_year + 1 }}&month={{ month }}" 
+         class="year-step-btn" 
+         data-year-nav 
+         data-target-year="{{ current_year + 1 }}" 
+         title="Next Year: {{ current_year + 1 }}" 
+         aria-label="Next Year">›</a>
+    </div>
+  </div>
+
+  {# Calendar Header & Gregorian Date Finder Tool #}
+  <header class="calendar-header">
+    <p class="eyebrow">Kashmiri Hindu Calendar · <span data-active-year>{{ current_year }}</span></p>
+    <div class="header-split">
+      <div>
+        <h1 class="page-title">Our days, our traditions.</h1>
+        <p class="page-intro">
+          Explore lunar dates and observances with Srinagar as reference location. Panchang timings can differ by family tradition.
+        </p>
+      </div>
+      
+      {# Gregorian Date -> Kashmiri Tithi Finder Tool #}
+      <div class="gregorian-finder-box" title="Convert Gregorian Date to Kashmiri Tithi">
+        <span class="finder-label">✦ Find Tithi for Any Date</span>
+        <div class="finder-input-row">
+          <input type="date" id="gregorianDatePicker" class="gregorian-date-input" min="1900-01-01" max="2100-12-31" value="{{ selected }}">
+          <button type="button" id="gregorianJumpBtn" class="finder-btn">Jump</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="subscribe-card" data-subscribe-card>
+    <div class="subscribe-copy">
+      <strong>Keep these days in your own calendar.</strong>
+      <span>Every named observance, added once and refreshed by itself.</span>
+    </div>
+    <div class="subscribe-actions">
+      <a class="button button-primary" href="/calendar.ics">Subscribe (.ics)</a>
+      <a class="button button-soft" href="/festivals">Browse observances</a>
+      <button type="button" class="button button-soft" data-copy-link="/calendar.ics">Copy link</button>
+    </div>
+  </div>
+
+  {# Calendar Two-Column Layout #}
+  <section class="calendar-layout" aria-label="{{ current_year }} calendar and selected date">
+    
+    {# Left Column: Month Panel & 7-Column Grid #}
+    <div class="calendar-panel" data-calendar-root data-month="{{ month }}" data-year="{{ current_year }}">
+      <div class="month-label">
+        <div class="month-heading-group">
+          <h2 data-month-name>{{ month_name }}</h2>
+          <span class="month-loc-tag"><span data-panel-year>{{ current_year }}</span> · Srinagar</span>
+          {% if month_adhik %}<span class="adhik-chip" title="Intercalary lunar month">Adhik month</span>{% endif %}
+        </div>
+        <div class="month-nav-controls">
+          <a class="icon-button" 
+             data-month-nav 
+             data-direction="prev" 
+             href="/calendar?year={{ prev_year }}&month={{ prev_month }}" 
+             data-year="{{ prev_year }}" 
+             data-month="{{ prev_month }}" 
+             aria-label="Previous month"{% if not can_go_previous %} aria-disabled="true"{% endif %}>←</a>
+          <a class="today-button" 
+             data-today-link 
+             href="/calendar?year={{ today.year }}&month={{ today.month }}&date={{ today_key }}">Today</a>
+          <a class="icon-button" 
+             data-month-nav 
+             data-direction="next" 
+             href="/calendar?year={{ next_year }}&month={{ next_month }}" 
+             data-year="{{ next_year }}" 
+             data-month="{{ next_month }}" 
+             aria-label="Next month"{% if not can_go_next %} aria-disabled="true"{% endif %}>→</a>
+        </div>
+      </div>
+      <p class="month-facts" data-month-facts>
+        {{ days|length }} days · {{ month_observances }} observance{{ "s" if month_observances != 1 }} noted{% if month_adhik %} · includes intercalary month{% endif %}
+      </p>
+
+      {{ day_grid(days, month, month_name, weekdays, first_weekday, current_year) }}
+
+      <div class="calendar-legend" aria-label="Calendar indicators">
+        <span class="legend-item"><span class="legend-dot is-purnima" aria-hidden="true"></span>Purnima</span>
+        <span class="legend-item"><span class="legend-dot is-amavasya" aria-hidden="true"></span>Amavasya</span>
+        <span class="legend-item"><span class="legend-dot is-panchak" aria-hidden="true"></span>Panchak</span>
+        <span class="legend-item"><span class="legend-dot is-adhik" aria-hidden="true"></span>Adhik Maas</span>
+        <span class="legend-item"><span class="legend-dot is-observance" aria-hidden="true"></span>Observance</span>
+      </div>
+    </div>
+
+    {# Right Column: Details Card #}
+    <aside class="calendar-sidebar" aria-label="Selected date details">
+      <div class="calendar-detail-card" data-date-detail>
+        <p class="detail-eyebrow">SELECTED DATE · SRINAGAR, INDIA</p>
+        <h3 class="detail-date-title" data-detail-heading>{{ selected_formatted }}</h3>
+        <p class="detail-subtext">Local Panchang times are shown in India Standard Time (IST).</p>
+
+        <div class="detail-grid">
+          <div class="detail-metric detail-metric-wide">
+            <span class="metric-label">LUNAR MONTH</span>
+            <span class="metric-val" data-metric-month>{{ selected_day.lunarMonthKashmiri if selected_day else (parts.lunarMonth or '—') }}</span>
+            {% if selected_day and selected_day.isAdhik %}<span class="metric-badge is-adhik" title="Intercalary lunar month">Adhik Maas</span>{% endif %}
+          </div>
+          <div class="detail-metric">
+            <span class="metric-label">PAKSHA</span>
+            <span class="metric-val" data-metric-paksha>{% if selected_day %}{{ selected_day.pakshaKashmiri }} · {{ selected_day.paksha }} Paksha{% else %}{{ parts.paksha or '—' }}{% endif %}</span>
+          </div>
+          <div class="detail-metric detail-metric-wide">
+            <span class="metric-label">TITHI</span>
+            <span class="metric-val" data-metric-tithi>{{ (selected_day.tithi if selected_day else parts.tithi) or '—' }}</span>
+            {% if selected_day and selected_day.tithiEndLabel %}<span class="metric-sub" data-metric-tithi-end>{{ selected_day.tithiEndLabel }}</span>{% endif %}
+            {% if selected_day and selected_day.isKshaya %}<span class="metric-badge is-kshaya" title="The tithi never owns a sunrise">Kshaya</span>{% endif %}
+            {% if selected_day and selected_day.isVriddhi %}<span class="metric-badge" title="The tithi lasts two sunrises">Vriddhi</span>{% endif %}
+          </div>
+          <div class="detail-metric">
+            <span class="metric-label">NAKSHATRA</span>
+            <span class="metric-val" data-metric-nakshatra>{% if selected_day %}{{ selected_day.nakshatra }}{% else %}—{% endif %}</span>
+            {% if selected_day and selected_day.nakshatraEnd %}<span class="metric-sub" data-metric-nakshatra-end>until {{ selected_day.nakshatraEnd }}</span>{% endif %}
+            {% if selected_day and selected_day.panchak %}<span class="metric-badge is-panchak" title="Dhanishta to Revati">Panchak</span>{% endif %}
+          </div>
+          <div class="detail-metric">
+            <span class="metric-label">SUNRISE · SRINAGAR</span>
+            <span class="metric-val">{% if selected_day %}{{ selected_day.sunrise }} IST{% else %}—{% endif %}</span>
+          </div>
+          <div class="detail-metric">
+            <span class="metric-label">SAPTARSHI SAMVAT</span>
+            <span class="metric-val">{% if selected_day %}{{ selected_day.saptarshi }}{% else %}—{% endif %}</span>
+          </div>
+        </div>
+
+        {% if selected_day and selected_day.kshayaNote %}
+        <p class="detail-note-inline">{{ selected_day.kshayaNote }}</p>
+        {% endif %}
+
+        <div class="detail-observance-banner" data-observance-banner {% if not (selected_day and selected_day.observance) %}style="display:none;"{% endif %}>
+          <span class="obs-icon">✦</span>
+          <span class="obs-name" data-observance-text>{{ selected_day.observance if selected_day else '' }}</span>
+        </div>
+
+        {# Quiet links to the songs and stories that belong to this observance.
+           site.js fills this only when the observance has a matching page. #}
+        <div class="observance-links" data-observance-links hidden></div>
+
+        {# A WhatsApp- and family-group-ready link to this exact day. #}
+        <button type="button" class="share-day-button" data-share-day data-share-date="{{ selected }}">
+          <span class="icon-inline" data-icon="share"></span> <span data-share-day-label>Share this day</span>
+        </button>
+
+        <p class="detail-disclaimer">
+          Tithi, paksha, nakshatra and the month are computed for Srinagar sunrise (34.0837° N, 74.7973° E) in IST. A festival kept at night (Herath, Diwali, Pann) can show the previous tithi in the sunrise column; the observance note says which rule was used. Consult your family panchang or guruji for household practice.
+        </p>
+      </div>
+
+      <div class="living-record-card">
+        <h4 class="living-record-title">✦ A living record</h4>
+        <p>
+          Every date from 1900 to 2100 is computed from the sky, not typed: the
+          same sunrise, the same tithi the Zanthri prints. Personal dates keep
+          their own reminders.
+        </p>
+        <a href="/community" class="living-record-link">Explore the community archive →</a>
+      </div>
+    </aside>
+
+  </section>
+
+  {# The ritual year — what is still coming first, each observance a native
+     disclosure so the whole year is scannable in seconds. #}
+  <section class="trinity-ritual" aria-label="Upcoming Kashmiri rituals">
+    <header class="ritual-header">
+      <p class="eyebrow">The ritual calendar</p>
+      <h2 class="section-title">The ritual year, and what each day asks of the house.</h2>
+      <p class="ritual-note">Drawn from the archive's curated panchang. Dates marked “approx.” fall beyond the curated year and are confirmed with the tithi tables closer to the day; each household keeps its own variations.</p>
+    </header>
+
+    {% if ritual_upcoming %}
+    <p class="ritual-group-label">Still to come · {{ ritual_upcoming|length }}</p>
+    <ol class="ritual-timeline">
+      {% for node in ritual_upcoming %}{{ ritual_node(node, loop.first) }}{% endfor %}
+    </ol>
+    {% endif %}
+
+    {% if ritual_past %}
+    <details class="ritual-past-panel">
+      <summary>
+        Earlier this year
+        <span class="ritual-past-count">{{ ritual_past|length }}</span>
+      </summary>
+      <ol class="ritual-timeline ritual-timeline-past">
+        {% for node in ritual_past %}{{ ritual_node(node) }}{% endfor %}
+      </ol>
+    </details>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

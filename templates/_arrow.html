@@ -1,0 +1,18 @@
+{#
+  One crisp arrow for every card that opens a story.
+
+  The text glyph it replaces ("↗" at 10–12px) sat on the font's baseline inside a
+  fixed circle: it read as a speck of dust in the corner of the card and drifted
+  with whichever fallback font the device chose. This is drawn on a 16px grid
+  with a 1.85 stroke, so it centres exactly and holds its weight in both themes.
+
+  Usage: {{ arrow_out() }} · {{ arrow_out(14, 1.7) }}
+#}
+{% macro arrow_out(size=16, stroke=1.85) -%}
+<svg class="arrow-glyph" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="{{ stroke }}" stroke-linecap="round"
+     stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d="M7 17 17 7"></path>
+  <path d="M9 7h8v8"></path>
+</svg>
+{%- endmacro %}

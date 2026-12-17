@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}{% if song.slug in ('shiv-chamar-stotram', 'gauri-amba-gauri-dashakam') %}{{ song.title | truncate(28, true, '…') }} · Sanskrit stotra, lyrics & meaning{% else %}{{ song.title | truncate(36, true, '…') }} · Kashmiri lyrics & meaning{% endif %}{% endblock %}
+{% block meta_description %}{{ ((song.subtitle or song.excerpt or song.title) ~ ' — Romanized lyrics, English meaning and cultural context.') | truncate(155, true, '…') }}{% endblock %}
+{% block og_description %}{{ ((song.subtitle or song.excerpt or song.title) ~ ' — Romanized lyrics, English meaning and cultural context.') | truncate(200, true, '…') }}{% endblock %}
+{% block og_image %}{{ base_url }}/og/song/{{ song.slug }}.png{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicComposition",
+  "name": {{ song.title | tojson }},
+  "alternateName": {{ song.subtitle | tojson }},
+  "description": {{ (song.excerpt or song.subtitle or '') | tojson }},
+  "genre": {{ song.category | tojson }},
+  "creditText": {{ song.attribution | tojson }},
+  "lyrics": {
+    "@type": "CreativeWork",
+    "text": {{ song_lyrics_text | tojson }}
+  },
+  "publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
+  "mainEntityOfPage": {{ (base_url ~ '/songs/' ~ song.slug) | tojson }},
+  "image": {{ (base_url ~ '/og/song/' ~ song.slug ~ '.png') | tojson }}
+}
+</script>
+{% endblock %}
+
+{% block body %}
+<main class="site-page">
+  <article class="site-shell song-detail-shell">
+    <a href="/songs" class="story-back-link">← All songs</a>
+
+    {% if song.status == "draft" %}
+    <p class="song-draft-banner" role="note">Draft placeholder. Verified lyrics, meaning and context are still to be added. Do not publish.</p>
+    {% endif %}
+
+    <div class="song-layout">
+      <header class="story-detail-header song-head">
+        <p class="eyebrow">{{ song.category }}</p>
+        <h1 class="page-title">{{ song.title }}</h1>
+        <p class="page-lead">{{ song.subtitle }}</p>
+      </header>
+
+      <aside class="song-rail" id="song-rail" data-song-rail aria-label="Song reading tools and verse index">
+        <section class="song-rail-section song-rail-controls" data-reader-tools>
+          <div class="song-rail-topline">
+            <p class="song-rail-heading">Reading</p>
+            <button type="button" class="song-rail-hide" data-song-rail-hide aria-label="Hide reading sidebar" aria-expanded="true" aria-controls="song-rail">Hide</button>
+          </div>
+          <div class="song-view-toggle" role="group" aria-label="Reading view">
+            <button type="button" data-song-view="side" aria-pressed="true">Side by side</button>
+            <button type="button" data-song-view="verse" aria-pressed="false">Verse only</button>
+          </div>
+          <div class="text-size-toggle" role="group" aria-label="Reading text size">
+            <button type="button" data-reading-size="sm" aria-pressed="false" title="Smaller text" aria-label="Smaller reading text">A−</button>
+            <button type="button" data-reading-size="md" aria-pressed="true" title="Default text" aria-label="Default reading text">A</button>
+            <button type="button" data-reading-size="lg" aria-pressed="false" title="Larger text" aria-label="Larger reading text">A+</button>
+          </div>
+          <div class="song-rail-actions">
+            <button type="button" class="song-copy-button" data-song-copy>Copy verses</button>
+            <button type="button" class="song-copy-button" data-song-print>Print</button>
+          </div>
+          <span class="visually-hidden" role="status" aria-live="polite" data-song-copy-status></span>
+        </section>
+
+        <details class="song-rail-jump" data-song-jump open>
+          <summary>Jump to or search verses</summary>
+          <div class="song-rail-jump-body">
+            <section class="song-rail-section song-rail-search">
+              <p class="song-rail-heading">Search verses</p>
+              <div class="song-search-row">
+                <label class="visually-hidden" for="song-search">Search verses</label>
+                <input id="song-search" class="song-search-input" type="search" placeholder="Search verses or meaning..." autocomplete="off" data-song-search />
+                <button type="button" class="song-search-clear" data-song-search-clear hidden>Clear</button>
+              </div>
+              <p class="song-search-status" role="status" aria-live="polite" data-song-search-status></p>
+            </section>
+
+            <section class="song-rail-section song-rail-index">
+              <p class="song-rail-heading">Verse index</p>
+              <ol class="song-index-list">
+                {% for stanza in song.stanzas %}
+                <li>
+                  <a class="song-index-link" href="#stanza-{{ loop.index }}" data-song-index-link="{{ loop.index }}">
+                    <span class="song-index-num">{{ loop.index }} ·</span> {{ (stanza.original[0] if stanza.original else 'Verse ' ~ loop.index) | truncate(34, true, '…') }}
+                  </a>
+                </li>
+                {% endfor %}
+              </ol>
+              <div class="song-index-sections">
+                {% if word_notes %}<a href="#song-notes">Word notes</a>{% endif %}
+                <a href="#song-history">History &amp; tradition</a>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <section class="song-rail-section song-rail-meta">
+          <p class="song-rail-heading">Archive</p>
+          <dl class="song-rail-meta-list">
+            <div><dt>Category</dt><dd>{{ song.category }}</dd></div>
+            <div><dt>When sung</dt><dd>{{ song.when_sung }}</dd></div>
+            <div><dt>Attribution</dt><dd>{{ song.attribution }}</dd></div>
+          </dl>
+          <a class="song-rail-back" href="/songs">← All songs</a>
+        </section>
+      </aside>
+
+      <button type="button" class="song-rail-show" data-song-rail-show aria-label="Show reading sidebar" aria-expanded="false" aria-controls="song-rail">Show sidebar</button>
+
+      <section class="song-sheet" id="song-verses" data-song-sheet data-song-view="side" aria-label="Verses and their meanings">
+        <div class="song-verses-head" aria-hidden="true">
+          <p class="song-column-label">Original</p>
+          <p class="song-column-label">Meaning</p>
+        </div>
+        <div class="song-verses">
+          {% for stanza in song.stanzas %}
+          <div class="song-stanza" id="stanza-{{ loop.index }}" data-stanza-index="{{ loop.index }}">
+            <div class="song-stanza-grid">
+              {% for line in stanza.original %}
+              <div class="song-line">
+                <div class="song-verse" lang="ks-Latn"><p>{{ line }}</p></div>
+                <div class="song-meaning"><p>{{ stanza.meaning[loop.index0] if loop.index0 < stanza.meaning|length else '' }}</p></div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="song-search-empty" data-song-search-empty hidden>
+          <p class="song-search-empty-title">No stanzas match that search.</p>
+          <p>Try another word, or clear the search to read the whole song.</p>
+          <button type="button" class="song-copy-button" data-song-search-reset>Clear search</button>
+        </div>
+        {% if word_notes %}
+        <section class="song-notes" id="song-notes" aria-labelledby="song-notes-title">
+          <p class="song-notes-title" id="song-notes-title">Notes on the words</p>
+          <ul class="song-notes-list">
+            {% for note in word_notes %}
+            <li><span class="song-note-ref">Verse {{ note.number }}</span> {{ note.text }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="song-after">
+        <section class="song-history" id="song-history" aria-labelledby="song-history-title">
+          <p class="eyebrow">Context</p>
+          <h2 class="song-history-title" id="song-history-title">History &amp; tradition</h2>
+          <div class="story-prose song-history-prose story-sheet" data-glossary-prose>
+            {% for paragraph in song.history_and_tradition %}<p>{{ paragraph }}</p>{% endfor %}
+          </div>
+        </section>
+
+        {% if song.related_links %}
+        <nav class="song-related" aria-label="Related archive entries">
+          <p class="eyebrow">Related in the archive</p>
+          <ul class="song-related-list">
+            {% for link in song.related_links %}
+            <li><a class="song-related-link" href="{{ link.href }}"><span class="song-related-kind">{{ link.kind }}</span>{{ link.label }} <span aria-hidden="true">→</span></a></li>
+            {% endfor %}
+          </ul>
+        </nav>
+        {% endif %}
+
+        <nav class="song-steps" aria-label="Songbook navigation">
+          {% if previous_song %}
+          <a class="song-step song-step-prev" href="/songs/{{ previous_song.slug }}">
+            <span class="song-step-dir">← Previous</span>
+            <span class="song-step-title">{{ previous_song.title }}</span>
+          </a>
+          {% else %}<span class="song-step is-empty" aria-hidden="true"></span>{% endif %}
+          {% if next_song %}
+          <a class="song-step song-step-next" href="/songs/{{ next_song.slug }}">
+            <span class="song-step-dir">Next →</span>
+            <span class="song-step-title">{{ next_song.title }}</span>
+          </a>
+          {% endif %}
+        </nav>
+
+        <section class="archive-story-ending song-ending" aria-labelledby="song-ending-title">
+          <div class="archive-ending-ornament" aria-hidden="true">❧</div>
+          <p class="eyebrow">Keep the singing alive</p>
+          <h2 id="song-ending-title">What song did your family carry?</h2>
+          <p>Share the words, the occasion, and who taught it to you.</p>
+          <a class="button button-primary" href="/contribute">Add a song or memory <span aria-hidden="true">→</span></a>
+        </section>
+    </div>
+  </article>
+</main>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/songs" class="text-link">Back to all songs →</a>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
+
+{% block title %}Community Notes & Memories · Satisar Archives{% endblock %}
+{% block meta_description %}The community table of Satisar Archives: short notes, questions and remembered details shared by Kashmiri families, answered by others who remember.{% endblock %}
+
+{% block body %}
+<div class="site-page community-page">
+  <main>
+    <div class="site-shell community-shell">
+      <section class="page-hero community-hero">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> The community table</p>
+        <h1 class="page-title">What’s on your mind?</h1>
+        <p class="page-lead">Post a memory, a question, a photograph of a lane. Short notes are welcome here — the archive keeps the long stories, this is where members talk.</p>
+      </section>
+
+      {% if profile %}
+      <form class="feed-composer" method="post" action="{{ url_for('community_post_create') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        {{ avatar(profile) }}
+        <div class="feed-composer-body">
+          <label class="visually-hidden" for="post-body">Write a post</label>
+          <textarea id="post-body" name="body" rows="3" maxlength="1200" placeholder="Share something with the community…" required></textarea>
+          <div class="feed-composer-row">
+            <span class="feed-hint">Be kind. Keep private family matters off the feed.</span>
+            <button class="button button-primary" type="submit">Post <span class="button-arrow" aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </form>
+      {% else %}
+      <div class="feed-guest">
+        <p><strong>Create a profile to post, reply and follow members.</strong> It takes a handle and an email code — nothing else is required.</p>
+        <a class="button button-primary" href="{{ url_for('profile_page') }}">Create your profile</a>
+      </div>
+      {% endif %}
+
+      <div class="feed-layout">
+        <section class="feed" id="feed" aria-label="Community posts">
+          {% if posts %}
+            {% for post in posts %}
+            <article class="feed-post" id="post-{{ post.id }}">
+              <a class="feed-post-hit" href="{{ url_for('community_post_page', post_id=post.id) }}"
+                 aria-label="Open {{ post.author_name }}’s post"></a>
+              <header class="feed-post-head">
+                {{ avatar(post) }}
+                <div class="feed-post-who">
+                  <strong>
+                    {% if post.author_handle %}<a href="{{ url_for('public_profile', handle=post.author_handle) }}">{{ post.author_name }}</a>{% else %}{{ post.author_name }}{% endif %}
+                  </strong>
+                  <span class="feed-post-meta">{% if post.author_handle %}@{{ post.author_handle }} · {% endif %}{{ post.created_at|timeago }}</span>
+                </div>
+                {% if post.is_mine %}
+                <form method="post" action="{{ url_for('community_post_delete', post_id=post.id) }}" class="feed-delete">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button class="feed-delete-button" type="submit">Delete</button>
+                </form>
+                {% endif %}
+              </header>
+
+              <p class="feed-post-body">{{ post.body }}</p>
+
+              <div class="feed-post-actions">
+                <form method="post" action="{{ url_for('community_post_like', post_id=post.id) }}" data-like-form>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button class="feed-action{{ ' is-active' if post.liked }}" type="submit" aria-pressed="{{ 'true' if post.liked else 'false' }}">
+                    <span aria-hidden="true" data-like-icon>{{ '♥' if post.liked else '♡' }}</span> <span data-like-count>{{ post.likes }}</span>
+                  </button>
+                </form>
+                <a class="feed-action" href="{{ url_for('community_post_page', post_id=post.id) }}#comments"><span aria-hidden="true">💬</span> <span data-comment-count>{{ post.comment_count }}</span></a>
+                <button class="feed-action" type="button" data-share-post
+                        data-share-url="/community#post-{{ post.id }}"
+                        aria-label="Share this post">Share</button>
+              </div>
+
+              {% if post.comments %}
+              <a class="feed-comment-preview" href="{{ url_for('community_post_page', post_id=post.id) }}#comments">
+                <strong>{{ post.comments[-1].author_name }}</strong> {{ post.comments[-1].body|truncate(90, true, '…') }}
+                {% if post.comment_count > 1 %}<span>View all {{ post.comment_count }} replies</span>{% endif %}
+              </a>
+              {% endif %}
+            </article>
+            {% endfor %}
+          {% else %}
+          <div class="empty-archive">
+            <span class="empty-mark" aria-hidden="true">✳</span>
+            <div class="empty-copy">
+              <h2>No posts yet</h2>
+              <p>The table is set but the first cup is still to be poured. Post a line, or find someone to follow.</p>
+            </div>
+          </div>
+          {% endif %}
+        </section>
+
+        <aside class="feed-aside">
+          <div class="feed-aside-card">
+            <p class="eyebrow">People to connect with</p>
+            {% if people %}
+            <ul class="feed-people">
+              {% for person in people %}
+              <li>
+                {{ avatar(person) }}
+                <span class="feed-people-copy">
+                  <a href="{{ url_for('public_profile', handle=person.handle) }}">{{ person.display_name }}</a>
+                  <small>@{{ person.handle }}{% if person.gotra %} · {{ person.gotra }}{% endif %}</small>
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p class="feed-aside-note">Members appear here once they make their profile public.</p>
+            {% endif %}
+            <a class="text-link" href="{{ url_for('people') }}">Search people <span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="feed-aside-card">
+            <p class="eyebrow">How it works</p>
+            <p class="feed-aside-note">Posts are public. Replies and likes need a profile so the archive knows who said what. Long memories still go through <a href="{{ url_for('contribute') }}">the contribute desk</a> so a keeper can check them.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="{{ url_for('people') }}" class="text-link">Find people <span aria-hidden="true">→</span></a>
+{% endblock %}

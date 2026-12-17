@@ -1,0 +1,14 @@
+[Unit]
+Description=Satisar Archives daily digest timer (09:00 India Standard Time)
+Documentation=file:/srv/satisar/PRODUCTION.md
+
+[Timer]
+# 03:30 UTC == 09:00 IST. Written as UTC on purpose so the schedule does not
+# shift if the server's timezone is ever changed.
+OnCalendar=*-*-* 03:30:00 UTC
+# If the VPS was switched off at 03:30, run as soon as it comes back.
+Persistent=true
+Unit=satisar-digest.service
+
+[Install]
+WantedBy=timers.target

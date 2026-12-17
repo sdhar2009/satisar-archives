@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
+
+{% block title %}People · Satisar Archives{% endblock %}
+{% block meta_description %}Find members by name, gotra, Kuldevi, Isht Devi or ancestral place and connect with people who share Kashmiri roots and traditions.{% endblock %}
+
+{% block body %}
+<div class="site-page people-page">
+  <main>
+    <div class="site-shell people-shell">
+      <section class="page-hero people-hero">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Members</p>
+        <h1 class="page-title">Find your people.</h1>
+        <p class="page-lead">Search by name, gotra, bhairav, Kuldevi / Kuldevta, Isht Devi / Devta or ancestral place — only the fields each member has chosen to share are ever searched. Following is one-way — they can follow back whenever they like.</p>
+
+        <form class="people-search" method="get" action="{{ url_for('people') }}" role="search">
+          <label class="visually-hidden" for="people-q">Search members</label>
+          <input id="people-q" name="q" type="search" value="{{ query }}" placeholder="Try a name, a gotra, a kuldevi or a place" autocomplete="off" />
+          <label class="visually-hidden" for="people-field">Search field</label>
+          <select id="people-field" name="field" class="people-field">
+            {% for value, label in search_fields.items() %}
+            <option value="{{ value }}" {{ 'selected' if field == value }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button class="button button-primary" type="submit">Search</button>
+          {% if query or field != 'any' %}<a class="text-link" href="{{ url_for('people') }}">Clear</a>{% endif %}
+        </form>
+
+        <p class="people-count">
+          {% if query %}{{ members|length }} {{ 'match' if members|length == 1 else 'matches' }} for “{{ query }}” in {{ search_fields.get(field, 'every field')|lower }}
+          {% else %}{{ total }} public {{ 'member' if total == 1 else 'members' }}{% endif %}
+        </p>
+      </section>
+
+      {% if members %}
+      <ul class="people-grid">
+        {% for person in members %}
+        <li class="people-card">
+          <div class="people-card-head">
+            {{ avatar(person, 'avatar-xl') }}
+            <div class="people-card-copy">
+              <h2><a href="{{ url_for('public_profile', handle=person.handle) }}">{{ person.display_name }}</a></h2>
+              <p class="people-handle">@{{ person.handle }}</p>
+            </div>
+            {% if profile %}
+            <button type="button" class="button follow-button {{ 'is-following' if person.viewer_follows }}" data-follow data-handle="{{ person.handle }}" aria-pressed="{{ 'true' if person.viewer_follows else 'false' }}"><span data-follow-label>{{ 'Following ✓' if person.viewer_follows else 'Follow' }}</span></button>
+            {% else %}
+            <a class="button button-soft button-small" href="{{ url_for('profile_page') }}">Follow</a>
+            {% endif %}
+          </div>
+
+          {% if person.bio %}<p class="people-bio">{{ person.bio }}</p>{% endif %}
+
+          <p class="people-facts">
+            {% if person.gotra %}<span>Gotra · {{ person.gotra }}</span>{% endif %}
+            {% if person.bhairav %}<span>Bhairav · {{ person.bhairav }}</span>{% endif %}
+            {% if person.kuldevi %}<span>Kuldevi / Kuldevta · {{ person.kuldevi }}</span>{% endif %}
+            {% if person.isht_deity %}<span>Isht Devi / Devta · {{ person.isht_deity }}</span>{% endif %}
+            {% if person.location %}<span>{{ person.location }}</span>{% endif %}
+            {% if person.family_name %}<span>{{ person.family_name }}</span>{% endif %}
+          </p>
+
+          <p class="people-stats"><strong>{{ person.followers }}</strong> {{ 'follower' if person.followers == 1 else 'followers' }} · <strong>{{ person.following_count }}</strong> following</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% elif query %}
+      <div class="empty-archive">
+        <span class="empty-mark" aria-hidden="true">✳</span>
+        <div class="empty-copy">
+          <h2>No one matches “{{ query }}”</h2>
+          <p>Try a shorter name, or a handle without the @.</p>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-archive">
+        <span class="empty-mark" aria-hidden="true">✳</span>
+        <div class="empty-copy">
+          <h2>The table is still being laid</h2>
+          <p>Public profiles appear here as members open their pages. Yours can be first.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="{{ url_for('community') }}" class="text-link">The community feed <span aria-hidden="true">→</span></a>
+{% endblock %}
