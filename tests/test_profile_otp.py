@@ -186,6 +186,13 @@ def main():
     check("profile row exists", row is not None)
     check("email_verified = 1", row and row["email_verified"] == 1, row)
     check("bio saved", row and row["bio"] == "Collecting wedding songs.", row)
+    check("new profiles are public by default", row and row["is_public"] == 1, row)
+    check("new profile personal fields are private by default", row and all(
+        row[key] == 0 for key in (
+            "show_location", "show_family_name", "show_gotra", "show_bhairav",
+            "show_isht_deity", "show_kuldevi", "show_birthday", "show_email",
+            "show_dates_publicly", "show_social_links",
+        )), row)
     check("password is stored as a hash", row and row["password_hash"] != base["password"]
           and app_module.check_password_hash(row["password_hash"], base["password"]))
     for marker in ("dashboard", "account-actions-card", "data-dates-manager", "privacy-block", "Save profile"):

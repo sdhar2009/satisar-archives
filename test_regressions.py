@@ -1879,15 +1879,22 @@ def main():
     # reaches a <meta> tag.
     secret_gotra, secret_deity = "TESTGOTRA-XY", "TESTDEITY-XY"
     secret_email = "test-secret-xy@example.com"
+    private_values = (
+        "TESTBIO-XY", "TESTLOCATION-XY", "TESTFAMILY-XY", "TESTPHONE-XY",
+        "TESTBIRTHDAY-XY", "TESTSOCIAL-XY",
+    )
     conn = app_module._connect_community()
     try:
         conn.execute(
             """update profiles set gotra = ?, bhairav = ?, isht_deity = ?, kuldevi = ?,
-               email = ?, show_gotra = 0, show_bhairav = 0, show_isht_deity = 0,
-               show_kuldevi = 0, show_email = 0, show_birthday = 0, is_public = 1
+               email = ?, bio = ?, location = ?, family_name = ?, phone = ?,
+               birthday = ?, social_links = ?, show_gotra = 1, show_bhairav = 1,
+               show_isht_deity = 1, show_kuldevi = 1, show_location = 1,
+               show_family_name = 1, show_email = 1, show_birthday = 1,
+               show_dates_publicly = 1, show_social_links = 1, is_public = 1
                where handle = ?""",
             (secret_gotra, secret_deity, secret_deity, secret_gotra,
-             secret_email, "wave_one"),
+             secret_email, *private_values, "wave_one"),
         )
         conn.commit()
     finally:
@@ -1909,8 +1916,21 @@ def main():
         conn.close()
     guest = app_module.app.test_client()
     hidden = guest.get("/u/wave_one")
-    check("a private profile is not served to a guest", hidden.status_code == 404,
+    hidden_html = hidden.get_data(as_text=True)
+    check("a private profile returns a minimal page to a guest", hidden.status_code == 200,
           hidden.status_code)
+    check("private profile exposes only identity and privacy notice",
+          all(marker in hidden_html for marker in (
+              "Wave One", "@wave_one", "This member keeps their profile private.",
+              "Back to Community",
+          )) and "public-stats" not in hidden_html and "Recent posts" not in hidden_html)
+    for secret in (secret_gotra, secret_deity, secret_email, *private_values):
+        check(f"private profile does not expose {secret}", secret not in hidden_html)
+    private_directory = guest.get("/people?q=Wave").get_data(as_text=True)
+    check("private profiles stay out of member search", "wave_one" not in private_directory)
+    missing = guest.get("/u/no-such-profile-xy")
+    check("a missing profile still returns 404", missing.status_code == 404,
+          missing.status_code)
     owner_preview = member.get("/u/wave_one").get_data(as_text=True)
     owner_meta = " ".join(re.findall(r"<meta[^>]*>", owner_preview))
     check("a private profile preview keeps its name out of <meta>",

@@ -65,8 +65,8 @@ create table if not exists profiles (
     -- Soft-hide a test/seeded account and all of its activity without deleting rows.
     is_hidden integer not null default 0,
     show_birthday integer not null default 0,
-    show_location integer not null default 1,
-    show_family_name integer not null default 1,
+    show_location integer not null default 0,
+    show_family_name integer not null default 0,
     show_email integer not null default 0,
     show_dates_publicly integer not null default 0,
     archive_access text not null default 'stories-comments',
@@ -83,15 +83,15 @@ create table if not exists profiles (
     -- The Kuldevi / Kuldevta — the deity of the house itself, which is often
     -- a different figure from the Isht Devi of the person.
     kuldevi text,
-    show_gotra integer not null default 1,
-    show_bhairav integer not null default 1,
-    show_isht_deity integer not null default 1,
-    show_kuldevi integer not null default 1,
+    show_gotra integer not null default 0,
+    show_bhairav integer not null default 0,
+    show_isht_deity integer not null default 0,
+    show_kuldevi integer not null default 0,
     -- Optional links, stored as a JSON object of https URLs only:
     -- {"linkedin": …, "instagram": …, "medium": …, "x": …, "website": …}.
     -- The server normalises and validates every value before it is written.
     social_links text,
-    show_social_links integer not null default 1,
+    show_social_links integer not null default 0,
     -- When the profile was created. Rows that predate this column stay NULL,
     -- so the public growth table never invents a join date for them.
     created_at text,

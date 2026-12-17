@@ -76,10 +76,20 @@ def make_member(email, handle, display, visitor_id):
     created = client.post("/profile", data={
         "csrf_token": CSRF, "display_name": display, "handle": handle,
         "password": "a-long-test-password-123", "email": email,
-        "bio": "For the controls test.", "is_public": "1",
+        "bio": "For the controls test.",
         "verification_code": code,
     })
     assert created.status_code == 200, created.status_code
+    defaults = rows(
+        "select is_public, show_location, show_family_name, show_gotra, show_bhairav, "
+        "show_isht_deity, show_kuldevi, show_social_links from profiles where visitor_id = ?",
+        (visitor_id,),
+    )[0]
+    assert defaults["is_public"] == 1
+    assert all(defaults[key] == 0 for key in (
+        "show_location", "show_family_name", "show_gotra", "show_bhairav",
+        "show_isht_deity", "show_kuldevi", "show_social_links",
+    )), defaults
     return client
 
 
@@ -101,9 +111,13 @@ def main():
 
     print("\n1. Community feed")
     posted = member.post("/community/post", data={"csrf_token": CSRF,
-                                                 "body": "A note from the controls test."})
+                                                 "body": "A note from the controls test.",
+                                                 "topic": "recipes"})
     check("Post publishes", posted.status_code in (200, 302), posted.status_code)
     post = rows("select * from community_posts order by created_at desc limit 1")[0]
+    check("post topic is saved and filters the feed", post["topic"] == "recipes"
+          and "A note from the controls test." in member.get("/community?topic=recipes").get_data(as_text=True)
+          and "A note from the controls test." not in member.get("/community?topic=phrases").get_data(as_text=True))
     reply = member.post(f"/community/{post['id']}/comment",
                         data={"csrf_token": CSRF, "body": "A reply."},
                         headers={"X-Requested-With": "fetch"})

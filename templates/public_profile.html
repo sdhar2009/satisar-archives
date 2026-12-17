@@ -20,6 +20,19 @@
         <a class="text-link" href="/profile">your settings</a> to let others find you.
       </p>
       {% endif %}
+      {% if private_profile %}
+      <section class="page-hero public-hero private-profile-view">
+        <div class="public-hero-card">
+          {{ avatar(profile, 'avatar-xl') }}
+          <div class="public-hero-copy">
+            <h1 class="page-title">{{ profile.display_name }}</h1>
+            <p class="public-handle">@{{ profile.handle }}</p>
+            <p class="page-lead">This member keeps their profile private.</p>
+            <a class="button button-soft" href="/community">Back to Community</a>
+          </div>
+        </div>
+      </section>
+      {% else %}
       <section class="page-hero public-hero">
         <div class="public-hero-card">
           {{ avatar(profile, 'avatar-xl') }}
@@ -153,6 +166,7 @@
           <p>This member hasn't posted, shared public dates or joined a conversation yet.</p>
         </div>
       </div>
+      {% endif %}
       {% endif %}
     </div>
   </main>

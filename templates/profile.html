@@ -576,7 +576,7 @@
                 {# The hidden 0 after each switch guarantees an unchecked box still
                    reaches the server — absent would mean "leave as it is". #}
                 <label class="consent-field">
-                  <span><strong>Public profile</strong><small>Off means only you and the archive desk see anything.</small></span>
+                  <span><strong>Public profile</strong><small>On lets members view your profile page and find you in the directory. Use the switches below to choose which personal details appear. Off hides your profile details and keeps you out of the directory (your name still appears on posts you publish).</small></span>
                   <input type="checkbox" name="is_public" value="1" {{ 'checked' if profile.is_public }} /><input type="hidden" name="is_public" value="0" />
                 </label>
                 <label class="consent-field">

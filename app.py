@@ -1462,14 +1462,14 @@ def _postgres_connect():
                     conn.executescript(
                         "alter table appdata.profiles add column if not exists gotra text;"
                         "alter table appdata.profiles add column if not exists bhairav text;"
-                        "alter table appdata.profiles add column if not exists show_gotra integer not null default 1;"
-                        "alter table appdata.profiles add column if not exists show_bhairav integer not null default 1;"
+                        "alter table appdata.profiles add column if not exists show_gotra integer not null default 0;"
+                        "alter table appdata.profiles add column if not exists show_bhairav integer not null default 0;"
                         "alter table appdata.profiles add column if not exists isht_deity text;"
-                        "alter table appdata.profiles add column if not exists show_isht_deity integer not null default 1;"
+                        "alter table appdata.profiles add column if not exists show_isht_deity integer not null default 0;"
                         "alter table appdata.profiles add column if not exists kuldevi text;"
-                        "alter table appdata.profiles add column if not exists show_kuldevi integer not null default 1;"
+                        "alter table appdata.profiles add column if not exists show_kuldevi integer not null default 0;"
                         "alter table appdata.profiles add column if not exists social_links text;"
-                        "alter table appdata.profiles add column if not exists show_social_links integer not null default 1;"
+                        "alter table appdata.profiles add column if not exists show_social_links integer not null default 0;"
                         "alter table appdata.profiles add column if not exists avatar_path text;"
                         "alter table appdata.profiles add column if not exists created_at text;"
                         "alter table appdata.profiles add column if not exists is_hidden integer not null default 0;"
@@ -1800,14 +1800,14 @@ def _connect_community():
             "alter table profiles add column password_hash text",
             "alter table profiles add column gotra text",
             "alter table profiles add column bhairav text",
-                        "alter table profiles add column show_gotra integer not null default 1",
-            "alter table profiles add column show_bhairav integer not null default 1",
+                        "alter table profiles add column show_gotra integer not null default 0",
+            "alter table profiles add column show_bhairav integer not null default 0",
             "alter table profiles add column isht_deity text",
-            "alter table profiles add column show_isht_deity integer not null default 1",
+            "alter table profiles add column show_isht_deity integer not null default 0",
             "alter table profiles add column kuldevi text",
-            "alter table profiles add column show_kuldevi integer not null default 1",
+            "alter table profiles add column show_kuldevi integer not null default 0",
             "alter table profiles add column social_links text",
-            "alter table profiles add column show_social_links integer not null default 1",
+            "alter table profiles add column show_social_links integer not null default 0",
             "alter table profiles add column avatar_path text",
             "alter table profiles add column created_at text",
             "alter table profiles add column is_hidden integer not null default 0",
@@ -4274,12 +4274,12 @@ def profile_page():
                 birthday,
                 email or None,
                 phone,
-                # A brand-new profile starts private; the dashboard's first
-                # switch is the one that opens it up.
-                flag("is_public", 0),
+                # New profiles are discoverable, while personal fields remain
+                # hidden until their owner opts in on the Privacy tab.
+                flag("is_public", 1),
                 flag("show_birthday", 0),
-                flag("show_location", 1),
-                flag("show_family_name", 1),
+                flag("show_location", 0),
+                flag("show_family_name", 0),
                 flag("show_email", 0),
                 flag("show_dates_publicly", 0),
                 archive_access,
@@ -4290,12 +4290,12 @@ def profile_page():
                 field("bhairav", 80) or None,
                 field("isht_deity", 80) or None,
                 field("kuldevi", 80) or None,
-                flag("show_gotra", 1),
-                flag("show_bhairav", 1),
-                flag("show_isht_deity", 1),
-                flag("show_kuldevi", 1),
+                flag("show_gotra", 0),
+                flag("show_bhairav", 0),
+                flag("show_isht_deity", 0),
+                flag("show_kuldevi", 0),
                 social_links_value,
-                flag("show_social_links", 1),
+                flag("show_social_links", 0),
             )
             if existing is not None and owner_id != visitor:
                 # Signed in on this device via email code: update the profile where
@@ -6748,30 +6748,41 @@ def public_profile(handle):
     conn = _connect_community()
     try:
         profile = conn.execute(
-            "select * from profiles where handle = ? and is_public = 1 and is_hidden = 0",
+            "select * from profiles where handle = ? and is_hidden = 0",
             (handle.lower(),),
         ).fetchone()
-        private_preview = False
         if profile is None:
-            # A member may always look at their own page. It renders exactly what
-            # a visitor would see, with a note that it is hidden from them, so
-            # "See my public page" never dead-ends on a 404.
-            own = conn.execute(
-                "select * from profiles where handle = ? and is_hidden = 0",
-                (handle.lower(),),
-            ).fetchone()
-            if own is not None and _profile_owner_id(conn, _visitor_id()) == own["visitor_id"]:
-                profile = own
-                private_preview = True
-            else:
-                abort(404)
+            abort(404)
         profile = dict(profile)
+        viewer = _get_profile(conn, _visitor_id())
+        is_owner = _profile_owner_id(conn, _visitor_id()) == profile["visitor_id"]
+        is_admin = _is_admin()
+        private_preview = not bool(profile["is_public"]) and is_owner
+        if not profile["is_public"] and not is_owner and not is_admin:
+            # Never pass hidden fields or account activity into a private
+            # visitor view; even template regressions cannot leak them.
+            private_profile = {
+                "display_name": profile["display_name"],
+                "handle": profile["handle"],
+                "avatar_color": profile.get("avatar_color"),
+                "avatar_path": profile.get("avatar_path"),
+                "is_public": False,
+            }
+            return render_template(
+                "public_profile.html",
+                active_path="",
+                profile=private_profile,
+                public_dates=[],
+                comments=[],
+                posts=[],
+                private_preview=False,
+                private_profile=True,
+            )
         profile.pop("password_hash", None)
         # Only validated https links are ever handed to the template, whatever
         # an older row or a hand edit may have left in the column.
         profile["social_links_map"] = _parse_social_links(profile.get("social_links"))
         profile["followers"], profile["following_count"] = _follow_counts(conn, profile["visitor_id"])
-        viewer = _get_profile(conn, _visitor_id())
         profile["viewer_has_profile"] = viewer is not None
         profile["is_me"] = bool(viewer and viewer["visitor_id"] == profile["visitor_id"])
         profile["viewer_follows"] = bool(
@@ -6850,6 +6861,7 @@ def public_profile(handle):
         comments=comments,
         posts=posts,
         private_preview=private_preview,
+        private_profile=False,
     )
 
 

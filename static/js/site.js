@@ -2004,6 +2004,26 @@ document.addEventListener("click", function (event) {
   });
 })();
 
+/* Community topic chips keep one native form value and allow a clear action. */
+(function () {
+  document.querySelectorAll('[data-topic-chooser]').forEach(function (chooser) {
+    const value = chooser.querySelector('[data-topic-value]');
+    if (!value) return;
+    chooser.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-topic-option]');
+      if (!button || !chooser.contains(button)) return;
+      const next = value.value === button.getAttribute('data-topic-option')
+        ? '' : button.getAttribute('data-topic-option');
+      value.value = next;
+      chooser.querySelectorAll('[data-topic-option]').forEach(function (option) {
+        const active = option.getAttribute('data-topic-option') === next;
+        option.setAttribute('aria-pressed', active ? 'true' : 'false');
+        option.classList.toggle('is-active', active);
+      });
+    });
+  });
+})();
+
 /* The dates form starts folded so upcoming dates and reminder settings lead. */
 (function () {
   document.querySelectorAll('[data-date-form-toggle]').forEach(function (button) {
