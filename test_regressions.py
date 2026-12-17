@@ -539,6 +539,138 @@ def main():
         app_module._storage_upload = original_upload
         app_module._storage_delete = original_delete
 
+    print("\n5b. Member Memories page and contribution photo upload")
+    from PIL import Image as _ContributionImage
+    original_images_enabled = app_module._images_enabled
+    original_upload = app_module._storage_upload
+    original_delete = app_module._storage_delete
+    original_supabase_url = os.environ.get("SUPABASE_URL")
+    photo_paths = []
+    deleted_photo_paths = []
+    try:
+        app_module._images_enabled = lambda: True
+        app_module._storage_upload = lambda path, payload: (
+            photo_paths.append(path) or True
+        )
+        app_module._storage_delete = lambda path: deleted_photo_paths.append(path) or None
+        os.environ["SUPABASE_URL"] = "https://example.supabase.co"
+        memories_guest = app_module.app.test_client()
+        memories_guest.set_cookie("satisar_csrf", CSRF)
+
+        contribute_html = member.get("/contribute").get_data(as_text=True)
+        check("/contribute offers an optional photo upload and caption",
+              'name="photo"' in contribute_html
+              and 'name="photo_caption"' in contribute_html
+              and 'accept="image/jpeg,image/png,image/webp"' in contribute_html)
+        check("/contribute links to published member memories",
+              'href="/memories"' in contribute_html
+              and "View published memories" in contribute_html)
+
+        png = _ContributionImage.new("RGB", (320, 240), (120, 80, 40))
+        png_bytes = BytesIO()
+        png.save(png_bytes, format="PNG")
+        title_with_photo = "Member memory with a photo 28"
+        photo_response = member.post(
+            "/api/contributions",
+            data={
+                "csrf_token": CSRF,
+                "contributorName": "Wave One",
+                "storyTitle": title_with_photo,
+                "category": "Places",
+                "storyText": "A memory about an old lane and the temple at its end.",
+                "submissionConsent": "true",
+                "publicationPermission": "true",
+                "photo_caption": "The old lane near our house, 1974",
+                "photo": (BytesIO(png_bytes.getvalue()), "old-lane.png"),
+            },
+            headers={"X-CSRF-Token": CSRF},
+            content_type="multipart/form-data",
+        )
+        check("a contribution with a photo saves",
+              photo_response.status_code in (200, 201),
+              photo_response.get_data(as_text=True)[:200])
+        check("the contribution photo travels to contributions/<uuid>.webp",
+              len(photo_paths) == 1
+              and photo_paths[0].startswith("contributions/")
+              and photo_paths[0].endswith(".webp"),
+              photo_paths)
+        photo_saved = rows(
+            "select * from story_contributions where story_title = ?",
+            (title_with_photo,), db="contributions",
+        )
+        check("the photo path and caption are stored on the contribution",
+              len(photo_saved) == 1
+              and photo_saved[0]["photo_path"] == (photo_paths[0] if photo_paths else None)
+              and photo_saved[0]["photo_caption"] == "The old lane near our house, 1974",
+              photo_saved)
+        if photo_saved:
+            photo_id = photo_saved[0]["id"]
+            review_html = keeper.get("/review").get_data(as_text=True)
+            check("the review desk previews the uploaded contribution photo",
+                  (photo_paths[0] if photo_paths else "photo-missing") in review_html
+                  and "The old lane near our house, 1974" in review_html)
+            approved_photo = keeper.post(
+                f"/review/{photo_id}/status",
+                data={"csrf_token": CSRF, "status": "approved"},
+            )
+            check("the photo contribution can be approved",
+                  approved_photo.status_code in (200, 302), approved_photo.status_code)
+            memories_html = memories_guest.get("/memories").get_data(as_text=True)
+            check("/memories shows the approved photo entry with its caption",
+                  title_with_photo in memories_html
+                  and "The old lane near our house, 1974" in memories_html
+                  and (photo_paths[0] if photo_paths else "photo-missing") in memories_html
+                  and 'loading="lazy"' in memories_html)
+            filtered_html = memories_guest.get("/memories?filter=places").get_data(as_text=True)
+            check("/memories filter pills narrow to Temples & Places",
+                  title_with_photo in filtered_html
+                  and "Temples &amp; Places" in filtered_html)
+            keeper.post(f"/review/{photo_id}/delete", data={"csrf_token": CSRF})
+
+        no_photo_title = "Member memory without a photo 28"
+        no_photo = member.post(
+            "/api/contributions",
+            json={
+                "contributorName": "Wave One",
+                "storyTitle": no_photo_title,
+                "category": "Family & home",
+                "storyText": "A plain written memory that has no photograph attached.",
+                "submissionConsent": True,
+                "publicationPermission": True,
+            },
+            headers={"X-CSRF-Token": CSRF},
+        )
+        check("a contribution without a photo still saves",
+              no_photo.status_code == 201, no_photo.get_data(as_text=True)[:200])
+        no_photo_rows = rows(
+            "select * from story_contributions where story_title = ?",
+            (no_photo_title,), db="contributions",
+        )
+        check("a contribution without a photo leaves photo_path empty",
+              len(no_photo_rows) == 1 and not no_photo_rows[0]["photo_path"],
+              no_photo_rows)
+        if no_photo_rows:
+            keeper.post(
+                f"/review/{no_photo_rows[0]['id']}/status",
+                data={"csrf_token": CSRF, "status": "approved"},
+            )
+            text_memories_html = memories_guest.get("/memories").get_data(as_text=True)
+            check("/memories renders a text-only approved memory as a row",
+                  no_photo_title in text_memories_html
+                  and "memory-row" in text_memories_html)
+            keeper.post(f"/review/{no_photo_rows[0]['id']}/delete", data={"csrf_token": CSRF})
+    finally:
+        app_module._images_enabled = original_images_enabled
+        app_module._storage_upload = original_upload
+        app_module._storage_delete = original_delete
+        if original_supabase_url is None:
+            os.environ.pop("SUPABASE_URL", None)
+        else:
+            os.environ["SUPABASE_URL"] = original_supabase_url
+        for rate_key in [k for k in list(app_module._rate_log)
+                         if str(k).startswith("contribution:")]:
+            app_module._rate_log.pop(rate_key, None)
+
     print("\n6. Deleting a submission clears every photograph")
     legacy = "stories/" + "a" * 32 + ".webp"
     extra = "stories/" + "b" * 32 + ".webp"
@@ -2249,13 +2381,19 @@ def main():
     check("a 2027 day does not borrow the 2026 Kheer Bhawani label",
           "Mata Kheer Bhawani Mela" not in no_leak)
 
-    for retired in ("/interviews", "/memories"):
+    for retired in ("/interviews",):
         response = guest.get(retired)
         check(f"{retired} redirects with 302", response.status_code == 302,
               response.status_code)
         check(f"{retired} points at /stories#interviews",
               response.headers.get("Location", "").endswith("/stories#interviews"),
               response.headers.get("Location"))
+    memories_page = guest.get("/memories")
+    check("/memories returns 200", memories_page.status_code == 200,
+          memories_page.status_code)
+    check("/memories is the Member Memories page",
+          "Member" in memories_page.get_data(as_text=True)
+          and "Share a memory" in memories_page.get_data(as_text=True))
 
     stories_html = guest.get("/stories").get_data(as_text=True)
     check("the stories page carries the #interviews anchor",
@@ -2277,9 +2415,8 @@ def main():
         check(f"{memory_path} back link points at /stories#interviews",
               '<a href="/stories#interviews"><span aria-hidden="true">←</span> Back to interviews</a>'
               in memory_html)
-        check(f"{memory_path} has no link to the retired shelves",
-              'href="/interviews"' not in memory_html
-              and 'href="/memories"' not in memory_html)
+        check(f"{memory_path} has no link to the retired /interviews shelf",
+              'href="/interviews"' not in memory_html)
 
     sitemap = guest.get("/sitemap.xml")
     sitemap_text = sitemap.get_data(as_text=True)
@@ -2399,7 +2536,7 @@ def main():
                 continue
             internal_links.add(href)
 
-    for retired_href in ("/interviews", "/memories"):
+    for retired_href in ("/interviews",):
         check(f"no sitemap page links to {retired_href}",
               retired_href not in internal_links,
               sorted(href for href in internal_links if href == retired_href))

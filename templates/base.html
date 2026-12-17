@@ -176,8 +176,9 @@
          tucked into a disclosure, and the daily controls in the footer. #}
       <div class="mobile-nav-group mobile-nav-primary">
         <p class="mobile-nav-label">Primary</p>
-        {% set primary_links = [('/', 'Home'), ('/stories', 'Stories'), ('/community', 'Community'),
-                                ('/calendar', 'Calendar'), ('/contribute', 'Contribute')] %}
+        {% set primary_links = [('/', 'Home'), ('/stories', 'Stories'), ('/memories', 'Memories'),
+                                ('/community', 'Community'), ('/calendar', 'Calendar'),
+                                ('/contribute', 'Contribute')] %}
         <div class="drawer-more-list">
           {% for href, label in primary_links %}
           <a href="{{ href }}" class="nav-link" data-menu-link{% if is_active(href, active_path) %} aria-current="page"{% endif %}>{{ label }}</a>

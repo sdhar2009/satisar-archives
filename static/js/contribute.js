@@ -21,6 +21,14 @@
   const lightbox = form.querySelector('[data-photo-lightbox]');
   const lightboxImage = form.querySelector('[data-photo-lightbox-image]');
   const lightboxClose = form.querySelector('[data-photo-lightbox-close]');
+  const contributionPhotoInput = form.querySelector('[data-contribution-photo]');
+  const contributionPhotoLabel = form.querySelector('[data-contribution-photo-label]');
+  if (contributionPhotoInput && contributionPhotoLabel) {
+    contributionPhotoInput.addEventListener('change', () => {
+      const chosen = contributionPhotoInput.files && contributionPhotoInput.files[0];
+      contributionPhotoLabel.textContent = chosen ? chosen.name : 'Choose a photo';
+    });
+  }
   const docField = form.querySelector('[data-doc-field]');
   const docEmpty = form.querySelector('[data-doc-empty]');
   const docAttach = form.querySelector('[data-doc-attach]');
@@ -565,8 +573,11 @@
       include_name: Boolean(field('include_name') && field('include_name').checked),
       include_handle: Boolean(field('include_handle') && field('include_handle').checked),
       image_paths: [],
+      photo_caption: (field('photo_caption') || {}).value || '',
       website: (field('website') || {}).value || '',
     };
+    const contributionPhoto = contributionPhotoInput && contributionPhotoInput.files
+      ? contributionPhotoInput.files[0] : null;
 
     // Resize each selected photograph now, then send the files with this one
     // request. An abandoned form has therefore uploaded nothing.
@@ -587,7 +598,7 @@
 
     let requestBody;
     const requestHeaders = { 'X-CSRF-Token': csrfToken, Accept: 'application/json' };
-    if (documentFile || preparedPhotos.length) {
+    if (documentFile || preparedPhotos.length || contributionPhoto) {
       // Multipart carries the untouched document and/or photograph files next
       // to the form fields.
       requestBody = new FormData();
@@ -596,6 +607,7 @@
         requestBody.append(key, Array.isArray(value) ? JSON.stringify(value) : String(value));
       });
       if (documentFile) requestBody.append('document', documentFile, documentFile.name);
+      if (contributionPhoto) requestBody.append('photo', contributionPhoto, contributionPhoto.name);
       preparedPhotos.forEach((blob, index) => {
         requestBody.append('images', blob, 'photograph-' + (index + 1) + '.webp');
       });

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Member Memories · Satisar Archives{% endblock %}
+{% block meta_description %}Approved memories shared by readers: temple photos, puja notes, old lanes, heirlooms and family recipes from Kashmir.{% endblock %}
+{% block og_title %}Member Memories · Satisar Archives{% endblock %}
+
+{% block body %}
+<div class="site-page memories-page">
+  <main>
+    <div class="site-shell">
+      <header class="memories-header">
+        <p class="memories-kicker"><span aria-hidden="true">✳</span> From the community</p>
+        <div class="memories-header-row">
+          <div class="memories-header-copy">
+            <h1 id="memories-page-title">Member <em>Memories.</em></h1>
+            <p class="memories-header-lead">Photos and notes shared by readers, each read by a keeper before it appears here.</p>
+          </div>
+          <a class="button button-primary memories-cta" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
+        </div>
+      </header>
+
+      <nav class="memories-filters-wrap" aria-label="Filter member memories">
+        <div class="memories-filters" role="group" aria-label="Memory categories">
+          {% for item in filters %}
+          <a class="memories-filter{{ ' is-active' if item.active }}" href="{{ item.href }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+          {% endfor %}
+        </div>
+      </nav>
+
+      {% if photo_memories %}
+      <section class="memories-photo-section" aria-label="Memories with photos">
+        <div class="memories-photo-grid">
+          {% for memory in photo_memories %}
+          <article class="memory-photo-card">
+            <figure class="memory-photo-frame">
+              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" loading="lazy" decoding="async" />
+              {% if memory.photo_caption %}<figcaption>{{ memory.photo_caption }}</figcaption>{% endif %}
+            </figure>
+            <div class="memory-photo-body">
+              <p class="memory-meta">{{ memory.category }}{% if memory.location %} · {{ memory.location }}{% endif %}{% if memory.time_period %} · {{ memory.time_period }}{% endif %}</p>
+              <h2>{{ memory.title }}</h2>
+              <p class="memory-excerpt">{{ memory.excerpt }}</p>
+              <p class="memory-credit">{{ memory.credit }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if text_memories %}
+      <section class="memories-rows-section" aria-label="Written memories">
+        <div class="memories-rows">
+          {% for memory in text_memories %}
+          <article class="memory-row">
+            <p class="memory-meta">{{ memory.category }}{% if memory.location %} · {{ memory.location }}{% endif %}{% if memory.time_period %} · {{ memory.time_period }}{% endif %}</p>
+            <h2>{{ memory.title }}</h2>
+            <p class="memory-excerpt">{{ memory.excerpt }}</p>
+            <p class="memory-credit">{{ memory.credit }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if memories_count == 0 %}
+      <section class="memories-empty" aria-labelledby="memories-empty-title">
+        <span class="empty-mark" aria-hidden="true">✳</span>
+        <div class="memories-empty-copy">
+          {% if total_approved > 0 %}
+          <h2 id="memories-empty-title">No approved memories in this category yet</h2>
+          <p>Try another filter, or see everything the community has shared.</p>
+          <a class="text-link" href="/memories">See all member memories <span aria-hidden="true">→</span></a>
+          {% else %}
+          <h2 id="memories-empty-title">Be the first to share a temple photo, puja memory, or family note</h2>
+          <p>Every contribution is read by a keeper first. Send a photo, a caption, or a short written memory, and it can appear here once approved.</p>
+          <a class="button button-primary" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/contribute" class="text-link">Share a memory <span aria-hidden="true">→</span></a>
+{% endblock %}

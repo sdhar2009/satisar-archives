@@ -154,6 +154,17 @@ CONTRIBUTION_TYPES = [
     ("story", "Story"),
     ("song", "Song / Bhajan"),
 ]
+# Public filters on /memories. Every existing category belongs to one group, so
+# older approved entries keep appearing under a sensible pill.
+MEMORY_FILTERS = [
+    ("all", "All", None),
+    ("memories", "Memories", ("Family & home", "Language", "Change & migration",
+                               "History & heritage", "Other")),
+    ("places", "Temples & Places", ("Places",)),
+    ("rituals", "Rituals & Pujas", ("Traditions",)),
+    ("recipes", "Recipes", ("Food & festivals",)),
+    ("songs", "Songs", ("Song / Bhajan",)),
+]
 CONTRIBUTION_TYPE_LABELS = dict(CONTRIBUTION_TYPES)
 CONTRIBUTION_TEXT_MIN = 30
 CONTRIBUTION_TEXT_MAX = 50_000
@@ -924,10 +935,11 @@ def inject_globals():
         # The header carries these four as text links; Community and People sit
         # beside the bell as icons; everything else is under "More", so no page
         # depends on the footer to be reachable.
-        "primary_nav": ["/", "/stories", "/calendar", "/contribute"],
+        "primary_nav": ["/", "/stories", "/memories", "/calendar", "/contribute"],
         "nav_links": [
             {"href": "/", "label": "Home"},
             {"href": "/stories", "label": "Stories"},
+            {"href": "/memories", "label": "Memories"},
             {"href": "/stories#interviews", "label": "Interviews"},
             {"href": "/community", "label": "Community"},
             {"href": "/people", "label": "People"},
@@ -1177,6 +1189,8 @@ def _postgres_schema_script():
         raw_source_ref text,
         image_path text,
         image_paths text,
+        photo_path text,
+        photo_caption text,
         include_name integer not null default 1,
         include_handle integer not null default 0,
         contributor_handle text
@@ -1475,6 +1489,8 @@ def _postgres_connect():
                         "alter table appdata.profiles add column if not exists is_hidden integer not null default 0;"
                         "alter table appdata.story_contributions add column if not exists image_path text;"
                         "alter table appdata.story_contributions add column if not exists image_paths text;"
+                        "alter table appdata.story_contributions add column if not exists photo_path text;"
+                        "alter table appdata.story_contributions add column if not exists photo_caption text;"
                         "alter table appdata.story_contributions add column if not exists include_name integer not null default 1;"
                         "alter table appdata.story_contributions add column if not exists include_handle integer not null default 0;"
                         "alter table appdata.story_contributions add column if not exists contributor_handle text;"
@@ -1861,6 +1877,8 @@ def _connect_contributions():
             raw_source_ref text,
             image_path text,
             image_paths text,
+            photo_path text,
+            photo_caption text,
             include_name integer not null default 1,
             include_handle integer not null default 0,
             contributor_handle text,
@@ -1881,6 +1899,8 @@ def _connect_contributions():
             "alter table story_contributions add column raw_source_ref text",
             "alter table story_contributions add column image_path text",
             "alter table story_contributions add column image_paths text",
+            "alter table story_contributions add column photo_path text",
+            "alter table story_contributions add column photo_caption text",
             "alter table story_contributions add column include_name integer not null default 1",
             "alter table story_contributions add column include_handle integer not null default 0",
             "alter table story_contributions add column contributor_handle text",
@@ -1996,6 +2016,10 @@ def _image_paths_for(row):
 def _submission_image_paths(row):
     """Every photograph a submission carried, the legacy single path included."""
     paths = list(_image_paths_for(row))
+    photo = _row_get(row, "photo_path")
+    if isinstance(photo, str) and CONTRIBUTION_PHOTO_PATH_RE.fullmatch(photo.strip()):
+        if photo.strip() not in paths:
+            paths.append(photo.strip())
     raw = _row_get(row, "image_paths")
     if raw:
         try:
@@ -3236,9 +3260,67 @@ def interviews():
 
 @app.route("/memories")
 def memories_index():
-    # The memories live inside the Interviews tab on /stories; the bare address
-    # is a door, not a page, and every detail URL keeps working.
-    return redirect("/stories#interviews", code=302)
+    """Member Memories: approved community contributions only."""
+    active_filter = (request.args.get("filter") or "all").strip().lower()
+    filter_row = next((item for item in MEMORY_FILTERS if item[0] == active_filter), None)
+    if filter_row is None:
+        active_filter, filter_row = "all", MEMORY_FILTERS[0]
+    rows = []
+    try:
+        conn = _connect_contributions()
+        try:
+            rows = conn.execute(
+                "select * from story_contributions"
+                " where status = 'approved' and publication_permission = 1"
+                " order by created_at desc limit 200"
+            ).fetchall()
+        finally:
+            conn.close()
+    except Exception:
+        app.logger.warning("memories page could not read contributions", exc_info=True)
+    total_approved = len(rows)
+    memories = []
+    for row in rows:
+        category = _row_get(row, "category") or "Other"
+        photo_path = _row_get(row, "photo_path") or ""
+        if not CONTRIBUTION_PHOTO_PATH_RE.fullmatch(str(photo_path).strip()):
+            photo_path = ""
+        if not photo_path:
+            images = _image_paths_for(row)
+            photo_path = images[0] if images else ""
+        body = _public_text_for(row)
+        memories.append({
+            "id": row["id"],
+            "title": row["story_title"],
+            "category": category,
+            "credit": _public_credit_for(row),
+            "location": _row_get(row, "location") or "",
+            "time_period": _row_get(row, "time_period") or "",
+            "excerpt": _excerpt_of(body),
+            "photo_path": photo_path,
+            "photo_url": image_url(photo_path) if photo_path else "",
+            "photo_caption": (_row_get(row, "photo_caption") or "").strip(),
+        })
+    if filter_row[2] is not None:
+        memories = [m for m in memories if m["category"] in filter_row[2]]
+    photo_memories = [m for m in memories if m["photo_url"]]
+    text_memories = [m for m in memories if not m["photo_url"]]
+    filters = [{
+        "key": key,
+        "label": label,
+        "href": "/memories" if key == "all" else f"/memories?filter={key}",
+        "active": key == active_filter,
+    } for key, label, _categories in MEMORY_FILTERS]
+    return render_template(
+        "memories.html",
+        active_path="/memories",
+        filters=filters,
+        active_filter=active_filter,
+        photo_memories=photo_memories,
+        text_memories=text_memories,
+        total_approved=total_approved,
+        memories_count=len(memories),
+    )
 
 
 @app.route("/memories/<slug>")
@@ -7861,8 +7943,8 @@ def _store_contribution_sqlite(values):
                location, time_period, occasion, lyrics, meaning_notes, contributor_attribution,
                submission_consent, publication_consent, publication_permission,
                include_name, include_handle, contributor_handle, attribution_ok, image_path, image_paths,
-               source_doc_name, source_doc_url)
-            values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+               photo_path, photo_caption, source_doc_name, source_doc_url)
+            values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
             (
                 values["id"], values["contributorName"], values["email"], values["storyTitle"],
@@ -7875,6 +7957,8 @@ def _store_contribution_sqlite(values):
                 values["attribution_ok"],
                 values["image_paths"][0] if values["image_paths"] else None,
                 json.dumps(values["image_paths"]),
+                values.get("photo_path") or None,
+                values.get("photoCaption") or None,
                 values.get("source_doc_name"),
                 values.get("source_doc_url"),
             ),
@@ -7913,6 +7997,8 @@ def _store_contribution_supabase(values):
         "attribution_ok": values["attribution_ok"],
         "image_path": values["image_paths"][0] if values["image_paths"] else None,
         "image_paths": json.dumps(values["image_paths"]),
+        "photo_path": values.get("photo_path") or None,
+        "photo_caption": values.get("photoCaption") or None,
         "source_doc_name": values.get("source_doc_name"),
         "source_doc_url": values.get("source_doc_url"),
     }).encode()
@@ -7949,9 +8035,11 @@ def contributions_api():
     if multipart:
         body = request.form.to_dict(flat=True)
         document = request.files.get("document")
+        contribution_photo = request.files.get("photo")
     else:
         body = request.get_json(silent=True)
         document = None
+        contribution_photo = None
     if not isinstance(body, dict):
         return jsonify({"error": "Please check the form and try again."}), 400
 
@@ -7985,6 +8073,7 @@ def contributions_api():
         ),
         "publicationPermission": _as_bool(body.get("publicationPermission")),
         "image_paths": body.get("image_paths"),
+        "photoCaption": _text(body.get("photo_caption") or body.get("photoCaption")),
     }
     contribution_type = values["contributionType"].strip().lower()
     if contribution_type in ("song / bhajan", "song/bhajan", "song_bhajan", "bhajan"):
@@ -8053,6 +8142,8 @@ def contributions_api():
         return jsonify({"error": "Please choose a story topic."}), 400
     if len(values["occasion"]) > 160 or len(values["contributorAttribution"]) > 200:
         return jsonify({"error": "Please shorten the occasion or attribution detail."}), 400
+    if len(values["photoCaption"]) > 200:
+        return jsonify({"error": "Please keep the photo caption under 200 characters."}), 400
     if len(values["lyrics"]) > CONTRIBUTION_TEXT_MAX or len(values["meaningNotes"]) > 20_000:
         return jsonify({"error": "Please shorten the song lyrics or notes."}), 400
     if contribution_type == "song":
@@ -8107,8 +8198,19 @@ def contributions_api():
         return jsonify({"error": "Choose up to five valid photographs."}), 400
     values["image_paths"] = list(dict.fromkeys(path.strip() for path in submitted_paths))
     values["image_path"] = values["image_paths"][0] if values["image_paths"] else ""
-    if (values["image_paths"] or image_uploads) and not _images_enabled():
+    has_contribution_photo = bool(contribution_photo is not None and contribution_photo.filename)
+    if (values["image_paths"] or image_uploads or has_contribution_photo) and not _images_enabled():
         return jsonify({"error": "That photograph could not be attached. Add it again."}), 400
+    photo_bytes = b""
+    if has_contribution_photo:
+        extension = os.path.splitext(str(contribution_photo.filename).replace("\\", "/"))[1].lower()
+        if extension not in (".jpg", ".jpeg", ".png", ".webp"):
+            return jsonify({"error": "Use a JPG, PNG or WebP photograph."}), 400
+        photo_bytes = contribution_photo.read(CONTRIBUTION_PHOTO_MAX_BYTES + 1)
+        if len(photo_bytes) > CONTRIBUTION_PHOTO_MAX_BYTES:
+            return jsonify({"error": "Keep the photograph under 4 MB."}), 413
+        if not photo_bytes:
+            return jsonify({"error": "That photograph is empty."}), 400
 
     if _recent_duplicate_contribution(values["storyTitle"], values["storyText"]):
         # The same memory arriving twice in a few minutes is the same memory.
@@ -8117,7 +8219,9 @@ def contributions_api():
     values["id"] = uuid.uuid4().hex
     values["source_doc_name"] = None
     values["source_doc_url"] = None
+    values["photo_path"] = None
     new_image_paths = []
+    new_photo_path = ""
 
     if document_bytes:
         drive_url, doc_error = _forward_archive_document(
@@ -8166,18 +8270,46 @@ def contributions_api():
         values["image_paths"] = new_image_paths
         values["image_path"] = new_image_paths[0]
 
+    if photo_bytes:
+        try:
+            photo_payload = _process_upload_image(
+                photo_bytes, IMAGE_MAX_EDGE, max_bytes=CONTRIBUTION_PHOTO_MAX_BYTES
+            )
+        except ValueError as exc:
+            for path in new_image_paths:
+                _storage_delete(path)
+            return jsonify({"error": str(exc)}), 400
+        candidate_photo = f"contributions/{uuid.uuid4().hex}.webp"
+        try:
+            stored_photo = _storage_upload(candidate_photo, photo_payload)
+        except Exception:
+            app.logger.exception("contribution photo upload failed")
+            for path in new_image_paths:
+                _storage_delete(path)
+            return jsonify({"error": "A photograph could not be stored. Please try again."}), 502
+        if not stored_photo:
+            for path in new_image_paths:
+                _storage_delete(path)
+            return jsonify({"error": "A photograph could not be stored. Please try again."}), 502
+        new_photo_path = candidate_photo
+        values["photo_path"] = new_photo_path
+
     try:
         if _using_supabase():
             saved = _store_contribution_supabase(values)
             if not saved:
                 for path in new_image_paths:
                     _storage_delete(path)
+                if new_photo_path:
+                    _storage_delete(new_photo_path)
                 return jsonify({"error": "We couldn't save this contribution. Please try again later."}), 502
         else:
             _store_contribution_sqlite(values)
     except Exception:
         for path in new_image_paths:
             _storage_delete(path)
+        if new_photo_path:
+            _storage_delete(new_photo_path)
         app.logger.exception("Failed to store contribution")
         return jsonify({"error": "We couldn't save this contribution. Please try again later."}), 502
 
@@ -8723,7 +8855,8 @@ def review_delete(submission_id):
     conn = _connect_contributions()
     try:
         row = conn.execute(
-            "select image_path, image_paths from story_contributions where id = ?", (submission_id,)
+            "select image_path, image_paths, photo_path from story_contributions where id = ?",
+            (submission_id,),
         ).fetchone()
         conn.execute("delete from story_contributions where id = ?", (submission_id,))
         conn.commit()
@@ -10119,12 +10252,14 @@ def room_story_publish(room_id, story_id):
 
 IMAGE_BUCKET = (os.environ.get("SUPABASE_BUCKET") or "archive-images").strip()
 IMAGE_MAX_BYTES = 2 * 1024 * 1024
+CONTRIBUTION_PHOTO_MAX_BYTES = 4 * 1024 * 1024
 IMAGE_MAX_EDGE = 1600
 IMAGE_UPLOAD_LIMIT = _int_env("IMAGE_UPLOAD_LIMIT", 12)
 IMAGE_PATH_RE = re.compile(r"^stories/[a-f0-9]{32}\.webp$")
-# Every object this app may own: one folder for story photographs, one for
-# profile pictures. Anything else in the bucket is not ours to delete.
-MEDIA_PATH_RE = re.compile(r"^(?:profiles|stories)/[a-f0-9]{32}\.webp$")
+CONTRIBUTION_PHOTO_PATH_RE = re.compile(r"^contributions/[a-f0-9]{32}\.webp$")
+# Every object this app may own: story photographs, contribution photographs
+# and profile pictures. Anything else in the bucket is not ours to delete.
+MEDIA_PATH_RE = re.compile(r"^(?:profiles|stories|contributions)/[a-f0-9]{32}\.webp$")
 # One optional profile photo per member, in the same public bucket but its own
 # folder — never mixed with the story photographs.
 PROFILE_AVATAR_RE = re.compile(r"^profiles/[a-f0-9]{32}\.webp$")
@@ -10196,8 +10331,8 @@ def _media_path_is_referenced(path):
         try:
             if conn.execute(
                 "select 1 from story_contributions"
-                " where image_path = ? or image_paths like ? limit 1",
-                (path, like),
+                " where image_path = ? or image_paths like ? or photo_path = ? limit 1",
+                (path, like, path),
             ).fetchone():
                 return True
         finally:
@@ -10218,10 +10353,11 @@ def _delete_media_if_unreferenced(path):
     return True
 
 
-def _process_upload_image(raw, max_edge):
+def _process_upload_image(raw, max_edge, max_bytes=IMAGE_MAX_BYTES):
     """Validate, resize and strip metadata from one uploaded photograph."""
-    if len(raw) > IMAGE_MAX_BYTES:
-        raise ValueError("Keep the photograph under 2 MB.")
+    if len(raw) > max_bytes:
+        raise ValueError("Keep the photograph under 4 MB." if max_bytes > IMAGE_MAX_BYTES
+                         else "Keep the photograph under 2 MB.")
     from PIL import Image, ImageOps
 
     try:
@@ -10236,7 +10372,7 @@ def _process_upload_image(raw, max_edge):
     except Exception:
         raise ValueError("That file could not be read as a photograph.")
     payload = buffer.getvalue()
-    if len(payload) > IMAGE_MAX_BYTES:
+    if len(payload) > max_bytes:
         raise ValueError("That photograph is still too large after shrinking.")
     return payload
 

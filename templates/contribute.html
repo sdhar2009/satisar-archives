@@ -54,6 +54,7 @@
               <a class="text-link contribute-guidelines-link" href="/stories">Visit the interview archive →</a>
             </div>
           </details>
+          <p class="contribution-privacy-note"><a class="text-link contribute-memories-link" href="/memories">View published memories →</a></p>
           <p class="contribution-privacy-note">Spotted a name, date or place that needs correcting? <a class="text-link" href="/suggest">Suggest a correction</a>.</p>
           <p class="contribution-privacy-note">This form accepts written memories, recipes, stories and song lyrics. Please don’t include highly sensitive personal information.</p>
         </div>
@@ -185,6 +186,20 @@
               <small>Photos are resized and location data is stripped. Add them only if the people shown have agreed.</small>
             </div>
             {% endif %}
+
+            <div class="form-field contribution-photo-field">
+              <span>Photo <small>optional · JPG, PNG or WebP, up to 4 MB</small></span>
+              <label class="button photo-picker" data-contribution-photo-picker>
+                <svg class="photo-picker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 16 5-5 3.5 3.5 2.5-2.5 5 5"/></svg>
+                <span data-contribution-photo-label>Choose a photo</span>
+                <input class="visually-hidden" type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-contribution-photo aria-label="Choose an optional photo to send with this memory" />
+              </label>
+              <small>Before/after temple photos, Vatuk or Pann pujas, old lanes, heirlooms — anything the story needs. Photos are resized and location data is stripped, and stay private until a keeper approves the entry.</small>
+              <label class="contribution-caption-field">
+                <span>Photo caption <small>optional</small></span>
+                <input name="photo_caption" type="text" maxlength="200" placeholder="For example, the old lane near our house, 1974" />
+              </label>
+            </div>
 
             <div class="consent-group">
               <label class="consent-field">
