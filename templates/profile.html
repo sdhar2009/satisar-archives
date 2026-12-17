@@ -345,6 +345,24 @@
               </a>
             </div>
           </section>
+
+          {# Account actions belong to Overview only: signing out and deleting
+             the profile are not settings inside every other tab. #}
+          <section class="account-actions-card account-strip" aria-label="Account and session" id="account-data">
+            <div class="account-actions-copy">
+              <p class="eyebrow">Account &amp; Data</p>
+              <p class="account-actions-note">Signing out releases this browser while preserving your account. Deletion permanently erases your profile, dates, and all stored data.</p>
+            </div>
+            <div class="account-actions-buttons">
+              <button class="button button-soft" type="button" data-signout>Sign out</button>
+              <form method="post" action="/profile/delete" class="danger-form"
+                    data-delete-form
+                    data-confirm="Permanently delete your profile? Your handle, personal dates, and all account data will be completely erased. This cannot be undone.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="button button-danger" data-busy-label="Deleting…">Delete profile permanently</button>
+              </form>
+            </div>
+          </section>
         </section>
 
         {# ------------------------ Tab 2: Profile & privacy ----------------------- #}
@@ -733,24 +751,6 @@
         </section>
 
       </div>
-
-      {# A full-width strip closes the dashboard: the ordinary actions on the
-         left, the irreversible one on the right, drawn quietly. #}
-      <section class="account-actions-card account-strip" aria-label="Account and session" id="account-data">
-        <div class="account-actions-copy">
-          <p class="eyebrow">Account &amp; Data</p>
-          <p class="account-actions-note">Signing out releases this browser while preserving your account. Deletion permanently erases your profile, dates, and all stored data.</p>
-        </div>
-        <div class="account-actions-buttons">
-          <button class="button button-soft" type="button" data-signout>Sign out</button>
-          <form method="post" action="/profile/delete" class="danger-form"
-                data-delete-form
-                data-confirm="Permanently delete your profile? Your handle, personal dates, and all account data will be completely erased. This cannot be undone.">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-            <button type="submit" class="button button-danger" data-busy-label="Deleting…">Delete profile permanently</button>
-          </form>
-        </div>
-      </section>
     </div>
 
     {# The cropper sits outside every form: it submits nothing, and its buttons

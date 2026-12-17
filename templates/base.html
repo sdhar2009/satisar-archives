@@ -164,11 +164,6 @@
     </div>
 
     <nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
-        <button type="button" class="theme-toggle" data-theme-toggle
-                aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
-          <span aria-hidden="true" data-theme-icon>☾</span>
-          <span class="theme-toggle-label" data-theme-label>Dark</span>
-        </button>
       <form class="header-search mobile-search" role="search" action="/search" method="get">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
@@ -177,33 +172,44 @@
                autocomplete="off" value="{{ request.args.get('q', '') if request.path == '/search' else '' }}" />
       </form>
       {% if request.path and request.path != "/" %}<button type="button" class="mobile-back" data-back-button>← Back</button>{% endif %}
-      {# Fourteen flat rows did not fit a phone. Three labelled groups — the
-         same destinations, in the order a reader actually uses them. #}
-      {% set mobile_groups = [
-        ('Archive', [('/', 'Home'), ('/stories', 'Stories'), ('/stories#interviews', 'Interviews'),
-                     ('/songs', 'Songs & Chants'), ('/places', 'Places'), ('/calendar', 'Calendar'),
-                     ('/culture', 'Culture')]),
-        ('Community', [('/community', 'Community'), ('/people', 'People'), ('/rooms', 'Family rooms')]),
-        ('Participate & info', [('/contribute', 'Contribute'), ('/glossary', 'Glossary'),
-                                ('/suggest', 'Suggest a fix'), ('/about', 'About'),
-                                ('/impact', 'Impact')])
-      ] %}
-      {% for group_label, group_links in mobile_groups %}
-      <div class="mobile-nav-group">
-        <p class="mobile-nav-label">{{ group_label }}</p>
-        <div class="mobile-nav-grid">
-          {% for href, label in group_links %}
-          <a href="{{ href }}" class="nav-link{{ ' nav-link-profile' if href == '/profile' }}" data-menu-link{% if is_active(href, active_path) %} aria-current="page"{% endif %}>{{ label }}</a>
+      {# A calm single-column drawer: five primary destinations first, the rest
+         tucked into a disclosure, and the daily controls in the footer. #}
+      <div class="mobile-nav-group mobile-nav-primary">
+        <p class="mobile-nav-label">Primary</p>
+        {% set primary_links = [('/', 'Home'), ('/stories', 'Stories'), ('/community', 'Community'),
+                                ('/calendar', 'Calendar'), ('/contribute', 'Contribute')] %}
+        <div class="drawer-more-list">
+          {% for href, label in primary_links %}
+          <a href="{{ href }}" class="nav-link" data-menu-link{% if is_active(href, active_path) %} aria-current="page"{% endif %}>{{ label }}</a>
           {% endfor %}
         </div>
       </div>
-      {% endfor %}
-      {# Profile is not another destination in the list; it is the drawer's own
-         footer row, under a hairline, one tap from anywhere. #}
-      <a href="/profile" class="mobile-nav-footer" data-menu-link{% if is_active('/profile', active_path) %} aria-current="page"{% endif %}>
-        Your profile
-        <span aria-hidden="true">→</span>
-      </a>
+      <details class="mobile-nav-group drawer-more">
+        <summary>More in the archive</summary>
+        <div class="drawer-more-list">
+          {% set more_links = [('/stories#interviews', 'Interviews'), ('/songs', 'Songs & Chants'),
+                               ('/places', 'Places'), ('/culture', 'Culture'), ('/glossary', 'Glossary'),
+                               ('/people', 'People'), ('/rooms', 'Family rooms'), ('/about', 'About'),
+                               ('/impact', 'Impact'), ('/suggest', 'Suggest a fix')] %}
+          {% for href, label in more_links %}
+          <a href="{{ href }}" class="nav-link" data-menu-link{% if is_active(href, active_path) %} aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </div>
+      </details>
+      <div class="mobile-nav-group mobile-nav-drawer-footer">
+        <div class="drawer-appearance-row">
+          <span class="drawer-row-label">Appearance</span>
+          <button type="button" class="theme-toggle drawer-theme-toggle" data-theme-toggle
+                  aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
+            <span aria-hidden="true" data-theme-icon>☾</span>
+            <span class="theme-toggle-label" data-theme-label>Dark</span>
+          </button>
+        </div>
+        <a href="/profile" class="mobile-nav-footer" data-menu-link{% if is_active('/profile', active_path) %} aria-current="page"{% endif %}>
+          Your profile
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </nav>
   </header>
 

@@ -3085,7 +3085,7 @@ def main():
         )[0]
         check("inline photo updates only the avatar column",
               inline_row["avatar_path"] == inline_path
-              and inline_row["bio"] == "For the regression suite.",
+              and inline_row["bio"] == "TESTBIO-XY",
               inline_row)
         inline_bad = member.post(
             "/api/profile/photo",
