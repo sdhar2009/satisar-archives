@@ -7730,6 +7730,18 @@ body.has-tour { padding-bottom: 92px; }
 }
 
 @media (max-width: 768px) {
+  .site-page.profile-emerald { padding-top: 0; }
+  .profile-main { padding-top: 12px; }
+  .tour-invite { margin-bottom: 14px; }
+  .account-strip {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+  .account-strip .account-actions-copy { flex: 0 0 auto; }
+  .account-strip .account-actions-buttons { margin-top: 0; }
+
   /* Avatar, name and handle on one row; the pills and the badge/counts then
      share the same left edge underneath it. */
   .dashboard-head {

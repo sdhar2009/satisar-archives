@@ -1704,6 +1704,11 @@ def main():
 
     profile_html = member.get("/profile").get_data(as_text=True)
     check("the privacy card is its own card", 'class="profile-card privacy-card"' in profile_html)
+    check("the dates tab is labelled for reminders",
+          'data-profile-tab="dates">Dates &amp; reminders</button>' in profile_html)
+    check("the privacy card appears before the dates panel",
+          profile_html.find('class="profile-card privacy-card"')
+          < profile_html.find('data-profile-panel="dates"'))
     check("the privacy card keeps every switch inside one small form",
           'class="privacy-form"' in profile_html and 'name="show_isht_deity"' in profile_html)
     check("a no-script privacy submit exists", "<noscript>" in profile_html

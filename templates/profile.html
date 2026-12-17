@@ -295,7 +295,7 @@
         <button type="button" class="profile-tab" role="tab" id="profile-tab-settings" tabindex="-1"
                 aria-selected="false" aria-controls="profile-panel-settings" data-profile-tab="settings">Profile &amp; privacy</button>
         <button type="button" class="profile-tab" role="tab" id="profile-tab-dates" tabindex="-1"
-                aria-selected="false" aria-controls="profile-panel-dates" data-profile-tab="dates">Dates &amp; privacy</button>
+                aria-selected="false" aria-controls="profile-panel-dates" data-profile-tab="dates">Dates &amp; reminders</button>
         <button type="button" class="profile-tab" role="tab" id="profile-tab-security" tabindex="-1"
                 aria-selected="false" aria-controls="profile-panel-security" data-profile-tab="security">Security &amp; account</button>
       </nav>
@@ -544,6 +544,70 @@
             </form>
           </section>
 
+          {# Privacy lives on the right, one card of its own: every switch
+             saves itself, and a reader without JavaScript posts this small
+             form instead. Field names, ids and the CSRF token are the ones
+             the rest of the page always used. #}
+          <section class="profile-card privacy-card" id="privacy" aria-labelledby="privacy-title">
+            <p class="eyebrow">You decide what is seen</p>
+            <h2 id="privacy-title"><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Privacy, field by field</h2>
+            <p class="rail-note">Each switch saves the moment you flip it.<noscript> On a browser without scripts, change the switches and press Save privacy.</noscript></p>
+            <form method="post" action="/profile" class="privacy-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <div class="privacy-block" aria-labelledby="privacy-title">
+                {# The hidden 0 after each switch guarantees an unchecked box still
+                   reaches the server — absent would mean "leave as it is". #}
+                <label class="consent-field">
+                  <span><strong>Public profile</strong><small>Off means only you and the archive desk see anything.</small></span>
+                  <input type="checkbox" name="is_public" value="1" {{ 'checked' if profile.is_public }} /><input type="hidden" name="is_public" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span>Show location publicly</span>
+                  <input type="checkbox" name="show_location" value="1" {{ 'checked' if profile.show_location }} /><input type="hidden" name="show_location" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span>Show family name publicly</span>
+                  <input type="checkbox" name="show_family_name" value="1" {{ 'checked' if profile.show_family_name }} /><input type="hidden" name="show_family_name" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span><strong>Show gotra publicly</strong><small>Off keeps it on your private profile only.</small></span>
+                  <input type="checkbox" name="show_gotra" value="1" {{ 'checked' if profile.show_gotra }} /><input type="hidden" name="show_gotra" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span><strong>Show bhairav publicly</strong><small>Off keeps it on your private profile only.</small></span>
+                  <input type="checkbox" name="show_bhairav" value="1" {{ 'checked' if profile.show_bhairav }} /><input type="hidden" name="show_bhairav" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span><strong>Show Isht Devi / Devta publicly</strong><small>Off keeps it on your private profile only, and it is never matched in member search.</small></span>
+                  <input type="checkbox" name="show_isht_deity" value="1" {{ 'checked' if profile.show_isht_deity }} /><input type="hidden" name="show_isht_deity" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span><strong>Show kuldevi publicly</strong><small>Off keeps it on your private profile only, and it is never matched in member search.</small></span>
+                  <input type="checkbox" name="show_kuldevi" value="1" {{ 'checked' if profile.show_kuldevi }} /><input type="hidden" name="show_kuldevi" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span><strong>Show social links publicly</strong><small>Off hides the link pills on your public page.</small></span>
+                  <input type="checkbox" name="show_social_links" value="1" {{ 'checked' if profile.show_social_links }} /><input type="hidden" name="show_social_links" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span>Show birthday (day &amp; month) publicly</span>
+                  <input type="checkbox" name="show_birthday" value="1" {{ 'checked' if profile.show_birthday }} /><input type="hidden" name="show_birthday" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span>Show email publicly</span>
+                  <input type="checkbox" name="show_email" value="1" {{ 'checked' if profile.show_email }} /><input type="hidden" name="show_email" value="0" />
+                </label>
+                <label class="consent-field">
+                  <span>Show my personal dates on my public page</span>
+                  <input type="checkbox" name="show_dates_publicly" value="1" {{ 'checked' if profile.show_dates_publicly }} /><input type="hidden" name="show_dates_publicly" value="0" />
+                </label>
+              </div>
+              <noscript>
+              <button class="button button-soft button-small privacy-save-fallback" type="submit">Save privacy</button>
+              </noscript>
+            </form>
+          </section>
+
           {# Password sign-in is the second card of this same column. #}
           <section class="profile-panel" id="profile-panel-security" role="tabpanel"
                    aria-labelledby="profile-tab-security" data-profile-panel="security">
@@ -664,69 +728,6 @@
                 <div class="reminders-due" data-reminders-due></div>
               </section>
 
-              {# Privacy lives on the right, one card of its own: every switch
-                 saves itself, and a reader without JavaScript posts this small
-                 form instead. Field names, ids and the CSRF token are the ones
-                 the rest of the page always used. #}
-              <section class="profile-card privacy-card" id="privacy" aria-labelledby="privacy-title">
-                <p class="eyebrow">You decide what is seen</p>
-                <h2 id="privacy-title"><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Privacy, field by field</h2>
-                <p class="rail-note">Each switch saves the moment you flip it.<noscript> On a browser without scripts, change the switches and press Save privacy.</noscript></p>
-                <form method="post" action="/profile" class="privacy-form">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                  <div class="privacy-block" aria-labelledby="privacy-title">
-                    {# The hidden 0 after each switch guarantees an unchecked box still
-                       reaches the server — absent would mean "leave as it is". #}
-                    <label class="consent-field">
-                      <span><strong>Public profile</strong><small>Off means only you and the archive desk see anything.</small></span>
-                      <input type="checkbox" name="is_public" value="1" {{ 'checked' if profile.is_public }} /><input type="hidden" name="is_public" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span>Show location publicly</span>
-                      <input type="checkbox" name="show_location" value="1" {{ 'checked' if profile.show_location }} /><input type="hidden" name="show_location" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span>Show family name publicly</span>
-                      <input type="checkbox" name="show_family_name" value="1" {{ 'checked' if profile.show_family_name }} /><input type="hidden" name="show_family_name" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span><strong>Show gotra publicly</strong><small>Off keeps it on your private profile only.</small></span>
-                      <input type="checkbox" name="show_gotra" value="1" {{ 'checked' if profile.show_gotra }} /><input type="hidden" name="show_gotra" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span><strong>Show bhairav publicly</strong><small>Off keeps it on your private profile only.</small></span>
-                      <input type="checkbox" name="show_bhairav" value="1" {{ 'checked' if profile.show_bhairav }} /><input type="hidden" name="show_bhairav" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span><strong>Show Isht Devi / Devta publicly</strong><small>Off keeps it on your private profile only, and it is never matched in member search.</small></span>
-                      <input type="checkbox" name="show_isht_deity" value="1" {{ 'checked' if profile.show_isht_deity }} /><input type="hidden" name="show_isht_deity" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span><strong>Show kuldevi publicly</strong><small>Off keeps it on your private profile only, and it is never matched in member search.</small></span>
-                      <input type="checkbox" name="show_kuldevi" value="1" {{ 'checked' if profile.show_kuldevi }} /><input type="hidden" name="show_kuldevi" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span><strong>Show social links publicly</strong><small>Off hides the link pills on your public page.</small></span>
-                      <input type="checkbox" name="show_social_links" value="1" {{ 'checked' if profile.show_social_links }} /><input type="hidden" name="show_social_links" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span>Show birthday (day &amp; month) publicly</span>
-                      <input type="checkbox" name="show_birthday" value="1" {{ 'checked' if profile.show_birthday }} /><input type="hidden" name="show_birthday" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span>Show email publicly</span>
-                      <input type="checkbox" name="show_email" value="1" {{ 'checked' if profile.show_email }} /><input type="hidden" name="show_email" value="0" />
-                    </label>
-                    <label class="consent-field">
-                      <span>Show my personal dates on my public page</span>
-                      <input type="checkbox" name="show_dates_publicly" value="1" {{ 'checked' if profile.show_dates_publicly }} /><input type="hidden" name="show_dates_publicly" value="0" />
-                    </label>
-                  </div>
-                  <noscript>
-                  <button class="button button-soft button-small privacy-save-fallback" type="submit">Save privacy</button>
-                  </noscript>
-                </form>
-              </section>
             </div>
           </div>
         </section>
