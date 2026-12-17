@@ -15,15 +15,20 @@
       </section>
 
       {% if profile %}
-      <form class="feed-composer" method="post" action="{{ url_for('community_post_create') }}">
+      <form class="feed-composer" method="post" action="{{ url_for('community_post_create') }}" data-feed-composer>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         {{ avatar(profile) }}
         <div class="feed-composer-body">
+          <button class="feed-composer-collapsed" type="button" data-composer-expand aria-expanded="false" aria-controls="feed-composer-fields">Share a memory, phrase, or question…</button>
+          <div id="feed-composer-fields" data-composer-fields hidden>
           <label class="visually-hidden" for="post-body">Write a post</label>
           <textarea id="post-body" name="body" rows="3" maxlength="1200" placeholder="Share something with the community…" required></textarea>
+          <label class="visually-hidden" for="post-topic">Optional topic</label>
+          <select id="post-topic" name="topic" class="feed-topic-select"><option value="">Choose a topic (optional)</option><option value="memories">Memories</option><option value="phrases">Phrases</option><option value="recipes">Recipes</option><option value="questions">Questions</option></select>
           <div class="feed-composer-row">
             <span class="feed-hint">Be kind. Keep private family matters off the feed.</span>
             <button class="button button-primary" type="submit">Post <span class="button-arrow" aria-hidden="true">→</span></button>
+          </div>
           </div>
         </div>
       </form>
@@ -35,6 +40,10 @@
       {% endif %}
 
       <div class="feed-layout">
+        <nav class="feed-topic-pills" aria-label="Filter community posts">
+          <a href="{{ url_for('community') }}" class="feed-topic-pill{{ ' is-active' if not selected_topic }}">All</a>
+          {% for key, label in community_topics %}<a href="{{ url_for('community', topic=key) }}" class="feed-topic-pill{{ ' is-active' if selected_topic == key }}">{{ label }}</a>{% endfor %}
+        </nav>
         <section class="feed" id="feed" aria-label="Community posts">
           {% if posts %}
             {% for post in posts %}
@@ -57,6 +66,7 @@
                 {% endif %}
               </header>
 
+              {% if post.topic %}<span class="feed-post-topic">{{ post.topic|title }}</span>{% endif %}
               <p class="feed-post-body">{{ post.body }}</p>
 
               <div class="feed-post-actions">
@@ -92,7 +102,7 @@
         </section>
 
         <aside class="feed-aside">
-          <div class="feed-aside-card">
+          <div class="feed-aside-card feed-members-card">
             <p class="eyebrow">People to connect with</p>
             {% if people %}
             <ul class="feed-people">

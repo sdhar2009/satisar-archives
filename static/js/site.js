@@ -387,8 +387,8 @@ document.addEventListener("DOMContentLoaded", function () {
 // THEME TOGGLE
 // ==========================================================================
 function setupThemeToggle() {
-  const button = document.querySelector('[data-theme-toggle]');
-  if (!button) return;
+  const buttons = Array.prototype.slice.call(document.querySelectorAll('[data-theme-toggle]'));
+  if (!buttons.length) return;
 
   function applyTheme(theme) {
     const isLight = theme === 'light';
@@ -401,16 +401,18 @@ function setupThemeToggle() {
       document.body.classList.toggle('light-theme', isLight);
       document.body.classList.toggle('dark-theme', !isLight);
     }
-    button.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
-    button.setAttribute('aria-pressed', String(!isLight));
-    const label = button.querySelector('[data-theme-label]');
-    const icon = button.querySelector('[data-theme-icon]');
-    if (label) label.textContent = isLight ? 'Light' : 'Dark';
-    if (icon) icon.textContent = isLight ? '☀' : '☾';
+    buttons.forEach(function (button) {
+      button.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+      button.setAttribute('aria-pressed', String(!isLight));
+      const label = button.querySelector('[data-theme-label]');
+      const icon = button.querySelector('[data-theme-icon]');
+      if (label) label.textContent = isLight ? 'Light' : 'Dark';
+      if (icon) icon.textContent = isLight ? '☀' : '☾';
+    });
   }
 
   applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  button.addEventListener('click', function () {
+  buttons.forEach(function (button) { button.addEventListener('click', function () {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     try {
@@ -418,7 +420,7 @@ function setupThemeToggle() {
       localStorage.setItem('theme', next);
       localStorage.setItem('satisar_theme', next);
     } catch (error) {}
-  });
+  }); });
 }
 
 if (document.readyState === 'loading') {
@@ -1971,6 +1973,48 @@ document.addEventListener("click", function (event) {
     // "/profile#dates" is already handed out by the calendar and the bell.
     if (narrow.matches && window.location.hash === '#dates') view = 'dates';
     sync();
+  });
+})();
+
+/* Mobile community composer expands only when a member chooses to write. */
+(function () {
+  document.querySelectorAll('[data-feed-composer]').forEach(function (form) {
+    const button = form.querySelector('[data-composer-expand]');
+    const fields = form.querySelector('[data-composer-fields]');
+    const narrow = window.matchMedia('(max-width: 768px)');
+    if (!button || !fields) return;
+    function sync() {
+      if (!narrow.matches) {
+        fields.hidden = false;
+        button.hidden = true;
+        button.setAttribute('aria-expanded', 'true');
+      } else {
+        fields.hidden = true;
+        button.hidden = false;
+        button.setAttribute('aria-expanded', 'false');
+      }
+    }
+    button.addEventListener('click', function () {
+      fields.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      form.querySelector('#post-body')?.focus();
+    });
+    narrow.addEventListener('change', sync);
+    sync();
+  });
+})();
+
+/* The dates form starts folded so upcoming dates and reminder settings lead. */
+(function () {
+  document.querySelectorAll('[data-date-form-toggle]').forEach(function (button) {
+    const form = document.getElementById(button.getAttribute('aria-controls'));
+    if (!form) return;
+    button.addEventListener('click', function () {
+      const open = form.hidden;
+      form.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) form.querySelector('input[name="title"]')?.focus();
+    });
   });
 })();
 

@@ -1396,7 +1396,7 @@ def _postgres_connect():
                     # string would sort and render as no date at all.
                     conn.executescript(
                         "create table if not exists appdata.community_posts ("
-                        "id text primary key, visitor_id text not null, body text not null,"
+                        "id text primary key, visitor_id text not null, body text not null, topic text,"
                         f"created_at text not null default ({PG_TIMESTAMP_DEFAULT}));"
                         "create index if not exists idx_community_posts_created on appdata.community_posts(created_at desc);"
                         "create index if not exists idx_community_posts_visitor on appdata.community_posts(visitor_id);"
@@ -1420,6 +1420,7 @@ def _postgres_connect():
                         f"created_at text not null default ({PG_TIMESTAMP_DEFAULT}), read_at text);"
                         "create index if not exists idx_notifications_recipient on appdata.notifications(recipient_key, created_at desc);"
                     )
+                    conn.executescript("alter table appdata.community_posts add column if not exists topic text;")
                     # Columns added after the conversation panel shipped: a reply
                     # can point at the comment it answers, and each reply can be
                     # liked on its own.
@@ -1810,6 +1811,7 @@ def _connect_community():
             "alter table profiles add column avatar_path text",
             "alter table profiles add column created_at text",
             "alter table profiles add column is_hidden integer not null default 0",
+            "alter table community_posts add column topic text",
             "alter table post_comments add column parent_id text",
             "alter table signin_codes add column requested_ip text",
         ):
@@ -5140,13 +5142,14 @@ def _public_people(conn, query="", viewer_owner=None, limit=60, field="any"):
     return members
 
 
-def _community_feed(conn, viewer_owner, limit=FEED_LIMIT):
+def _community_feed(conn, viewer_owner, limit=FEED_LIMIT, topic=None):
     """Newest posts with author, likes and replies, in one pass of queries."""
     posts = conn.execute(
         f"select * from community_posts where {_actor_is_public('visitor_id')}"
         f" and visitor_id not in ({HIDDEN_VISITOR_IDS_SQL})"
-        " order by created_at desc limit ?",
-        (int(limit),),
+        + (" and topic = ?" if topic else "")
+        + " order by created_at desc limit ?",
+        ((topic, int(limit)) if topic else (int(limit),)),
     ).fetchall()
     if not posts:
         return []
@@ -5198,6 +5201,7 @@ def _community_feed(conn, viewer_owner, limit=FEED_LIMIT):
         feed.append({
             "id": row["id"],
             "body": row["body"],
+            "topic": _row_get(row, "topic"),
             "created_at": row["created_at"],
             "author_handle": person["handle"] if person else None,
             "author_name": person["display_name"] if person else "A member",
@@ -5219,7 +5223,11 @@ def community():
     try:
         profile = _member_or_none(conn, visitor)
         owner = _profile_owner_id(conn, visitor) if profile else None
-        posts = _community_feed(conn, owner)
+        allowed_topics = ("memories", "phrases", "recipes", "questions")
+        selected_topic = (request.args.get("topic") or "").strip().lower()
+        if selected_topic not in allowed_topics:
+            selected_topic = ""
+        posts = _community_feed(conn, owner, topic=selected_topic or None)
         people = _public_people(conn, viewer_owner=owner, limit=5)
     finally:
         conn.close()
@@ -5229,6 +5237,8 @@ def community():
         profile=profile,
         posts=posts,
         people=people,
+        selected_topic=selected_topic,
+        community_topics=(("memories", "Memories"), ("phrases", "Phrases"), ("recipes", "Recipes"), ("questions", "Questions")),
     )
 
 
@@ -5246,10 +5256,13 @@ def community_post_create():
             return redirect(url_for("community"))
         if _rate_limited(f"post:{owner}", 8, 600):
             return redirect(url_for("community"))
+        topic = (request.form.get("topic") or "").strip().lower()
+        if topic not in {"memories", "phrases", "recipes", "questions"}:
+            topic = None
         conn.execute(
-            "insert into community_posts (id, visitor_id, body, created_at)"
-            " values (?,?,?,?)",
-            (uuid.uuid4().hex, owner, body, _iso_now()),
+            "insert into community_posts (id, visitor_id, body, topic, created_at)"
+            " values (?,?,?,?,?)",
+            (uuid.uuid4().hex, owner, body, topic, _iso_now()),
         )
         conn.commit()
     finally:

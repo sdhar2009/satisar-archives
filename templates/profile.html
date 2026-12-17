@@ -292,12 +292,12 @@
       <nav class="profile-tabs" role="tablist" aria-label="Profile sections" data-profile-tabs>
         <button type="button" class="profile-tab is-active" role="tab" id="profile-tab-overview"
                 aria-selected="true" aria-controls="profile-panel-overview" data-profile-tab="overview">Overview</button>
-        <button type="button" class="profile-tab" role="tab" id="profile-tab-settings" tabindex="-1"
-                aria-selected="false" aria-controls="profile-panel-settings" data-profile-tab="settings">Profile &amp; privacy</button>
+        <button type="button" class="profile-tab" role="tab" id="profile-tab-profile" tabindex="-1"
+                aria-selected="false" aria-controls="profile-panel-profile" data-profile-tab="profile">Profile</button>
+        <button type="button" class="profile-tab" role="tab" id="profile-tab-privacy" tabindex="-1"
+                aria-selected="false" aria-controls="profile-panel-privacy" data-profile-tab="privacy">Privacy</button>
         <button type="button" class="profile-tab" role="tab" id="profile-tab-dates" tabindex="-1"
                 aria-selected="false" aria-controls="profile-panel-dates" data-profile-tab="dates">Dates &amp; reminders</button>
-        <button type="button" class="profile-tab" role="tab" id="profile-tab-security" tabindex="-1"
-                aria-selected="false" aria-controls="profile-panel-security" data-profile-tab="security">Security &amp; account</button>
       </nav>
 
       <div class="profile-panels">
@@ -351,12 +351,11 @@
         {# On a wide screen the left column holds both cards: the profile form and
            password sign-in stack from the top, so the taller dates column on the
            right can never open a gap between them. #}
-        <div class="profile-column">
-        <section class="profile-panel" id="profile-panel-settings" role="tabpanel"
-                 aria-labelledby="profile-tab-settings" data-profile-panel="settings">
+        <section class="profile-panel" id="profile-panel-profile" role="tabpanel"
+                 aria-labelledby="profile-tab-profile" data-profile-panel="profile">
           <section class="profile-card" aria-labelledby="settings-title">
             <p class="eyebrow">Step 1 · who you are</p>
-            <h2 id="settings-title">Profile &amp; privacy</h2>
+            <h2 id="settings-title">Your profile</h2>
 
             {% if completeness %}
             <div class="profile-completeness">
@@ -544,6 +543,25 @@
             </form>
           </section>
 
+          {# Password sign-in remains available within the Profile tab. #}
+            <section class="profile-card" aria-labelledby="password-title">
+              <p class="eyebrow">Signing in</p>
+              <h2 id="password-title">Password sign-in</h2>
+              <form class="profile-form password-settings-form" data-password-settings-form>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                {% if has_password %}
+                <label class="form-field"><span>Current password</span><input name="current_password" type="password" maxlength="128" autocomplete="current-password" required /></label>
+                {% else %}
+                <p class="form-fineprint">You can add a password after signing in with your email code.</p>
+                {% endif %}
+                <label class="form-field"><span>New password</span><input name="new_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /><small>Use at least 12 characters.</small></label>
+                <button class="button button-soft" type="submit">{{ 'Change password' if has_password else 'Add password' }}</button>
+                <p class="form-status" role="status" aria-live="polite" data-password-settings-status></p>
+              </form>
+            </section>
+          </section>
+        <section class="profile-panel" id="profile-panel-privacy" role="tabpanel"
+                 aria-labelledby="profile-tab-privacy" data-profile-panel="privacy">
           {# Privacy lives on the right, one card of its own: every switch
              saves itself, and a reader without JavaScript posts this small
              form instead. Field names, ids and the CSRF token are the ones
@@ -608,26 +626,7 @@
             </form>
           </section>
 
-          {# Password sign-in is the second card of this same column. #}
-          <section class="profile-panel" id="profile-panel-security" role="tabpanel"
-                   aria-labelledby="profile-tab-security" data-profile-panel="security">
-            <section class="profile-card" aria-labelledby="password-title">
-              <p class="eyebrow">Signing in</p>
-              <h2 id="password-title">Password sign-in</h2>
-              <form class="profile-form password-settings-form" data-password-settings-form>
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                {% if has_password %}
-                <label class="form-field"><span>Current password</span><input name="current_password" type="password" maxlength="128" autocomplete="current-password" required /></label>
-                {% else %}
-                <p class="form-fineprint">You can add a password after signing in with your email code.</p>
-                {% endif %}
-                <label class="form-field"><span>New password</span><input name="new_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /><small>Use at least 12 characters.</small></label>
-                <button class="button button-soft" type="submit">{{ 'Change password' if has_password else 'Add password' }}</button>
-                <p class="form-status" role="status" aria-live="polite" data-password-settings-status></p>
-              </form>
-            </section>
-          </section>
-        </div>
+        </section>
 
         {# ---------------------- Tab 3: Dates & reminders ------------------------ #}
         <section class="profile-panel" id="profile-panel-dates" role="tabpanel"
@@ -639,7 +638,8 @@
                 <h2 id="dates-title">Your calendar &amp; dates</h2>
                 <p class="rail-note">Birthdays, anniversaries and memorial days. They sit private by default and only surface on your public page if you allow it.</p>
 
-                <form class="date-form" data-date-form>
+                <button class="button button-soft button-small date-form-toggle" type="button" data-date-form-toggle aria-expanded="false" aria-controls="date-form">+ Add a date</button>
+                <form class="date-form" id="date-form" data-date-form hidden>
                   <label class="form-field">
                     <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>What is it?</span>
                     <input name="title" type="text" maxlength="80" required placeholder="Nani's birthday" />
@@ -736,7 +736,7 @@
 
       {# A full-width strip closes the dashboard: the ordinary actions on the
          left, the irreversible one on the right, drawn quietly. #}
-      <section class="account-actions-card account-strip" aria-label="Account and session">
+      <section class="account-actions-card account-strip" aria-label="Account and session" id="account-data">
         <div class="account-actions-copy">
           <p class="eyebrow">Account &amp; Data</p>
           <p class="account-actions-note">Signing out releases this browser while preserving your account. Deletion permanently erases your profile, dates, and all stored data.</p>

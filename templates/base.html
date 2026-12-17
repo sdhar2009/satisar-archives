@@ -152,7 +152,7 @@
         {% else %}
         <a class="profile-pill" href="/profile">Profile</a>
         {% endif %}
-        <button type="button" class="theme-toggle" data-theme-toggle
+        <button type="button" class="theme-toggle theme-toggle-desktop" data-theme-toggle
                 aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
           <span aria-hidden="true" data-theme-icon>☾</span>
           <span class="theme-toggle-label" data-theme-label>Dark</span>
@@ -164,6 +164,11 @@
     </div>
 
     <nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
+        <button type="button" class="theme-toggle" data-theme-toggle
+                aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
+          <span aria-hidden="true" data-theme-icon>☾</span>
+          <span class="theme-toggle-label" data-theme-label>Dark</span>
+        </button>
       <form class="header-search mobile-search" role="search" action="/search" method="get">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
