@@ -8,55 +8,54 @@
 {% block og_type %}article{% endblock %}
 
 {% block body %}
-<div class="site-page memory-feature-page" data-memory-detail data-reading-target>
+<div class="site-page archive-story-page memory-feature-page" data-memory-detail data-reading-target>
   <div class="memory-progress" aria-hidden="true"><span data-reading-progress></span></div>
   <main>
-    <div class="site-shell">
-      <nav class="memory-detail-back" aria-label="Back to Member Memories">
-        <a href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
+    <div class="site-shell archive-reading-shell">
+      <nav class="archive-story-breadcrumb memory-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Archive</a><span aria-hidden="true">/</span><a href="/memories">Member Memories</a><span aria-hidden="true">/</span><span aria-current="page">{{ memory.category }}</span>
       </nav>
 
-      <header class="memory-feature-header">
-        <nav class="memory-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Archive</a><span aria-hidden="true">/</span><a href="/memories">Member Memories</a><span aria-hidden="true">/</span><span aria-current="page">{{ memory.category }}</span>
-        </nav>
-        <p class="memory-detail-badge">{{ memory.category }}</p>
-        <h1>{{ memory.title }}</h1>
-        <p class="memory-detail-meta">
+      <header class="archive-story-header memory-feature-header">
+        <div class="archive-story-kicker">
+          <span class="archive-seal" aria-hidden="true">✳</span>
+          <span>From the community</span>
+        </div>
+        <p class="eyebrow"><span class="memory-detail-badge">{{ memory.category }}</span><span aria-hidden="true">·</span> Member memory</p>
+        <h1 class="archive-story-title memory-feature-title">{{ memory.title }}</h1>
+        {% if memory.excerpt %}<p class="archive-story-deck memory-feature-deck">{{ memory.excerpt }}</p>{% endif %}
+        <p class="archive-story-meta memory-detail-meta">
           {% if memory.date_label %}<time datetime="{{ memory.date }}">{{ memory.date_label }}</time>{% endif %}
           {% if memory.location %}<span>{{ memory.location }}</span>{% endif %}
           {% if memory.time_period %}<span>{{ memory.time_period }}</span>{% endif %}
           <span>{{ memory.reading_minutes }} min read</span>
         </p>
+      </header>
 
-        <div class="memory-utility-bar" data-reader-tools>
+      <div class="memory-utility-bar">
+        {% set hide_read_time = true %}
+        {% set reader_strip = true %}
+        {% set listen_title = memory.title %}
+        {% set listen_target = '#memory-prose' %}
+        {% include "_reader_tools.html" %}
+        <div class="memory-utility-actions">
           <button type="button" class="memory-utility-button" data-memory-share>Share / Copy link</button>
           <span class="memory-copy-status" role="status" aria-live="polite" data-memory-copy-status></span>
-          <div class="text-size-toggle memory-size-toggle" role="group" aria-label="Reading text size">
-            <button type="button" data-reading-size="sm" aria-pressed="false" title="Smaller text" aria-label="Smaller reading text">A−</button>
-            <button type="button" data-reading-size="md" aria-pressed="true" title="Default text" aria-label="Default reading text">A</button>
-            <button type="button" data-reading-size="lg" aria-pressed="false" title="Larger text" aria-label="Larger reading text">A+</button>
-          </div>
           <button type="button" class="memory-utility-button" data-memory-print>Print</button>
         </div>
-      </header>
+      </div>
 
       <div class="memory-feature-grid">
         <article class="memory-feature-main" aria-label="Full memory">
-          <div class="memory-feature-prose" id="memory-prose">
+          <div class="story-sheet archive-story-prose memory-feature-prose" id="memory-prose">
             {% for block in memory.paragraph_blocks %}
               {% if block.kind == 'heading' %}
               <h2 class="memory-section-heading"><span class="memory-section-number">{{ block.number }}</span> {{ block.text }}</h2>
               {% else %}
-              <p class="memory-block-paragraph{{ ' memory-opening' if block.opening }}">{{ block.text }}</p>
+              <p class="memory-block-paragraph">{{ block.text }}</p>
               {% endif %}
             {% endfor %}
           </div>
-
-          <footer class="memory-detail-footer">
-            <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
-            <a class="text-link" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
-          </footer>
         </article>
 
         <aside class="memory-feature-rail" aria-label="Memory details and contributor">
@@ -137,17 +136,14 @@
           </a>
           {% endfor %}
         </div>
-        <div class="memory-more-links">
-          <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
-          <a class="text-link" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
-        </div>
       </section>
       {% endif %}
+
+      <nav class="memory-more-links memory-bottom-nav" aria-label="Memory navigation">
+        <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
+        <a class="text-link" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
+      </nav>
     </div>
   </main>
 </div>
-{% endblock %}
-
-{% block footer_link %}
-<a href="/memories" class="text-link"><span aria-hidden="true">←</span> Back to Member Memories</a>
 {% endblock %}

@@ -1193,7 +1193,8 @@ def _postgres_schema_script():
         photo_caption text,
         include_name integer not null default 1,
         include_handle integer not null default 0,
-        contributor_handle text
+        contributor_handle text,
+        contributor_visitor_id text
     );
     create index if not exists idx_contributions_created_at on story_contributions(created_at desc);
     """
@@ -1494,6 +1495,7 @@ def _postgres_connect():
                         "alter table appdata.story_contributions add column if not exists include_name integer not null default 1;"
                         "alter table appdata.story_contributions add column if not exists include_handle integer not null default 0;"
                         "alter table appdata.story_contributions add column if not exists contributor_handle text;"
+                        "alter table appdata.story_contributions add column if not exists contributor_visitor_id text;"
                         "alter table appdata.story_contributions add column if not exists contribution_type text not null default 'memory';"
                         "alter table appdata.story_contributions add column if not exists occasion text;"
                         "alter table appdata.story_contributions add column if not exists lyrics text;"
@@ -1882,6 +1884,7 @@ def _connect_contributions():
             include_name integer not null default 1,
             include_handle integer not null default 0,
             contributor_handle text,
+            contributor_visitor_id text,
             source_doc_name text,
             source_doc_url text,
             original_pdf_available integer not null default 0
@@ -1904,6 +1907,7 @@ def _connect_contributions():
             "alter table story_contributions add column include_name integer not null default 1",
             "alter table story_contributions add column include_handle integer not null default 0",
             "alter table story_contributions add column contributor_handle text",
+            "alter table story_contributions add column contributor_visitor_id text",
             "alter table story_contributions add column contribution_type text not null default 'memory'",
             "alter table story_contributions add column occasion text",
             "alter table story_contributions add column lyrics text",
@@ -2068,16 +2072,25 @@ def _publish_submission(contribution_row):
     conn = _connect_community()
     try:
         resolved_handle = (_row_get(contribution_row, "contributor_handle") or "").strip().lstrip("@").lower()
-        if not resolved_handle and _row_get(contribution_row, "include_handle", 0):
-            email = (_row_get(contribution_row, "email") or "").strip().lower()
-            if email:
+        if not resolved_handle and _as_bool(_row_get(contribution_row, "include_handle", 0)):
+            visitor_id = (_row_get(contribution_row, "contributor_visitor_id") or "").strip()
+            match = None
+            if visitor_id:
                 match = conn.execute(
-                    "select handle from profiles where lower(trim(email)) = ?"
+                    "select handle from profiles where visitor_id = ?"
                     " and is_hidden = 0 limit 1",
-                    (email,),
+                    (visitor_id,),
                 ).fetchone()
-                if match and match["handle"]:
-                    resolved_handle = match["handle"].strip().lstrip("@").lower()
+            if match is None:
+                email = (_row_get(contribution_row, "email") or "").strip().lower()
+                if email:
+                    match = conn.execute(
+                        "select handle from profiles where lower(trim(email)) = ?"
+                        " and is_hidden = 0 limit 1",
+                        (email,),
+                    ).fetchone()
+            if match and match["handle"]:
+                resolved_handle = match["handle"].strip().lstrip("@").lower()
         fields = _public_fields_for(contribution_row, resolved_handle)
         existing = conn.execute(
             "select slug from published_stories where contribution_id = ?",
@@ -3308,7 +3321,7 @@ def _memory_blocks(body):
 def _memory_contributor(row):
     """Public contributor identity for a memory, with handle link only on opt-in."""
     credit, handle = _attribution_for(row)
-    include_handle = bool(_row_get(row, "include_handle", 0))
+    include_handle = _as_bool(_row_get(row, "include_handle", 0))
     profile = None
     resolved_handle = ""
     if include_handle:
@@ -3316,13 +3329,20 @@ def _memory_contributor(row):
         try:
             conn = _connect_community()
             try:
-                if resolved_handle:
+                visitor_id = str(_row_get(row, "contributor_visitor_id") or "").strip()
+                if visitor_id:
+                    profile = conn.execute(
+                        "select display_name, handle, avatar_color, avatar_path"
+                        " from profiles where visitor_id = ? and is_hidden = 0 limit 1",
+                        (visitor_id,),
+                    ).fetchone()
+                if profile is None and resolved_handle:
                     profile = conn.execute(
                         "select display_name, handle, avatar_color, avatar_path"
                         " from profiles where handle = ? and is_hidden = 0 limit 1",
                         (resolved_handle,),
                     ).fetchone()
-                else:
+                if profile is None:
                     email = (_row_get(row, "email") or "").strip().lower()
                     if email:
                         profile = conn.execute(
@@ -3338,6 +3358,7 @@ def _memory_contributor(row):
     if include_handle and profile is not None:
         profile_handle = str(profile["handle"] or resolved_handle or "").strip().lstrip("@").lower()
         if profile_handle:
+            credit, _ = _attribution_for(row, profile_handle)
             display_name = str(profile["display_name"] or credit or f"@{profile_handle}").strip()
             return {
                 "linked": True,
@@ -8145,9 +8166,10 @@ def _store_contribution_sqlite(values):
               (id, contributor_name, email, story_title, category, contribution_type, story_text,
                location, time_period, occasion, lyrics, meaning_notes, contributor_attribution,
                submission_consent, publication_consent, publication_permission,
-               include_name, include_handle, contributor_handle, attribution_ok, image_path, image_paths,
+               include_name, include_handle, contributor_handle, contributor_visitor_id,
+               attribution_ok, image_path, image_paths,
                photo_path, photo_caption, source_doc_name, source_doc_url)
-            values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
             (
                 values["id"], values["contributorName"], values["email"], values["storyTitle"],
@@ -8157,7 +8179,7 @@ def _store_contribution_sqlite(values):
                 values.get("contributorAttribution") or None,
                 1, 1 if values["publicationPermission"] else 0, 1 if values["publicationPermission"] else 0,
                 values["include_name"], values["include_handle"], values["contributor_handle"],
-                values["attribution_ok"],
+                values.get("contributor_visitor_id"), values["attribution_ok"],
                 values["image_paths"][0] if values["image_paths"] else None,
                 json.dumps(values["image_paths"]),
                 values.get("photo_path") or None,
@@ -8197,6 +8219,7 @@ def _store_contribution_supabase(values):
         "include_name": values["include_name"],
         "include_handle": values["include_handle"],
         "contributor_handle": values["contributor_handle"],
+        "contributor_visitor_id": values.get("contributor_visitor_id"),
         "attribution_ok": values["attribution_ok"],
         "image_path": values["image_paths"][0] if values["image_paths"] else None,
         "image_paths": json.dumps(values["image_paths"]),
@@ -8315,6 +8338,7 @@ def contributions_api():
     include_name = _as_bool(body.get("include_name", body.get("includeName")))
     include_handle = _as_bool(body.get("include_handle", body.get("includeHandle")))
     contributor_handle = None
+    contributor_visitor_id = None
     if include_handle:
         community = _connect_community()
         try:
@@ -8323,11 +8347,13 @@ def contributions_api():
             community.close()
         if profile and profile["handle"]:
             contributor_handle = profile["handle"].strip().lstrip("@").lower()
+            contributor_visitor_id = profile["visitor_id"]
         else:
             include_handle = False
     values["include_name"] = 1 if include_name else 0
     values["include_handle"] = 1 if include_handle else 0
     values["contributor_handle"] = contributor_handle
+    values["contributor_visitor_id"] = contributor_visitor_id
     values["attribution_ok"] = 1 if (include_name or include_handle) else 0
 
     name = values["contributorName"]
@@ -9122,6 +9148,50 @@ def admin_digest_send():
     return redirect("/review?digest=" + str(sent) + "#digest")
 
 
+SEHAJ_MEMORY_TITLE = "The Seven Exoduses of Kashmiri Pandits"
+SEHAJ_MEMORY_CONTRIBUTOR = "Sehaj Dhar"
+SEHAJ_MEMORY_HANDLE = "sehaj_d"
+
+
+def _backfill_memory_handle(title, contributor_name, handle):
+    """Attach handle credit to one legacy approved memory when it is missing.
+
+    Idempotent: once include_handle is 1 and contributor_handle is set, the
+    update matches no row. Errors are logged and never block startup.
+    """
+    clean_handle = (handle or "").strip().lstrip("@").lower()
+    if not clean_handle:
+        return 0
+    conn = _connect_contributions()
+    try:
+        cur = conn.execute(
+            """update story_contributions
+               set include_handle = 1, contributor_handle = ?, attribution_ok = 1
+               where story_title = ? and contributor_name = ?
+                 and lower(status) = 'approved'
+                 and (include_handle is null or include_handle = 0
+                      or contributor_handle is null or trim(contributor_handle) = '')""",
+            (clean_handle, title, contributor_name),
+        )
+        conn.commit()
+        return cur.rowcount or 0
+    finally:
+        conn.close()
+
+
+def _backfill_sehaj_memory_handle():
+    try:
+        updated = _backfill_memory_handle(
+            SEHAJ_MEMORY_TITLE, SEHAJ_MEMORY_CONTRIBUTOR, SEHAJ_MEMORY_HANDLE
+        )
+        if updated:
+            app.logger.info("Backfilled handle credit for %s memory row(s)", updated)
+        return updated
+    except Exception:
+        app.logger.warning("Memory handle backfill failed", exc_info=True)
+        return 0
+
+
 def _start_dev_server():
     """Run the local development server.
 
@@ -9155,6 +9225,7 @@ def _start_dev_server():
 # A WSGI host imports this module instead of running it, so anything the very
 # first start must do has to happen here rather than in _start_dev_server().
 _ensure_keeper_key()
+_backfill_sehaj_memory_handle()
 
 # Opt-in in-process scheduler (START_DIGEST_SCHEDULER=1). Importing this module
 # never starts a thread unless that flag is set, so a WSGI host with several

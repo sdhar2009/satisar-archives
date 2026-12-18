@@ -731,6 +731,13 @@ def main():
               (handle_response.status_code, handle_rows[:1]))
         if handle_response.status_code == 201 and handle_rows:
             handle_id = handle_rows[0]["id"]
+            wave_profile = rows(
+                "select visitor_id from profiles where handle = 'wave_one'"
+            )[0]
+            check("a handle-credited contribution stores the profile link",
+                  handle_rows[0]["contributor_handle"] == "wave_one"
+                  and handle_rows[0]["contributor_visitor_id"] == wave_profile["visitor_id"],
+                  handle_rows[0])
             keeper.post(f"/review/{handle_id}/status",
                         data={"csrf_token": CSRF, "status": "approved"})
             handle_detail = memories_guest.get(f"/memories/{handle_id}")
@@ -750,6 +757,17 @@ def main():
                   "memory-section-heading" in handle_html
                   and "memory-section-number" in handle_html
                   and "The First Exodus (14th Century)" in handle_html)
+            check("memory detail matches the story header and utility strip",
+                  "archive-story-header" in handle_html
+                  and "archive-story-breadcrumb" in handle_html
+                  and "reader-tools-strip" in handle_html
+                  and "data-reader-tools" in handle_html)
+            check("memory detail has one bottom navigation row and no drop cap",
+                  handle_html.count("Back to Member Memories") == 1
+                  and "Share a memory" in handle_html
+                  and "memory-detail-footer" not in handle_html
+                  and "memory-detail-back" not in handle_html
+                  and "memory-opening" not in handle_html)
             keeper.post(f"/review/{handle_id}/delete", data={"csrf_token": CSRF})
 
         name_title = "Name only member memory 28"
@@ -4001,6 +4019,85 @@ def main():
           len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 19
           and standalone_text.count('aria-expanded="true"') == 1
           and standalone_text.count('aria-expanded="false"') >= 18)
+
+    print("\nProfile quick-card popover, memory cards and handle backfill")
+    signed_in_html = member.get("/").get_data(as_text=True)
+    check("the signed-in navbar avatar is a popover button with ARIA wiring",
+          '<button type="button" class="nav-avatar" data-profile-toggle' in signed_in_html
+          and 'aria-expanded="false"' in signed_in_html
+          and 'aria-haspopup="true"' in signed_in_html
+          and 'aria-controls="profile-quick-card"' in signed_in_html
+          and 'class="nav-avatar" href="/profile"' not in signed_in_html)
+    check("the profile quick-card shows avatar, name, @handle and profile links",
+          'id="profile-quick-card"' in signed_in_html
+          and 'data-profile-menu hidden' in signed_in_html
+          and "Wave One" in signed_in_html
+          and "@wave_one" in signed_in_html
+          and 'href="/profile"' in signed_in_html
+          and "Open full profile" in signed_in_html
+          and 'href="/u/wave_one"' in signed_in_html
+          and "View public page" in signed_in_html)
+    site_js = (Path(__file__).resolve().parent / "static/js/site.js").read_text(encoding="utf-8")
+    check("profile quick-card script wires toggle and closes sibling menus",
+          "data-profile-toggle" in site_js
+          and "data-profile-menu" in site_js
+          and "data-profile-wrap" in site_js
+          and "Escape" in site_js)
+    globals_css = (Path(__file__).resolve().parent / "static/css/globals.css").read_text(encoding="utf-8")
+    check("memory card photos are constrained to 16:9 and 200px",
+          ".memory-photo-card .memory-photo-frame" in globals_css
+          and "max-height: 200px" in globals_css
+          and "aspect-ratio: 16 / 9" in globals_css
+          and "object-fit: cover" in globals_css)
+    check("memory detail drop-cap styling is removed",
+          ".memory-opening::first-letter" not in globals_css)
+
+    sehaj_vid = "vid-sehaj-backfill-26"
+    sql_write(
+        "insert or ignore into profiles (visitor_id, handle, display_name,"
+        " is_public, is_hidden, created_at, updated_at) values (?,?,?,?,?,?,?)",
+        (sehaj_vid, "sehaj_d", "Sehaj Dhar", 1, 0, stamp, stamp),
+    )
+    conn = app_module._connect_contributions()
+    try:
+        conn.execute(
+            """insert or ignore into story_contributions
+               (id, status, contributor_name, story_title, category, story_text,
+                submission_consent, publication_consent, publication_permission,
+                include_name, include_handle, contributor_handle, attribution_ok)
+               values (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                "sehaj-backfill-26", "approved", "Sehaj Dhar",
+                "The Seven Exoduses of Kashmiri Pandits", "Places",
+                "A legacy approved memory row missing its handle credit.",
+                1, 1, 1, 1, 0, None, 0,
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    first_backfill = app_module._backfill_sehaj_memory_handle()
+    second_backfill = app_module._backfill_sehaj_memory_handle()
+    sehaj_row = rows(
+        "select include_handle, contributor_handle, attribution_ok from story_contributions"
+        " where id = ?", ("sehaj-backfill-26",), db="contributions",
+    )[0]
+    check("the Sehaj Dhar memory backfill is scoped and idempotent",
+          first_backfill == 1 and second_backfill == 0
+          and sehaj_row["include_handle"] == 1
+          and sehaj_row["contributor_handle"] == "sehaj_d"
+          and sehaj_row["attribution_ok"] == 1,
+          (first_backfill, second_backfill, sehaj_row))
+    sehaj_detail = memories_guest.get("/memories/sehaj-backfill-26")
+    sehaj_html = sehaj_detail.get_data(as_text=True)
+    check("the backfilled memory shows the linked @sehaj_d profile card",
+          sehaj_detail.status_code == 200
+          and 'href="/u/sehaj_d"' in sehaj_html
+          and "@sehaj_d" in sehaj_html
+          and "memory-contributor-linked" in sehaj_html
+          and "memory-contributor-avatar" in sehaj_html,
+          sehaj_detail.status_code)
+    keeper.post("/review/sehaj-backfill-26/delete", data={"csrf_token": CSRF})
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0

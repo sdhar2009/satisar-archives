@@ -146,9 +146,26 @@
           </div>
         </div>
         {% if current_profile %}
-        <a class="nav-avatar" href="/profile" aria-label="Your profile">
-          {{ avatar(current_profile) }}
-        </a>
+        <div class="nav-profile-wrap" data-profile-wrap>
+          <button type="button" class="nav-avatar" data-profile-toggle
+                  aria-expanded="false" aria-haspopup="true" aria-controls="profile-quick-card"
+                  aria-label="Your profile">
+            {{ avatar(current_profile) }}
+          </button>
+          <div class="profile-quick-card" id="profile-quick-card" data-profile-menu hidden>
+            <div class="profile-quick-head">
+              {{ avatar(current_profile, 'profile-quick-avatar') }}
+              <div class="profile-quick-who">
+                <strong>{{ current_profile.display_name }}</strong>
+                {% if current_profile.handle %}<span>@{{ current_profile.handle }}</span>{% endif %}
+              </div>
+            </div>
+            <a href="/profile" class="profile-quick-primary">Open full profile <span aria-hidden="true">→</span></a>
+            {% if current_profile.handle %}
+            <a href="/u/{{ current_profile.handle }}" class="profile-quick-secondary">View public page</a>
+            {% endif %}
+          </div>
+        </div>
         {% else %}
         <a class="profile-pill" href="/profile">Profile</a>
         {% endif %}

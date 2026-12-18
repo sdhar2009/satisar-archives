@@ -525,6 +525,12 @@ function setupReminderDropdown() {
     e.stopPropagation();
     const isHidden = bellMenu.hasAttribute('hidden');
     if (isHidden) {
+      document.querySelectorAll('[data-more-menu], [data-profile-menu]').forEach((menu) => {
+        menu.hidden = true;
+      });
+      document.querySelectorAll('[data-more-toggle], [data-profile-toggle]').forEach((button) => {
+        button.setAttribute('aria-expanded', 'false');
+      });
       bellMenu.removeAttribute('hidden');
       bellBtn.setAttribute('aria-expanded', 'true');
     } else {
@@ -1450,6 +1456,12 @@ document.addEventListener('click', async (event) => {
     document.querySelectorAll('[data-bell-button]').forEach((button) => {
       button.setAttribute('aria-expanded', 'false');
     });
+    document.querySelectorAll('[data-profile-menu]').forEach((menu) => {
+      menu.hidden = true;
+    });
+    document.querySelectorAll('[data-profile-toggle]').forEach((button) => {
+      button.setAttribute('aria-expanded', 'false');
+    });
   };
 
   const setMenuScrim = (open) => {
@@ -1481,6 +1493,21 @@ document.addEventListener('click', async (event) => {
       if (opening) {
         menu.hidden = false;
         moreButton.setAttribute('aria-expanded', 'true');
+      }
+      return;
+    }
+
+    const profileButton = event.target.closest('[data-profile-toggle]');
+    if (profileButton) {
+      event.preventDefault();
+      const menu = document.getElementById(profileButton.getAttribute('aria-controls') || '')
+        || document.querySelector('[data-profile-menu]');
+      if (!menu) return;
+      const opening = menu.hidden;
+      closeDesktopMenus();
+      if (opening) {
+        menu.hidden = false;
+        profileButton.setAttribute('aria-expanded', 'true');
       }
       return;
     }
@@ -1522,7 +1549,9 @@ document.addEventListener('click', async (event) => {
 
     // A tap anywhere else puts the dropdowns away — but not the click that just
     // opened one, which is why the two wrappers are excluded.
-    if (!event.target.closest('[data-more-menu]') && !event.target.closest('[data-bell-wrap]')) {
+    if (!event.target.closest('[data-more-menu]')
+        && !event.target.closest('[data-bell-wrap]')
+        && !event.target.closest('[data-profile-wrap]')) {
       closeDesktopMenus();
     }
   });
