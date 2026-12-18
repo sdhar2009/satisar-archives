@@ -3222,16 +3222,6 @@ def story_comment_delete(collection, slug, comment_id):
 
 @app.route("/stories")
 def stories():
-    published = _published_stories()
-    stats = _stats_for([s["slug"] for s in published])
-    categories = ["All stories"] + list(dict.fromkeys(
-        [*CONTRIBUTION_CATEGORIES, *(s["category"] for s in published)]
-    ))
-    for story in published:
-        story["stats"] = stats[story["slug"]]
-        paragraphs = [p for p in re.split(r"\n\s*\n", story["body"]) if p.strip()]
-        story["reading_minutes"] = max(1, round(len(story["body"].split()) / 180))
-        story["paragraph_count"] = len(paragraphs)
     return render_template(
         "stories.html",
         active_path="/stories",
@@ -3242,8 +3232,6 @@ def stories():
         rajatarangini_stories=RAJATARANGINI_STORIES,
         interview_memories=INTERVIEW_MEMORIES,
         folktales=_with_symbols(FOLKTALES),
-        stories=published,
-        categories=categories,
         trending=_trending(),
         topics=STORY_TOPICS,
         editorial=[{**story, "read_minutes": story["read_time"]} for story in _trinity_records("stories")],

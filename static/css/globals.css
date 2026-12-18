@@ -10612,3 +10612,16 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   .home-path-grid { grid-template-columns: minmax(0, 1fr); }
   .contribute-strip-side { justify-content: flex-start; }
 }
+
+/* /stories: one quiet pointer to Reader Memories, with no duplicate shelf. */
+.stories-memories-link {
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.stories-memories-link .text-link { font-size: 12px; font-weight: 650; }
+@media (max-width: 768px) {
+  .stories-memories-link { margin: 22px 0 0; padding: 14px 0 0; }
+}
