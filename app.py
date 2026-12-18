@@ -3245,6 +3245,67 @@ def interviews():
     return redirect("/stories#interviews", code=302)
 
 
+def _memory_photo_for(row):
+    """The safe stored photo path for an approved contribution, or ''."""
+    candidate = _row_get(row, "photo_path")
+    if isinstance(candidate, str):
+        candidate = candidate.strip()
+        if candidate and (
+            CONTRIBUTION_PHOTO_PATH_RE.fullmatch(candidate)
+            or IMAGE_PATH_RE.fullmatch(candidate)
+        ):
+            return candidate
+    images = _image_paths_for(row)
+    return images[0] if images else ""
+
+
+def _memory_record(row):
+    """The complete public view of one approved contribution."""
+    category = _row_get(row, "category") or "Other"
+    body = _public_text_for(row).strip()
+    photo_path = _memory_photo_for(row)
+    created = str(_row_get(row, "created_at") or "")
+    return {
+        "id": row["id"],
+        "url": f"/memories/{row['id']}",
+        "title": row["story_title"],
+        "category": category,
+        "credit": _public_credit_for(row),
+        "location": _row_get(row, "location") or "",
+        "time_period": _row_get(row, "time_period") or "",
+        "date": created[:10],
+        "body": body,
+        "paragraphs": [p for p in re.split(r"\n\s*\n", body) if p.strip()],
+        "excerpt": _excerpt_of(body),
+        "photo_path": photo_path,
+        "photo_url": image_url(photo_path) if photo_path else "",
+        "photo_caption": (_row_get(row, "photo_caption") or "").strip(),
+        "filter_keys": ["all"] + [
+            key for key, _label, categories in MEMORY_FILTERS
+            if categories is not None and category in categories
+        ],
+    }
+
+
+def _approved_contribution_row(item_id):
+    """One approved contribution with publication permission, or None."""
+    if not item_id:
+        return None
+    try:
+        conn = _connect_contributions()
+        try:
+            return conn.execute(
+                "select * from story_contributions"
+                " where id = ? and status = 'approved' and publication_permission = 1",
+                (item_id,),
+            ).fetchone()
+        finally:
+            conn.close()
+    except Exception:
+        app.logger.warning("memory detail could not read contribution %s", item_id, exc_info=True)
+        return None
+
+
 @app.route("/memories")
 def memories_index():
     """Member Memories: approved community contributions only."""
@@ -3268,32 +3329,9 @@ def memories_index():
     total_approved = len(rows)
     memories = []
     for row in rows:
-        category = _row_get(row, "category") or "Other"
-        photo_path = _row_get(row, "photo_path") or ""
-        if not CONTRIBUTION_PHOTO_PATH_RE.fullmatch(str(photo_path).strip()):
-            photo_path = ""
-        if not photo_path:
-            images = _image_paths_for(row)
-            photo_path = images[0] if images else ""
-        body = _public_text_for(row)
-        filter_keys = ["all"] + [
-            key for key, _label, categories in MEMORY_FILTERS
-            if categories is not None and category in categories
-        ]
-        memories.append({
-            "id": row["id"],
-            "title": row["story_title"],
-            "category": category,
-            "credit": _public_credit_for(row),
-            "location": _row_get(row, "location") or "",
-            "time_period": _row_get(row, "time_period") or "",
-            "excerpt": _excerpt_of(body),
-            "photo_path": photo_path,
-            "photo_url": image_url(photo_path) if photo_path else "",
-            "photo_caption": (_row_get(row, "photo_caption") or "").strip(),
-            "filter_keys": filter_keys,
-            "matches": active_filter in filter_keys,
-        })
+        item = _memory_record(row)
+        item["matches"] = active_filter in item["filter_keys"]
+        memories.append(item)
     # Every approved memory is rendered so the pills can filter in place; the
     # active server-side filter hides the rest as a no-JS fallback.
     photo_memories = [m for m in memories if m["photo_url"]]
@@ -3323,7 +3361,14 @@ def memories_index():
 def interview_memory_detail(slug):
     memory = next((item for item in INTERVIEW_MEMORIES if item["slug"] == slug), None)
     if memory is None:
-        return render_template("404.html", active_path=""), 404
+        row = _approved_contribution_row(slug)
+        if row is None:
+            return render_template("404.html", active_path=""), 404
+        return render_template(
+            "memory_detail.html",
+            active_path="/memories",
+            memory=_memory_record(row),
+        )
     conn = _connect_community()
     try:
         profile = _get_profile(conn, _visitor_id())
@@ -10273,10 +10318,17 @@ def _images_enabled():
 
 @app.template_global()
 def image_url(path):
-    """Public URL for a stored photograph, or '' when none is attached."""
-    if not path or not _images_enabled():
+    """Public URL for a stored photograph, or '' when none is attached.
+
+    The bucket is public, so building the URL needs only SUPABASE_URL. Uploads
+    and deletes still require the server key; reading must not depend on it, or
+    a valid stored path renders empty when only the public key is configured.
+    """
+    if not path:
         return ""
     base = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
+    if not base:
+        return ""
     return f"{base}/storage/v1/object/public/{IMAGE_BUCKET}/{path}"
 
 

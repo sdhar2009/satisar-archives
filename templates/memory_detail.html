@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ memory.title | truncate(48, true, '…') }} · Member Memories{% endblock %}
+{% block meta_description %}{{ (memory.excerpt or memory.title or '')[:152] }}{% endblock %}
+{% block og_title %}{{ memory.title }} · Satisar Archives{% endblock %}
+{% block og_description %}{{ (memory.excerpt or memory.title or '')[:200] }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block body %}
+<div class="site-page memory-detail-page">
+  <main>
+    <div class="site-shell">
+      <nav class="memory-detail-back" aria-label="Back to Member Memories">
+        <a href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
+      </nav>
+
+      <article class="memory-detail" data-memory-detail>
+        <header class="memory-detail-header">
+          <p class="memory-detail-badge">{{ memory.category }}</p>
+          <h1>{{ memory.title }}</h1>
+          <p class="memory-detail-meta">
+            <span>{{ memory.credit }}</span>
+            {% if memory.date %}<span>{{ memory.date }}</span>{% endif %}
+            {% if memory.location %}<span>{{ memory.location }}</span>{% endif %}
+            {% if memory.time_period %}<span>{{ memory.time_period }}</span>{% endif %}
+          </p>
+        </header>
+
+        {% if memory.photo_url %}
+        <figure class="memory-photo-frame memory-detail-photo">
+          <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" decoding="async" data-memory-photo />
+          {% if memory.photo_caption %}<figcaption>{{ memory.photo_caption }}</figcaption>{% endif %}
+        </figure>
+        {% endif %}
+
+        <div class="memory-detail-body">
+          {% for paragraph in memory.paragraphs %}
+          <p>{{ paragraph }}</p>
+          {% endfor %}
+        </div>
+
+        <footer class="memory-detail-footer">
+          <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
+          <a class="text-link" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/memories" class="text-link"><span aria-hidden="true">←</span> Back to Member Memories</a>
+{% endblock %}

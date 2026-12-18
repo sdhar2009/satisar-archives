@@ -2140,31 +2140,27 @@ document.addEventListener("click", function (event) {
     }
   });
 
-  /* Safe, CSP-friendly photo fallback: hide a photo frame while the image is
-     still loading, on error, or if the browser cannot decode it, so a card
-     never shows a large empty dark box. */
-  page.querySelectorAll('[data-memory-photo]').forEach(function (img) {
-    const frame = img.closest('.memory-photo-frame');
-    if (!frame) return;
-    const hide = function () {
-      frame.hidden = true;
-      frame.classList.add('is-broken');
-    };
-    const show = function () {
-      if (!frame.classList.contains('is-broken')) frame.hidden = false;
-    };
-    img.addEventListener('error', hide);
-    img.addEventListener('load', show);
-    if (img.complete) {
-      if (img.naturalWidth > 0) show();
-      else hide();
-    } else {
-      frame.hidden = true;
-    }
-  });
-
   const activePill = pills.find(function (pill) {
     return pill.getAttribute('aria-pressed') === 'true' || pill.classList.contains('is-active');
   });
   applyFilter(activePill ? activePill.getAttribute('data-memory-filter') || 'all' : 'all', false);
+})();
+
+/* Member Memories photo fallback, on the list and the detail page.
+   Frames stay visible by default, so a lazy image can load and an image that
+   already finished loading before this script ran is never hidden. A frame is
+   hidden only when the browser reports an actual error (or the image is
+   already complete with no pixels). */
+(function () {
+  function guard(img) {
+    const frame = img.closest('.memory-photo-frame');
+    if (!frame) return;
+    function hide() {
+      frame.hidden = true;
+      frame.classList.add('is-broken');
+    }
+    img.addEventListener('error', hide);
+    if (img.complete && img.naturalWidth === 0) hide();
+  }
+  document.querySelectorAll('[data-memory-photo]').forEach(guard);
 })();

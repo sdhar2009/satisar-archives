@@ -38,9 +38,10 @@
             </figure>
             <div class="memory-photo-body">
               <p class="memory-meta">{{ memory.category }}{% if memory.location %} · {{ memory.location }}{% endif %}{% if memory.time_period %} · {{ memory.time_period }}{% endif %}</p>
-              <h2>{{ memory.title }}</h2>
+              <h2><a class="memory-card-link" href="{{ memory.url }}">{{ memory.title }}</a></h2>
               <p class="memory-excerpt">{{ memory.excerpt }}</p>
               <p class="memory-credit">{{ memory.credit }}</p>
+              <p class="memory-read-cue">Read memory <span aria-hidden="true">→</span></p>
             </div>
           </article>
           {% endfor %}
@@ -54,9 +55,10 @@
           {% for memory in text_memories %}
           <article class="memory-row" data-memory-item data-memory-category="{{ memory.filter_keys|join(' ') }}"{% if not memory.matches %} hidden{% endif %}>
             <p class="memory-meta">{{ memory.category }}{% if memory.location %} · {{ memory.location }}{% endif %}{% if memory.time_period %} · {{ memory.time_period }}{% endif %}</p>
-            <h2>{{ memory.title }}</h2>
+            <h2><a class="memory-card-link" href="{{ memory.url }}">{{ memory.title }}</a></h2>
             <p class="memory-excerpt">{{ memory.excerpt }}</p>
             <p class="memory-credit">{{ memory.credit }}</p>
+            <p class="memory-read-cue">Read memory <span aria-hidden="true">→</span></p>
           </article>
           {% endfor %}
         </div>

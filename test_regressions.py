@@ -577,7 +577,7 @@ def main():
                 "contributorName": "Wave One",
                 "storyTitle": title_with_photo,
                 "category": "Places",
-                "storyText": "A memory about an old lane and the temple at its end.",
+                "storyText": "A memory about an old lane and the temple at its end.\n\nThe second paragraph lives only on the full memory page.",
                 "submissionConsent": "true",
                 "publicationPermission": "true",
                 "photo_caption": "The old lane near our house, 1974",
@@ -621,6 +621,24 @@ def main():
                   and "The old lane near our house, 1974" in memories_html
                   and (photo_paths[0] if photo_paths else "photo-missing") in memories_html
                   and 'loading="lazy"' in memories_html)
+            check("/memories photo card links to its full memory page",
+                  f'href="/memories/{photo_id}"' in memories_html
+                  and "Read memory" in memories_html
+                  and "memory-card-link" in memories_html)
+            detail_page = memories_guest.get(f"/memories/{photo_id}")
+            detail_html = detail_page.get_data(as_text=True)
+            check("an approved memory detail page returns 200",
+                  detail_page.status_code == 200, detail_page.status_code)
+            check("the memory detail page shows the full untruncated text",
+                  "The second paragraph lives only on the full memory page." in detail_html
+                  and "The second paragraph lives only on the full memory page." not in memories_html)
+            check("the memory detail page shows the photo, caption and back link",
+                  (photo_paths[0] if photo_paths else "photo-missing") in detail_html
+                  and "The old lane near our house, 1974" in detail_html
+                  and "Back to Member Memories" in detail_html)
+            check("the memory detail page shows its credit and date row",
+                  "memory-detail-meta" in detail_html
+                  and "memory-detail-badge" in detail_html)
             filtered_html = memories_guest.get("/memories?filter=places").get_data(as_text=True)
             check("/memories filter pills narrow to Temples & Places",
                   title_with_photo in filtered_html
@@ -658,7 +676,41 @@ def main():
             check("/memories renders a text-only approved memory as a row",
                   no_photo_title in text_memories_html
                   and "memory-row" in text_memories_html)
-            keeper.post(f"/review/{no_photo_rows[0]['id']}/delete", data={"csrf_token": CSRF})
+            text_id = no_photo_rows[0]["id"]
+            check("/memories text row links to its full memory page",
+                  f'href="/memories/{text_id}"' in text_memories_html)
+            text_detail = memories_guest.get(f"/memories/{text_id}")
+            check("a text-only memory detail page returns 200 with its full text",
+                  text_detail.status_code == 200
+                  and "A plain written memory that has no photograph attached." in text_detail.get_data(as_text=True),
+                  text_detail.status_code)
+            keeper.post(f"/review/{text_id}/delete", data={"csrf_token": CSRF})
+
+        pending_title = "Pending memory that stays private 28"
+        pending_response = member.post(
+            "/api/contributions",
+            json={
+                "contributorName": "Wave One",
+                "storyTitle": pending_title,
+                "category": "Family & home",
+                "storyText": "A submitted memory that has not been approved yet.",
+                "submissionConsent": True,
+                "publicationPermission": True,
+            },
+            headers={"X-CSRF-Token": CSRF},
+        )
+        pending_rows = rows(
+            "select * from story_contributions where story_title = ?",
+            (pending_title,), db="contributions",
+        )
+        if pending_response.status_code == 201 and pending_rows:
+            pending_id = pending_rows[0]["id"]
+            pending_detail = memories_guest.get(f"/memories/{pending_id}")
+            check("an unapproved submission cannot be opened on /memories/<id>",
+                  pending_detail.status_code == 404
+                  and pending_title not in pending_detail.get_data(as_text=True),
+                  pending_detail.status_code)
+            keeper.post(f"/review/{pending_id}/delete", data={"csrf_token": CSRF})
     finally:
         app_module._images_enabled = original_images_enabled
         app_module._storage_upload = original_upload
