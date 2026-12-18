@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Build Log · Satisar Archives{% endblock %}
+{% block meta_description %}Engineering notes from Satisar Archives: the problems we met and the technical decisions behind each fix.{% endblock %}
+{% block og_title %}Build Log · Satisar Archives{% endblock %}
+{% block og_description %}Challenges and decisions behind Satisar Archives, grouped by date and category.{% endblock %}
+
+{% block body %}
+<div class="site-page devlog-page" data-devlog-page>
+  <main>
+    <div class="site-shell">
+      <header class="devlog-header">
+        <p class="devlog-kicker"><span aria-hidden="true">✳</span> Engineering notes</p>
+        <h1>Build <em>Log.</em></h1>
+        <p class="devlog-lead">Challenges and decisions behind Satisar Archives. Each entry records what broke, the root cause, and the fix that shipped.</p>
+        <p class="devlog-meta"><strong>{{ entries|length }}</strong> entries · newest first</p>
+      </header>
+
+      <nav class="devlog-filters-wrap" aria-label="Filter build log entries">
+        <div class="devlog-filters" role="group" aria-label="Entry categories">
+          <button type="button" class="devlog-filter is-active" data-devlog-filter="all" aria-pressed="true">All</button>
+          {% for category in categories %}
+          <button type="button" class="devlog-filter" data-devlog-filter="{{ category }}" aria-pressed="false">{{ category }}</button>
+          {% endfor %}
+        </div>
+      </nav>
+
+      <div class="devlog-timeline">
+        {% for entry in entries %}
+        <article class="devlog-entry" id="{{ entry.id }}" data-devlog-entry data-devlog-category="{{ entry.category }}">
+          <header class="devlog-entry-head">
+            <div class="devlog-entry-meta">
+              <time class="devlog-date" datetime="{{ entry.date }}">{{ entry.date }}</time>
+              <span class="devlog-category">{{ entry.category }}</span>
+            </div>
+            <h2>{{ entry.title }}</h2>
+            <a class="devlog-anchor" href="#{{ entry.id }}" aria-label="Link to {{ entry.title }}">#</a>
+          </header>
+          <div class="devlog-entry-body">
+            <section class="devlog-block devlog-trigger">
+              <h3>What broke / Trigger</h3>
+              <p>{{ entry.trigger }}</p>
+            </section>
+            <section class="devlog-block devlog-fix">
+              <h3>How it was fixed</h3>
+              <p>{{ entry.fix }}</p>
+            </section>
+            {% if entry.commits %}
+            <div class="devlog-commits" aria-label="Commits">
+              <span class="devlog-commits-label">Commits</span>
+              {% for commit in entry.commits %}
+              <code class="devlog-commit">{{ commit }}</code>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <p class="devlog-empty" data-devlog-empty hidden>No entries in this category yet.</p>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer_link %}
+<a href="/memories" class="text-link">Member memories <span aria-hidden="true">→</span></a>
+{% endblock %}

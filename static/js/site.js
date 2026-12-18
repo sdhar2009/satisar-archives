@@ -2164,3 +2164,60 @@ document.addEventListener("click", function (event) {
   }
   document.querySelectorAll('[data-memory-photo]').forEach(guard);
 })();
+
+/* Build Log (/devlog): category pills filter entries in place, update the URL
+   query without reloading, and keep a direct #anchor link working. If the URL
+   opens on a hidden entry, the page falls back to showing every entry. */
+(function () {
+  const page = document.querySelector('[data-devlog-page]');
+  if (!page) return;
+  const buttons = Array.from(page.querySelectorAll('[data-devlog-filter]'));
+  const entries = Array.from(page.querySelectorAll('[data-devlog-entry]'));
+  const empty = page.querySelector('[data-devlog-empty]');
+
+  function applyFilter(key, updateUrl) {
+    let visible = 0;
+    entries.forEach(function (entry) {
+      const show = key === 'all' || entry.getAttribute('data-devlog-category') === key;
+      entry.hidden = !show;
+      if (show) visible += 1;
+    });
+    buttons.forEach(function (button) {
+      const active = button.getAttribute('data-devlog-filter') === key;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (empty) empty.hidden = visible > 0;
+    if (updateUrl) {
+      const base = window.location.pathname;
+      const next = key === 'all' ? base : base + '?category=' + encodeURIComponent(key);
+      if (window.location.pathname + window.location.search !== next) {
+        window.history.replaceState(null, '', next + window.location.hash);
+      }
+    }
+  }
+
+  page.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-devlog-filter]');
+    if (!button) return;
+    applyFilter(button.getAttribute('data-devlog-filter') || 'all', true);
+  });
+
+  let initial = 'all';
+  const hash = (window.location.hash || '').replace(/^#/, '');
+  if (hash) {
+    const target = document.getElementById(decodeURIComponent(hash));
+    if (target && target.hasAttribute('data-devlog-entry')) initial = 'all';
+  }
+  if (initial === 'all' && !hash) {
+    try {
+      initial = new URLSearchParams(window.location.search).get('category') || 'all';
+    } catch (error) {
+      initial = 'all';
+    }
+  }
+  const valid = buttons.some(function (button) {
+    return button.getAttribute('data-devlog-filter') === initial;
+  });
+  applyFilter(valid ? initial : 'all', false);
+})();

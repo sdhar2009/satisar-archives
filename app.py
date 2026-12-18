@@ -92,6 +92,7 @@ def load_json(name):
 
 
 FOLKTALES = sorted(load_json("folktales.json"), key=lambda tale: tale.get("sortOrder", 0))
+DEVLOG_ENTRIES = load_json("devlog.json")
 SONGS = sorted(load_json("songs.json"), key=lambda song: song.get("sortOrder", 0))
 RECORDED_ARCHIVE_STORIES = [
     {
@@ -8485,6 +8486,25 @@ def review_correction_status(suggestion_id):
     return redirect("/review#corrections")
 
 
+@app.route("/devlog")
+def devlog_page():
+    """The public build log: dated engineering notes from the archive."""
+    known = []
+    for entry in DEVLOG_ENTRIES:
+        category = entry.get("category")
+        if category and category not in known:
+            known.append(category)
+    preferred = ["Infrastructure", "Frontend", "Backend", "Archive", "Architecture"]
+    categories = [category for category in preferred if category in known]
+    categories += [category for category in known if category not in categories]
+    return render_template(
+        "devlog.html",
+        active_path="/devlog",
+        entries=DEVLOG_ENTRIES,
+        categories=categories,
+    )
+
+
 @app.route("/about")
 def about():
     return render_template("about.html", active_path="/about", principles=PRINCIPLES)
@@ -9154,6 +9174,7 @@ def _sitemap_entries():
         ("/impact", "0.6", "monthly"),
         ("/suggest", "0.4", "yearly"),
         ("/songs", "0.8", "monthly"),
+        ("/devlog", "0.5", "monthly"),
     ):
         add(path, priority, changefreq)
 

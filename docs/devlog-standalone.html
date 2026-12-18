@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Log · Satisar Archives</title>
+  <meta name="description" content="Engineering notes from Satisar Archives: what broke, why, and how it was fixed." />
+  <style>
+    :root {
+      --bg: #0d1410;
+      --surface: #121b16;
+      --surface-soft: #17231c;
+      --line: rgba(226, 232, 220, 0.14);
+      --ink: #eef1e8;
+      --muted: #a7b3a8;
+      --subtle: #7e8c82;
+      --accent: #6fc39b;
+      --accent-strong: #8ddbb4;
+      --clay: #c98d63;
+      --wash: rgba(201, 141, 99, 0.12);
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f6f4ee;
+      --surface: #fffdf8;
+      --surface-soft: #f1eee5;
+      --line: rgba(31, 35, 29, 0.14);
+      --ink: #1d211c;
+      --muted: #556156;
+      --subtle: #6f7a70;
+      --accent: #2f6f4f;
+      --accent-strong: #1f5239;
+      --clay: #9a4a20;
+      --wash: rgba(154, 74, 32, 0.08);
+      --shadow: 0 16px 36px rgba(31, 35, 29, 0.10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: min(920px, calc(100% - 36px)); margin: 0 auto; padding: 42px 0 64px; }
+    .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
+    .kicker { margin: 0 0 10px; color: var(--accent); font-size: 10.5px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; }
+    h1 { margin: 0 0 12px; font-family: var(--serif); font-size: clamp(34px, 6vw, 58px); font-weight: 500; line-height: 1.04; letter-spacing: -0.03em; }
+    h1 em { color: var(--accent); font-style: italic; }
+    .lead { margin: 0 0 12px; max-width: 62ch; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .meta { margin: 0; color: var(--subtle); font-size: 12px; font-weight: 600; }
+    .meta strong { color: var(--ink); }
+    .theme { flex: none; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+    .theme:hover { border-color: var(--accent); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; }
+    .filter { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
+    .filter:hover { color: var(--ink); border-color: var(--accent); }
+    .filter.is-active, .filter[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .timeline { display: grid; gap: 18px; }
+    .entry { position: relative; scroll-margin-top: 24px; padding: 24px 26px; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(ellipse at 100% 0, var(--wash), transparent 55%), var(--surface); transition: border-color 160ms ease, box-shadow 160ms ease; }
+    .entry:hover { border-color: color-mix(in srgb, var(--clay) 42%, var(--line)); }
+    .entry:target { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
+    .entry-head { position: relative; padding-right: 34px; }
+    .entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; }
+    .date { color: var(--accent-strong); font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .category { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line)); border-radius: 999px; color: var(--accent); font-size: 9.5px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
+    .entry h2 { margin: 0; font-family: var(--serif); font-size: clamp(21px, 3vw, 28px); font-weight: 560; line-height: 1.18; letter-spacing: -0.02em; }
+    .anchor { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid transparent; border-radius: 9px; color: var(--subtle); font-size: 14px; font-weight: 700; text-decoration: none; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
+    .anchor:hover, .anchor:focus-visible { border-color: var(--line); background: var(--surface-soft); color: var(--accent); }
+    .entry-body { display: grid; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .block h3 { margin: 0 0 6px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
+    .block p { margin: 0; max-width: 76ch; color: var(--ink); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+    .trigger p { color: var(--muted); }
+    .commits { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 2px; }
+    .commits-label { margin-right: 2px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
+    .commit { padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); color: var(--muted); font-family: var(--mono); font-size: 11px; line-height: 1.2; }
+    .empty { margin: 10px 0 0; padding: 24px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); color: var(--muted); font-size: 13px; }
+    .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--subtle); font-size: 11.5px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 28px, 920px); padding: 24px 0 44px; }
+      .top { gap: 12px; }
+      .filters { flex-wrap: nowrap; overflow-x: auto; padding: 2px 16px 4px 1px; scrollbar-width: none; }
+      .filters::-webkit-scrollbar { display: none; }
+      .filter { flex: 0 0 auto; }
+      .entry { padding: 18px 16px; border-radius: 16px; }
+      .entry-head { padding-right: 30px; }
+      .block p { font-size: 13.5px; line-height: 1.65; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" data-devlog>
+    <div class="top">
+      <div>
+        <p class="kicker">✳ Engineering notes</p>
+        <h1>Build <em>Log.</em></h1>
+        <p class="lead">Challenges and decisions behind Satisar Archives. Each entry records what broke, the root cause, and the fix that shipped.</p>
+        <p class="meta"><strong>7</strong> entries · newest first</p>
+      </div>
+      <button type="button" class="theme" data-theme-toggle aria-label="Switch to light mode">Light</button>
+    </div>
+
+    <nav class="filters" aria-label="Filter build log entries">
+      <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>
+<button type="button" class="filter" data-filter="Infrastructure" aria-pressed="false">Infrastructure</button>
+<button type="button" class="filter" data-filter="Frontend" aria-pressed="false">Frontend</button>
+<button type="button" class="filter" data-filter="Backend" aria-pressed="false">Backend</button>
+<button type="button" class="filter" data-filter="Archive" aria-pressed="false">Archive</button>
+<button type="button" class="filter" data-filter="Architecture" aria-pressed="false">Architecture</button>
+    </nav>
+
+    <div class="timeline">
+      <article class="entry" id="2026-12-18-lazy-images-and-memories" data-entry data-category="Frontend"><header class="entry-head"><div class="entry-meta"><time class="date" datetime="2026-12-18">2026-12-18</time><span class="category">Frontend</span></div><h2>Member Memories detail view and the hidden lazy-image deadlock</h2><a class="anchor" href="#2026-12-18-lazy-images-and-memories" aria-label="Link to Member Memories detail view and the hidden lazy-image deadlock">#</a></header><div class="entry-body"><section class="block trigger"><h3>What broke / Trigger</h3><p>Live /memories entries rendered as static truncated cards with missing photos. Desktop More caret sat about 2px below sibling nav links.</p></section><section class="block fix"><h3>How it was fixed</h3><p>Diagnosed two separate image bugs: site.js hid photo frames until load, preventing loading=&quot;lazy&quot; images from ever starting, and image_url() required the server-only Supabase key even for public bucket URLs. Frames now stay visible unless an actual error fires, public URLs build from SUPABASE_URL alone, /memories/&lt;id&gt; opens the full entry with 404 guards for pending items, and desktop button and link box models match.</p></section><div class="commits" aria-label="Commits"><span class="commits-label">Commits</span><code class="commit">94bfa61</code></div></div></article>
+<article class="entry" id="2026-12-18-github-to-gitlab-migration" data-entry data-category="Infrastructure"><header class="entry-head"><div class="entry-meta"><time class="date" datetime="2026-12-18">2026-12-18</time><span class="category">Infrastructure</span></div><h2>Zero-downtime deployment rescue after a silent GitHub 403 suspension</h2><a class="anchor" href="#2026-12-18-github-to-gitlab-migration" aria-label="Link to Zero-downtime deployment rescue after a silent GitHub 403 suspension">#</a></header><div class="entry-body"><section class="block trigger"><h3>What broke / Trigger</h3><p>A routine push failed with a sudden GitHub 403 account lockout while both Render and Supabase dashboards relied solely on GitHub OAuth.</p></section><section class="block fix"><h3>How it was fixed</h3><p>Mirrored local main with two tested unpushed commits intact to a private GitLab repo, swapped Render&#x27;s build source in place with zero downtime or URL change, and configured independent email/password logins on both Render and Supabase to remove the OAuth single point of failure.</p></section></div></article>
+<article class="entry" id="2026-12-18-memories-filtering-and-stories-split" data-entry data-category="Frontend"><header class="entry-head"><div class="entry-meta"><time class="date" datetime="2026-12-18">2026-12-18</time><span class="category">Frontend</span></div><h2>In-page category filtering and decoupling /stories from /memories</h2><a class="anchor" href="#2026-12-18-memories-filtering-and-stories-split" aria-label="Link to In-page category filtering and decoupling /stories from /memories">#</a></header><div class="entry-body"><section class="block trigger"><h3>What broke / Trigger</h3><p>Clicking category pills on /memories reloaded the page and snapped mobile horizontal scroll back to the start, while /stories duplicated reader submissions right below the curated archive.</p></section><section class="block fix"><h3>How it was fixed</h3><p>Implemented in-page filtering with history.replaceState preserving scroll position, removed the duplicate 04 Community shelf and 10-pill bar from /stories, and added a single quiet link to /memories.</p></section><div class="commits" aria-label="Commits"><span class="commits-label">Commits</span><code class="commit">c5bfffd</code><code class="commit">e62c509</code></div></div></article>
+<article class="entry" id="2026-12-17-standalone-release-and-mobile-hardening" data-entry data-category="Backend"><header class="entry-head"><div class="entry-meta"><time class="date" datetime="2026-12-17">2026-12-17</time><span class="category">Backend</span></div><h2>Standalone Flask release, privacy-by-default profiles, and mobile layout hardening</h2><a class="anchor" href="#2026-12-17-standalone-release-and-mobile-hardening" aria-label="Link to Standalone Flask release, privacy-by-default profiles, and mobile layout hardening">#</a></header><div class="entry-body"><section class="block trigger"><h3>What broke / Trigger</h3><p>Consolidating into a standalone repo exposed real edge cases: a mobile drawer details tag broke /stories accordion tests, a late .account-strip CSS rule stretched mobile controls, sensitive cultural profile fields defaulted public, and community side rails overflowed on small screens.</p></section><section class="block fix"><h3>How it was fixed</h3><p>Defaulted cultural and social profile fields to private, replaced the drawer details element with button disclosure, fixed CSS cascade ordering, clamped mobile community rails with horizontal swipe strips, and launched /memories with optional photo uploads backed by 1,400+ automated checks.</p></section><div class="commits" aria-label="Commits"><span class="commits-label">Commits</span><code class="commit">63b60c4</code><code class="commit">28cbf73</code><code class="commit">119874a</code><code class="commit">5d88b9d</code><code class="commit">e781c31</code><code class="commit">8b4fb61</code></div></div></article>
+<article class="entry" id="2026-12-16-songs-archive-and-chronicle-plates" data-entry data-category="Archive"><header class="entry-head"><div class="entry-meta"><time class="date" datetime="2026-12-16">2026-12-16</time><span class="category">Archive</span></div><h2>Kashmiri songs archive and Rajatarangini sidebar plates</h2><a class="anchor" href="#2026-12-16-songs-archive-and-chronicle-plates" aria-label="Link to Kashmiri songs archive and Rajatarangini sidebar plates">#</a></header><div class="entry-body"><section class="block trigger"><h3>What broke / Trigger</h3><p>Ten traditional Kashmiri hymns and folk songs needed fast verse lookup and print layouts, while top-placed Rajatarangini archival plates pushed story text too far down the screen.</p></section><section class="block fix"><h3>How it was fixed</h3><p>Built /songs with a sticky collapsible verse-search sidebar, stanza copy feedback, print sheets, and calendar cross-links; moved Rajatarangini plates into the sidebar with a dialog zoom lightbox and consolidated /interviews into /stories#interviews.</p></section></div></article>
+<article class="entry" id="2026-12-09-panchang-overhaul-and-privacy-toggles" data-entry data-category="Backend"><header class="entry-head"><div class="entry-meta"><time class="date" datetime="2026-12-09">2026-12-09</time><span class="category">Backend</span></div><h2>Srinagar panchang overhaul, automated ephemeris checks, and instant privacy toggles</h2><a class="anchor" href="#2026-12-09-panchang-overhaul-and-privacy-toggles" aria-label="Link to Srinagar panchang overhaul, automated ephemeris checks, and instant privacy toggles">#</a></header><div class="entry-body"><section class="block trigger"><h3>What broke / Trigger</h3><p>Kashmiri calendar dates needed tighter multi-year accuracy, mobile drawer search broke layout, and profile privacy toggles felt clunky behind manual form saves.</p></section><section class="block fix"><h3>How it was fixed</h3><p>Overhauled panchang rules and ICS dates, added automated weekly Swiss Ephemeris verification checks, shipped instant-saving toggles for cultural and social fields, and added OpenGraph tags, /contribute drafts, and print styles.</p></section><div class="commits" aria-label="Commits"><span class="commits-label">Commits</span><code class="commit">0875966</code><code class="commit">bab8ef2</code><code class="commit">441edc6</code><code class="commit">54d3863</code><code class="commit">76851a0</code><code class="commit">0444833</code><code class="commit">0af9215</code><code class="commit">ed92cad</code></div></div></article>
+<article class="entry" id="2026-09-origin-prototype-to-flask-supabase" data-entry data-category="Architecture"><header class="entry-head"><div class="entry-meta"><time class="date" datetime="Sep – Nov 2026">Sep – Nov 2026</time><span class="category">Architecture</span></div><h2>From static prototype to moderated cultural archive</h2><a class="anchor" href="#2026-09-origin-prototype-to-flask-supabase" aria-label="Link to From static prototype to moderated cultural archive">#</a></header><div class="entry-body"><section class="block trigger"><h3>What broke / Trigger</h3><p>Early iterations (Kasheer Roots and Firdous Archives) outgrew static Vercel pages once oral-history interviews, consent tracking, and community moderation entered the picture.</p></section><section class="block fix"><h3>How it was fixed</h3><p>Rebranded to Satisar Archives, rebuilt on Python Flask with Supabase PostgreSQL and Storage, established consent and keeper-review pipelines, and verified Search Console indexing.</p></section></div></article>
+    </div>
+
+    <p class="empty" data-empty hidden>No entries in this category yet.</p>
+
+    <p class="foot">Satisar Archives · Memory · Place · Culture</p>
+  </main>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.querySelector("[data-theme-toggle]");
+      function setTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        if (toggle) {
+          toggle.textContent = theme === "dark" ? "Light" : "Dark";
+          toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        }
+      }
+      var saved = "dark";
+      try { saved = localStorage.getItem("satisar-devlog-theme") || "dark"; } catch (error) {}
+      setTheme(saved === "light" ? "light" : "dark");
+      if (toggle) {
+        toggle.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+          setTheme(next);
+          try { localStorage.setItem("satisar-devlog-theme", next); } catch (error) {}
+        });
+      }
+
+      var page = document.querySelector("[data-devlog]");
+      var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+      var entries = Array.prototype.slice.call(document.querySelectorAll("[data-entry]"));
+      var empty = document.querySelector("[data-empty]");
+      function applyFilter(key) {
+        var visible = 0;
+        entries.forEach(function (entry) {
+          var show = key === "all" || entry.getAttribute("data-category") === key;
+          entry.hidden = !show;
+          if (show) visible += 1;
+        });
+        buttons.forEach(function (button) {
+          var active = button.getAttribute("data-filter") === key;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        if (empty) empty.hidden = visible > 0;
+      }
+      if (page) {
+        page.addEventListener("click", function (event) {
+          var button = event.target.closest("[data-filter]");
+          if (!button) return;
+          applyFilter(button.getAttribute("data-filter") || "all");
+        });
+      }
+      var hash = (window.location.hash || "").replace(/^#/, "");
+      if (hash && document.getElementById(decodeURIComponent(hash))) {
+        applyFilter("all");
+      } else {
+        applyFilter("all");
+      }
+    })();
+  </script>
+</body>
+</html>

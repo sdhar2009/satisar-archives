@@ -1,0 +1,65 @@
+[
+  {
+    "id": "2026-12-18-lazy-images-and-memories",
+    "date": "2026-12-18",
+    "title": "Member Memories detail view and the hidden lazy-image deadlock",
+    "category": "Frontend",
+    "trigger": "Live /memories entries rendered as static truncated cards with missing photos. Desktop More caret sat about 2px below sibling nav links.",
+    "fix": "Diagnosed two separate image bugs: site.js hid photo frames until load, preventing loading=\"lazy\" images from ever starting, and image_url() required the server-only Supabase key even for public bucket URLs. Frames now stay visible unless an actual error fires, public URLs build from SUPABASE_URL alone, /memories/<id> opens the full entry with 404 guards for pending items, and desktop button and link box models match.",
+    "commits": ["94bfa61"]
+  },
+  {
+    "id": "2026-12-18-github-to-gitlab-migration",
+    "date": "2026-12-18",
+    "title": "Zero-downtime deployment rescue after a silent GitHub 403 suspension",
+    "category": "Infrastructure",
+    "trigger": "A routine push failed with a sudden GitHub 403 account lockout while both Render and Supabase dashboards relied solely on GitHub OAuth.",
+    "fix": "Mirrored local main with two tested unpushed commits intact to a private GitLab repo, swapped Render's build source in place with zero downtime or URL change, and configured independent email/password logins on both Render and Supabase to remove the OAuth single point of failure.",
+    "commits": []
+  },
+  {
+    "id": "2026-12-18-memories-filtering-and-stories-split",
+    "date": "2026-12-18",
+    "title": "In-page category filtering and decoupling /stories from /memories",
+    "category": "Frontend",
+    "trigger": "Clicking category pills on /memories reloaded the page and snapped mobile horizontal scroll back to the start, while /stories duplicated reader submissions right below the curated archive.",
+    "fix": "Implemented in-page filtering with history.replaceState preserving scroll position, removed the duplicate 04 Community shelf and 10-pill bar from /stories, and added a single quiet link to /memories.",
+    "commits": ["c5bfffd", "e62c509"]
+  },
+  {
+    "id": "2026-12-17-standalone-release-and-mobile-hardening",
+    "date": "2026-12-17",
+    "title": "Standalone Flask release, privacy-by-default profiles, and mobile layout hardening",
+    "category": "Backend",
+    "trigger": "Consolidating into a standalone repo exposed real edge cases: a mobile drawer details tag broke /stories accordion tests, a late .account-strip CSS rule stretched mobile controls, sensitive cultural profile fields defaulted public, and community side rails overflowed on small screens.",
+    "fix": "Defaulted cultural and social profile fields to private, replaced the drawer details element with button disclosure, fixed CSS cascade ordering, clamped mobile community rails with horizontal swipe strips, and launched /memories with optional photo uploads backed by 1,400+ automated checks.",
+    "commits": ["63b60c4", "28cbf73", "119874a", "5d88b9d", "e781c31", "8b4fb61"]
+  },
+  {
+    "id": "2026-12-16-songs-archive-and-chronicle-plates",
+    "date": "2026-12-16",
+    "title": "Kashmiri songs archive and Rajatarangini sidebar plates",
+    "category": "Archive",
+    "trigger": "Ten traditional Kashmiri hymns and folk songs needed fast verse lookup and print layouts, while top-placed Rajatarangini archival plates pushed story text too far down the screen.",
+    "fix": "Built /songs with a sticky collapsible verse-search sidebar, stanza copy feedback, print sheets, and calendar cross-links; moved Rajatarangini plates into the sidebar with a dialog zoom lightbox and consolidated /interviews into /stories#interviews.",
+    "commits": []
+  },
+  {
+    "id": "2026-12-09-panchang-overhaul-and-privacy-toggles",
+    "date": "2026-12-09",
+    "title": "Srinagar panchang overhaul, automated ephemeris checks, and instant privacy toggles",
+    "category": "Backend",
+    "trigger": "Kashmiri calendar dates needed tighter multi-year accuracy, mobile drawer search broke layout, and profile privacy toggles felt clunky behind manual form saves.",
+    "fix": "Overhauled panchang rules and ICS dates, added automated weekly Swiss Ephemeris verification checks, shipped instant-saving toggles for cultural and social fields, and added OpenGraph tags, /contribute drafts, and print styles.",
+    "commits": ["0875966", "bab8ef2", "441edc6", "54d3863", "76851a0", "0444833", "0af9215", "ed92cad"]
+  },
+  {
+    "id": "2026-09-origin-prototype-to-flask-supabase",
+    "date": "Sep – Nov 2026",
+    "title": "From static prototype to moderated cultural archive",
+    "category": "Architecture",
+    "trigger": "Early iterations (Kasheer Roots and Firdous Archives) outgrew static Vercel pages once oral-history interviews, consent tracking, and community moderation entered the picture.",
+    "fix": "Rebranded to Satisar Archives, rebuilt on Python Flask with Supabase PostgreSQL and Storage, established consent and keeper-review pipelines, and verified Search Console indexing.",
+    "commits": []
+  }
+]

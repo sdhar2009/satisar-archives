@@ -3806,6 +3806,57 @@ def main():
     check("/community has the clearer title",
           "Community Notes & Memories · Satisar Archives" in community_html)
 
+    print("\nBuild Log page and portable export")
+    devlog_page = guest.get("/devlog")
+    devlog_html = devlog_page.get_data(as_text=True)
+    check("/devlog returns 200", devlog_page.status_code == 200, devlog_page.status_code)
+    check("/devlog has the Build Log header and entry count",
+          "Build Log" in devlog_html
+          and "Challenges and decisions behind Satisar Archives" in devlog_html
+          and f"<strong>{len(app_module.DEVLOG_ENTRIES)}</strong> entries" in devlog_html)
+    devlog_text = html_lib.unescape(devlog_html)
+    missing_entries = []
+    for entry in app_module.DEVLOG_ENTRIES:
+        needed = [
+            f'id="{entry["id"]}"',
+            f'href="#{entry["id"]}"',
+            entry["title"],
+            entry["category"],
+            entry["date"],
+            entry["trigger"],
+            entry["fix"],
+        ]
+        if not all(piece in devlog_text for piece in needed):
+            missing_entries.append(entry["id"])
+    check("/devlog renders every entry with date, category, trigger, fix and anchor",
+          not missing_entries, missing_entries)
+    check("/devlog renders every commit chip",
+          all(commit in devlog_html
+              for entry in app_module.DEVLOG_ENTRIES
+              for commit in entry.get("commits", [])))
+    check("/devlog has the category filter pills",
+          all(f'data-devlog-filter="{category}"' in devlog_html
+              for category in ("all", "Infrastructure", "Frontend", "Backend", "Archive", "Architecture")))
+    script_tags = re.findall(r"<script\b[^>]*>", devlog_html, flags=re.I)
+    check("/devlog loads only CSP-safe external scripts",
+          all("src=" in tag for tag in script_tags), script_tags)
+    check("/devlog has no inline event handlers",
+          not re.search(r"\son[a-z]+\s*=", devlog_html, flags=re.I))
+    check("the footer links to Build Log",
+          'href="/devlog"' in devlog_html and ">Build Log</a>" in devlog_html)
+    stories_after_devlog = guest.get("/stories").get_data(as_text=True)
+    check("/stories keeps its archive tabs and no details element after the devlog change",
+          'data-story-tab="interviews"' in stories_after_devlog
+          and "<details" not in stories_after_devlog
+          and 'href="/memories"' in stories_after_devlog)
+    check("/sitemap.xml now includes /devlog",
+          "/devlog</loc>" in guest.get("/sitemap.xml").get_data(as_text=True))
+    standalone_path = Path(__file__).resolve().parent / "docs" / "devlog-standalone.html"
+    check("the standalone devlog export exists and contains every entry",
+          standalone_path.exists()
+          and all(entry["id"] in standalone_path.read_text(encoding="utf-8")
+                  for entry in app_module.DEVLOG_ENTRIES))
+
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0
 
