@@ -10539,3 +10539,76 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
     border-color: color-mix(in srgb, var(--accent) 55%, var(--border-strong));
   }
 }
+
+/* ==========================================================================
+   POLISH PASS — /memories filtering, header nav fit, homepage declutter
+   ========================================================================== */
+
+/* Member Memories: active pill state, robust photo frames, mobile strip. */
+.memories-filter[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.memory-photo-frame.is-broken { display: none !important; }
+@media (max-width: 768px) {
+  .memories-filters-wrap,
+  .memories-filters {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .memories-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding: 2px 24px 4px 4px;
+    scrollbar-width: none;
+  }
+  .memories-filters::-webkit-scrollbar { display: none; }
+  .memories-filter { flex: 0 0 auto; }
+}
+
+/* Desktop header: keep "More" and its caret on one line, with room for all six
+   primary links beside the search bar. */
+.desktop-nav { flex-wrap: nowrap; }
+.desktop-nav .nav-link { white-space: nowrap; flex-shrink: 0; }
+.nav-more { flex: 0 0 auto; white-space: nowrap; }
+.nav-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 1.5;
+}
+.nav-more-caret { margin-left: 0; flex: 0 0 auto; vertical-align: middle; }
+@media (min-width: 1121px) and (max-width: 1280px) {
+  .desktop-nav { gap: 10px; }
+  .desktop-nav .nav-link { font-size: 12.5px; }
+  .header-search { width: clamp(140px, 14vw, 200px); }
+  .nav-actions { gap: 6px; margin-left: 4px; }
+}
+
+/* Homepage: a featured first interview, a tighter contribute strip, and a
+   two-card discovery row so Calendar is not offered three times in a row. */
+.voice-grid { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, 1fr); }
+.voice-card-featured {
+  border-color: color-mix(in srgb, var(--clay) 38%, var(--line));
+  background:
+    radial-gradient(120% 100% at 100% 0, var(--clay-soft), transparent 62%),
+    var(--surface);
+}
+.home-path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.contribute-strip-side { gap: 12px 18px; }
+.contribute-strip-side .text-link { font-size: 12px; }
+@media (max-width: 900px) {
+  .voice-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .home-path-grid { grid-template-columns: minmax(0, 1fr); }
+  .contribute-strip-side { justify-content: flex-start; }
+}

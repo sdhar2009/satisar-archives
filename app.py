@@ -171,7 +171,6 @@ CONTRIBUTION_TEXT_MAX = 50_000
 HOME_PATHS = [
     {"symbol": "✺", "label": "Story archive", "text": "Read complete folktales, sacred traditions, and place histories.", "href": "/stories#folktales", "action": "Browse stories"},
     {"symbol": "⌂", "label": "Places", "text": "Explore temples, springs, and landscapes connected to memory.", "href": "/places", "action": "Explore places"},
-    {"symbol": "☼", "label": "Calendar", "text": "Look up observances and see the lunar details for a date.", "href": "/calendar", "action": "Open calendar"},
 ]
 # A place entry may name an archive piece that belongs beside it. Only the
 # places whose own account points at a published song or tale carry a row.
@@ -3261,7 +3260,7 @@ def interviews():
 @app.route("/memories")
 def memories_index():
     """Member Memories: approved community contributions only."""
-    active_filter = (request.args.get("filter") or "all").strip().lower()
+    active_filter = (request.args.get("category") or request.args.get("filter") or "all").strip().lower()
     filter_row = next((item for item in MEMORY_FILTERS if item[0] == active_filter), None)
     if filter_row is None:
         active_filter, filter_row = "all", MEMORY_FILTERS[0]
@@ -3289,6 +3288,10 @@ def memories_index():
             images = _image_paths_for(row)
             photo_path = images[0] if images else ""
         body = _public_text_for(row)
+        filter_keys = ["all"] + [
+            key for key, _label, categories in MEMORY_FILTERS
+            if categories is not None and category in categories
+        ]
         memories.append({
             "id": row["id"],
             "title": row["story_title"],
@@ -3300,15 +3303,18 @@ def memories_index():
             "photo_path": photo_path,
             "photo_url": image_url(photo_path) if photo_path else "",
             "photo_caption": (_row_get(row, "photo_caption") or "").strip(),
+            "filter_keys": filter_keys,
+            "matches": active_filter in filter_keys,
         })
-    if filter_row[2] is not None:
-        memories = [m for m in memories if m["category"] in filter_row[2]]
+    # Every approved memory is rendered so the pills can filter in place; the
+    # active server-side filter hides the rest as a no-JS fallback.
     photo_memories = [m for m in memories if m["photo_url"]]
     text_memories = [m for m in memories if not m["photo_url"]]
+    matched_memories = [m for m in memories if m["matches"]]
     filters = [{
         "key": key,
         "label": label,
-        "href": "/memories" if key == "all" else f"/memories?filter={key}",
+        "href": "/memories" if key == "all" else f"/memories?category={key}",
         "active": key == active_filter,
     } for key, label, _categories in MEMORY_FILTERS]
     return render_template(
@@ -3318,8 +3324,10 @@ def memories_index():
         active_filter=active_filter,
         photo_memories=photo_memories,
         text_memories=text_memories,
+        photo_visible_count=sum(1 for m in photo_memories if m["matches"]),
+        text_visible_count=sum(1 for m in text_memories if m["matches"]),
         total_approved=total_approved,
-        memories_count=len(memories),
+        memories_count=len(matched_memories),
     )
 
 

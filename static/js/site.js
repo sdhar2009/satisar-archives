@@ -2064,3 +2064,107 @@ document.addEventListener("click", function (event) {
   narrow.addEventListener('change', sync);
   sync();
 })();
+
+/* Member Memories: instant in-page category filtering.
+   The server renders every approved memory with data-memory-category; the
+   active filter only marks items hidden. Clicking a pill filters in place and
+   updates ?category= with replaceState, so the page never reloads and the pill
+   bar keeps its horizontal scroll position. */
+(function () {
+  const page = document.querySelector('[data-memories-page]');
+  if (!page) return;
+  const pills = Array.from(page.querySelectorAll('[data-memory-filter]'));
+  const items = Array.from(page.querySelectorAll('[data-memory-item]'));
+  const sections = Array.from(page.querySelectorAll('[data-memory-section]'));
+  const empty = page.querySelector('[data-memories-empty]');
+  const filtersBar = page.querySelector('.memories-filters');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function matches(item, key) {
+    if (key === 'all') return true;
+    const keys = (item.getAttribute('data-memory-category') || '').split(/\s+/);
+    return keys.indexOf(key) !== -1;
+  }
+
+  function applyFilter(key, updateUrl) {
+    let visibleCount = 0;
+    items.forEach(function (item) {
+      const show = matches(item, key);
+      const wasHidden = item.hidden;
+      item.hidden = !show;
+      if (show) visibleCount += 1;
+      if (show && wasHidden && !reduceMotion && typeof item.animate === 'function') {
+        item.animate(
+          [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 200, easing: 'ease-out' }
+        );
+      }
+    });
+    sections.forEach(function (section) {
+      section.hidden = !section.querySelector('[data-memory-item]:not([hidden])');
+    });
+    if (empty) empty.hidden = visibleCount > 0;
+    pills.forEach(function (pill) {
+      const active = pill.getAttribute('data-memory-filter') === key;
+      pill.classList.toggle('is-active', active);
+      pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) pill.setAttribute('aria-current', 'page');
+      else pill.removeAttribute('aria-current');
+    });
+    if (updateUrl) {
+      const base = window.location.pathname;
+      const next = key === 'all' ? base : base + '?category=' + encodeURIComponent(key);
+      if (window.location.pathname + window.location.search !== next) {
+        window.history.replaceState(null, '', next + window.location.hash);
+      }
+    }
+  }
+
+  function selectFilter(key, updateUrl) {
+    const scrollLeft = filtersBar ? filtersBar.scrollLeft : 0;
+    applyFilter(key, updateUrl);
+    if (filtersBar) filtersBar.scrollLeft = scrollLeft;
+  }
+
+  page.addEventListener('click', function (event) {
+    const pill = event.target.closest('[data-memory-filter]');
+    if (pill && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button)) {
+      event.preventDefault();
+      selectFilter(pill.getAttribute('data-memory-filter') || 'all', true);
+      return;
+    }
+    const showAll = event.target.closest('[data-memory-show-all]');
+    if (showAll && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button)) {
+      event.preventDefault();
+      selectFilter('all', true);
+    }
+  });
+
+  /* Safe, CSP-friendly photo fallback: hide a photo frame while the image is
+     still loading, on error, or if the browser cannot decode it, so a card
+     never shows a large empty dark box. */
+  page.querySelectorAll('[data-memory-photo]').forEach(function (img) {
+    const frame = img.closest('.memory-photo-frame');
+    if (!frame) return;
+    const hide = function () {
+      frame.hidden = true;
+      frame.classList.add('is-broken');
+    };
+    const show = function () {
+      if (!frame.classList.contains('is-broken')) frame.hidden = false;
+    };
+    img.addEventListener('error', hide);
+    img.addEventListener('load', show);
+    if (img.complete) {
+      if (img.naturalWidth > 0) show();
+      else hide();
+    } else {
+      frame.hidden = true;
+    }
+  });
+
+  const activePill = pills.find(function (pill) {
+    return pill.getAttribute('aria-pressed') === 'true' || pill.classList.contains('is-active');
+  });
+  applyFilter(activePill ? activePill.getAttribute('data-memory-filter') || 'all' : 'all', false);
+})();

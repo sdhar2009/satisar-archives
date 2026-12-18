@@ -5,7 +5,7 @@
 {% block og_title %}Member Memories · Satisar Archives{% endblock %}
 
 {% block body %}
-<div class="site-page memories-page">
+<div class="site-page memories-page" data-memories-page>
   <main>
     <div class="site-shell">
       <header class="memories-header">
@@ -22,18 +22,18 @@
       <nav class="memories-filters-wrap" aria-label="Filter member memories">
         <div class="memories-filters" role="group" aria-label="Memory categories">
           {% for item in filters %}
-          <a class="memories-filter{{ ' is-active' if item.active }}" href="{{ item.href }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+          <a class="memories-filter{{ ' is-active' if item.active }}" href="{{ item.href }}" data-memory-filter="{{ item.key }}" aria-pressed="{{ 'true' if item.active else 'false' }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
           {% endfor %}
         </div>
       </nav>
 
       {% if photo_memories %}
-      <section class="memories-photo-section" aria-label="Memories with photos">
+      <section class="memories-photo-section" data-memory-section aria-label="Memories with photos"{% if photo_visible_count == 0 %} hidden{% endif %}>
         <div class="memories-photo-grid">
           {% for memory in photo_memories %}
-          <article class="memory-photo-card">
+          <article class="memory-photo-card" data-memory-item data-memory-category="{{ memory.filter_keys|join(' ') }}"{% if not memory.matches %} hidden{% endif %}>
             <figure class="memory-photo-frame">
-              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" loading="lazy" decoding="async" />
+              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" loading="lazy" decoding="async" data-memory-photo />
               {% if memory.photo_caption %}<figcaption>{{ memory.photo_caption }}</figcaption>{% endif %}
             </figure>
             <div class="memory-photo-body">
@@ -49,10 +49,10 @@
       {% endif %}
 
       {% if text_memories %}
-      <section class="memories-rows-section" aria-label="Written memories">
+      <section class="memories-rows-section" data-memory-section aria-label="Written memories"{% if text_visible_count == 0 %} hidden{% endif %}>
         <div class="memories-rows">
           {% for memory in text_memories %}
-          <article class="memory-row">
+          <article class="memory-row" data-memory-item data-memory-category="{{ memory.filter_keys|join(' ') }}"{% if not memory.matches %} hidden{% endif %}>
             <p class="memory-meta">{{ memory.category }}{% if memory.location %} · {{ memory.location }}{% endif %}{% if memory.time_period %} · {{ memory.time_period }}{% endif %}</p>
             <h2>{{ memory.title }}</h2>
             <p class="memory-excerpt">{{ memory.excerpt }}</p>
@@ -63,14 +63,13 @@
       </section>
       {% endif %}
 
-      {% if memories_count == 0 %}
-      <section class="memories-empty" aria-labelledby="memories-empty-title">
+      <section class="memories-empty" data-memories-empty aria-labelledby="memories-empty-title"{% if memories_count > 0 %} hidden{% endif %}>
         <span class="empty-mark" aria-hidden="true">✳</span>
         <div class="memories-empty-copy">
           {% if total_approved > 0 %}
           <h2 id="memories-empty-title">No approved memories in this category yet</h2>
           <p>Try another filter, or see everything the community has shared.</p>
-          <a class="text-link" href="/memories">See all member memories <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/memories" data-memory-show-all>See all member memories <span aria-hidden="true">→</span></a>
           {% else %}
           <h2 id="memories-empty-title">Be the first to share a temple photo, puja memory, or family note</h2>
           <p>Every contribution is read by a keeper first. Send a photo, a caption, or a short written memory, and it can appear here once approved.</p>
@@ -78,7 +77,6 @@
           {% endif %}
         </div>
       </section>
-      {% endif %}
     </div>
   </main>
 </div>

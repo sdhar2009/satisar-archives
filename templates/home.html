@@ -183,7 +183,7 @@
         </div>
         <div class="voice-grid">
           {% for memory in interviews %}
-          <a class="voice-card" href="/memories/{{ memory.slug }}">
+          <a class="voice-card{{ ' voice-card-featured' if loop.first }}" href="/memories/{{ memory.slug }}">
             <span class="voice-card-quote" aria-hidden="true">“</span>
             <p class="voice-card-place"><span aria-hidden="true">⌖</span> {{ memory.place }}</p>
             <p class="voice-card-excerpt">{{ memory.excerpt }}</p>
@@ -202,10 +202,10 @@
       <div class="site-shell">
         <div class="home-section-top">
           <div>
-            <p class="eyebrow">Fresh from the community</p>
-            <h2 class="section-title">New from the community</h2>
+            <p class="eyebrow">Recently published</p>
+            <h2 class="section-title">New in the archive</h2>
           </div>
-          <a class="text-link" href="/stories#community-stories">All community stories <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/stories#community-stories">More stories <span aria-hidden="true">→</span></a>
         </div>
         <div class="story-grid home-latest-grid">
           {% for story in latest %}
@@ -237,11 +237,7 @@
           <p>Share a memory with permission. Approved stories are published for the whole community to read, react to, and remember with you.</p>
         </div>
         <div class="contribute-strip-side">
-          <div class="prompt-card dastan-card" data-memory-prompt data-prompts='{{ memory_prompts|tojson }}'>
-            <p class="eyebrow prompt-card-title">A memory to carry</p>
-            <p class="prompt-question" data-prompt-question>{{ memory_prompts[0] }}</p>
-            <button type="button" class="button button-soft button-small" data-prompt-next>Another prompt <span aria-hidden="true">↻</span></button>
-          </div>
+          <a class="text-link" href="/memories">Read member memories <span aria-hidden="true">→</span></a>
           <a class="button button-primary" href="/contribute">Contribute a story <span class="button-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
