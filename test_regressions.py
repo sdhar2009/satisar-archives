@@ -4051,6 +4051,17 @@ def main():
           and "object-fit: cover" in globals_css)
     check("memory detail drop-cap styling is removed",
           ".memory-opening::first-letter" not in globals_css)
+    check("memory detail places the sticky rail in the left desktop column",
+          "grid-template-columns: 280px minmax(0, 1fr)" in globals_css
+          and 'grid-template-areas: "rail main"' in globals_css
+          and "grid-area: rail" in globals_css
+          and "top: 104px" in globals_css)
+    check("memory detail stacks photo, essay and contributor card below 960px",
+          "@media (max-width: 959px)" in globals_css
+          and ".memory-feature-rail { display: contents; }" in globals_css
+          and ".memory-feature-plate { order: 1; }" in globals_css
+          and ".memory-feature-main { order: 2; }" in globals_css
+          and ".memory-contributor-card { order: 3; }" in globals_css)
 
     sehaj_vid = "vid-sehaj-backfill-26"
     sql_write(

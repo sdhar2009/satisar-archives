@@ -10782,7 +10782,7 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   transition: width 90ms linear;
 }
 .memory-feature-header {
-  max-width: 800px;
+  max-width: 1020px;
   margin: 52px auto 0;
   padding: 0;
   border: 0;
@@ -10843,7 +10843,7 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   font-size: 11px;
 }
 .memory-utility-bar {
-  max-width: 760px;
+  max-width: 1020px;
   margin: 0 auto;
 }
 .memory-utility-bar .reader-tools-strip {
@@ -10907,13 +10907,14 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
 
 .memory-feature-grid {
   display: grid;
-  grid-template-columns: minmax(0, 680px) 280px;
-  justify-content: center;
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-areas: "rail main";
   align-items: start;
-  gap: clamp(32px, 6vw, 72px);
-  margin-top: 22px;
+  gap: clamp(32px, 4vw, 56px);
+  max-width: 1020px;
+  margin: 22px auto 0;
 }
-.memory-feature-main { min-width: 0; }
+.memory-feature-main { grid-area: main; min-width: 0; }
 .memory-feature-prose {
   max-width: none;
   color: var(--ink);
@@ -10952,10 +10953,12 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-/* Sticky archival rail: contributor card and photo plate. */
+/* Sticky archival rail on the left: contributor card and photo plate.
+   top clears the 76px sticky site header with breathing room. */
 .memory-feature-rail {
+  grid-area: rail;
   position: sticky;
-  top: 100px;
+  top: 104px;
   align-self: start;
   display: grid;
   gap: 20px;
@@ -11177,7 +11180,13 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
     display: flex;
     flex-direction: column;
     gap: 26px;
+    max-width: none;
+    margin-top: 22px;
   }
+  .memory-feature-grid,
+  .memory-feature-main,
+  .memory-feature-plate,
+  .memory-contributor-card { min-width: 0; max-width: 100%; }
   .memory-feature-rail { display: contents; }
   .memory-feature-plate { order: 1; }
   .memory-feature-main { order: 2; }
