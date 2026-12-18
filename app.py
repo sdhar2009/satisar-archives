@@ -3260,7 +3260,109 @@ def _memory_photo_for(row):
     return images[0] if images else ""
 
 
-def _memory_record(row):
+def _memory_date_label(created):
+    """A human date label such as 10 December 2026, with a safe fallback."""
+    day = str(created or "")[:10]
+    try:
+        parsed = date.fromisoformat(day)
+    except ValueError:
+        return day
+    return f"{parsed.day} {MONTH_NAMES[parsed.month - 1]} {parsed.year}"
+
+
+def _memory_blocks(body):
+    """Split approved prose into escaped-ready blocks, marking numbered leads."""
+    blocks = []
+    first_paragraph = True
+    for paragraph in re.split(r"\n\s*\n", body):
+        paragraph = paragraph.strip()
+        if not paragraph:
+            continue
+        lines = paragraph.split("\n")
+        head = lines[0].strip()
+        match = re.match(r"^(\d+[.)])\s+(.+)$", head)
+        if match and len(head) <= 140:
+            blocks.append({
+                "kind": "heading",
+                "number": match.group(1),
+                "text": match.group(2),
+            })
+            rest = "\n".join(lines[1:]).strip()
+            if rest:
+                blocks.append({
+                    "kind": "paragraph",
+                    "text": rest,
+                    "opening": first_paragraph,
+                })
+                first_paragraph = False
+            continue
+        blocks.append({
+            "kind": "paragraph",
+            "text": paragraph,
+            "opening": first_paragraph,
+        })
+        first_paragraph = False
+    return blocks
+
+
+def _memory_contributor(row):
+    """Public contributor identity for a memory, with handle link only on opt-in."""
+    credit, handle = _attribution_for(row)
+    include_handle = bool(_row_get(row, "include_handle", 0))
+    profile = None
+    resolved_handle = ""
+    if include_handle:
+        resolved_handle = str(handle or _row_get(row, "contributor_handle") or "").strip().lstrip("@").lower()
+        try:
+            conn = _connect_community()
+            try:
+                if resolved_handle:
+                    profile = conn.execute(
+                        "select display_name, handle, avatar_color, avatar_path"
+                        " from profiles where handle = ? and is_hidden = 0 limit 1",
+                        (resolved_handle,),
+                    ).fetchone()
+                else:
+                    email = (_row_get(row, "email") or "").strip().lower()
+                    if email:
+                        profile = conn.execute(
+                            "select display_name, handle, avatar_color, avatar_path"
+                            " from profiles where lower(trim(email)) = ? and is_hidden = 0 limit 1",
+                            (email,),
+                        ).fetchone()
+            finally:
+                conn.close()
+        except Exception:
+            app.logger.warning("memory contributor lookup failed", exc_info=True)
+            profile = None
+    if include_handle and profile is not None:
+        profile_handle = str(profile["handle"] or resolved_handle or "").strip().lstrip("@").lower()
+        if profile_handle:
+            display_name = str(profile["display_name"] or credit or f"@{profile_handle}").strip()
+            return {
+                "linked": True,
+                "credit": credit or display_name,
+                "display_name": display_name,
+                "handle": profile_handle,
+                "profile_url": f"/u/{profile_handle}",
+                "avatar_color": profile["avatar_color"] or "moss",
+                "avatar_path": profile["avatar_path"] or "",
+                "initials": (display_name or credit or "?")[:1].upper(),
+            }
+    fallback = credit or "Anonymous"
+    return {
+        "linked": False,
+        "credit": fallback,
+        "display_name": fallback,
+        "handle": "",
+        "profile_url": "",
+        "avatar_color": "moss",
+        "avatar_path": "",
+        "initials": fallback[:1].upper(),
+    }
+
+
+def _memory_record(row, with_contributor=False):
     """The complete public view of one approved contribution."""
     category = _row_get(row, "category") or "Other"
     body = _public_text_for(row).strip()
@@ -3275,17 +3377,75 @@ def _memory_record(row):
         "location": _row_get(row, "location") or "",
         "time_period": _row_get(row, "time_period") or "",
         "date": created[:10],
+        "date_label": _memory_date_label(created),
+        "reading_minutes": _reading_minutes(body),
         "body": body,
         "paragraphs": [p for p in re.split(r"\n\s*\n", body) if p.strip()],
+        "paragraph_blocks": _memory_blocks(body),
         "excerpt": _excerpt_of(body),
         "photo_path": photo_path,
         "photo_url": image_url(photo_path) if photo_path else "",
         "photo_caption": (_row_get(row, "photo_caption") or "").strip(),
+        "contributor": _memory_contributor(row) if with_contributor else None,
         "filter_keys": ["all"] + [
             key for key, _label, categories in MEMORY_FILTERS
             if categories is not None and category in categories
         ],
     }
+
+
+def _related_memories(exclude_id, limit=3):
+    """Up to three other approved memories, then curated archive fallbacks."""
+    related = []
+    try:
+        conn = _connect_contributions()
+        try:
+            rows = conn.execute(
+                "select * from story_contributions"
+                " where status = 'approved' and publication_permission = 1 and id <> ?"
+                " order by created_at desc limit ?",
+                (exclude_id, int(limit)),
+            ).fetchall()
+        finally:
+            conn.close()
+        for row in rows:
+            item = _memory_record(row)
+            meta = item["category"]
+            if item["date_label"]:
+                meta = f"{meta} · {item['date_label']}"
+            related.append({
+                "title": item["title"],
+                "url": item["url"],
+                "meta": meta,
+                "excerpt": item["excerpt"],
+            })
+    except Exception:
+        app.logger.warning("related memories lookup failed", exc_info=True)
+    if len(related) >= limit:
+        return related[:limit]
+    for song in SONGS:
+        if len(related) >= limit:
+            break
+        if not (_is_public_entry(song) and song.get("slug")):
+            continue
+        related.append({
+            "title": song.get("title") or "Song",
+            "url": f"/songs/{song['slug']}",
+            "meta": "Song · Archive",
+            "excerpt": (song.get("summary") or song.get("description") or "")[:150],
+        })
+    for story in RECORDED_ARCHIVE_STORIES:
+        if len(related) >= limit:
+            break
+        if story["id"] in ARCHIVE_FOLKTALE_REDIRECTS or not _is_public_entry(story):
+            continue
+        related.append({
+            "title": story["title"],
+            "url": _archive_story_href(story["id"]),
+            "meta": "Recorded archive",
+            "excerpt": (story.get("snippet") or "")[:150],
+        })
+    return related[:limit]
 
 
 def _approved_contribution_row(item_id):
@@ -3368,7 +3528,8 @@ def interview_memory_detail(slug):
         return render_template(
             "memory_detail.html",
             active_path="/memories",
-            memory=_memory_record(row),
+            memory=_memory_record(row, with_contributor=True),
+            related=_related_memories(row["id"]),
         )
     conn = _connect_community()
     try:

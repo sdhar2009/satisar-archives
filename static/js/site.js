@@ -2221,3 +2221,84 @@ document.addEventListener("click", function (event) {
   });
   applyFilter(valid ? initial : 'all', false);
 })();
+
+/* Member Memory feature page: a thin reading-progress bar, copy-link feedback,
+   and a print button. The font-size buttons are handled by reader-controls.js;
+   the photo lightbox by archive-plate.js. Everything here is CSP-safe. */
+(function () {
+  const page = document.querySelector('[data-memory-detail]');
+  if (!page) return;
+
+  const progress = page.querySelector('[data-reading-progress]');
+  const article = page.querySelector('.memory-feature-prose') || page;
+  let ticking = false;
+  function updateProgress() {
+    ticking = false;
+    if (!progress) return;
+    const rect = article.getBoundingClientRect();
+    const viewport = window.innerHeight || document.documentElement.clientHeight || 1;
+    const span = Math.max(rect.height - viewport * 0.55, 1);
+    const done = Math.min(Math.max(-rect.top, 0) / span, 1);
+    progress.style.width = (done * 100).toFixed(1) + '%';
+  }
+  function queueProgress() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(updateProgress);
+  }
+  if (progress) {
+    updateProgress();
+    window.addEventListener('scroll', queueProgress, { passive: true });
+    window.addEventListener('resize', queueProgress, { passive: true });
+  }
+
+  const share = page.querySelector('[data-memory-share]');
+  const copyStatus = page.querySelector('[data-memory-copy-status]');
+  if (share) {
+    const originalLabel = share.textContent;
+    let labelTimer = null;
+    function announce(text) {
+      if (copyStatus) copyStatus.textContent = text;
+      share.textContent = text;
+      window.clearTimeout(labelTimer);
+      labelTimer = window.setTimeout(function () {
+        share.textContent = originalLabel;
+      }, 1800);
+    }
+    share.addEventListener('click', async function () {
+      const url = window.location.href;
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch (error) {
+        copied = false;
+      }
+      if (!copied) {
+        try {
+          const field = document.createElement('textarea');
+          field.value = url;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          field.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(field);
+        } catch (error) {
+          copied = false;
+        }
+      }
+      announce(copied ? 'Copied' : 'Copy failed');
+    });
+  }
+
+  const printButton = page.querySelector('[data-memory-print]');
+  if (printButton) {
+    printButton.addEventListener('click', function () {
+      window.print();
+    });
+  }
+})();

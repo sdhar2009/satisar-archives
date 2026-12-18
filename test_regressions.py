@@ -639,6 +639,23 @@ def main():
             check("the memory detail page shows its credit and date row",
                   "memory-detail-meta" in detail_html
                   and "memory-detail-badge" in detail_html)
+            check("the memory detail page has the editorial feature layout and utilities",
+                  "memory-feature-grid" in detail_html
+                  and "memory-feature-prose" in detail_html
+                  and "data-reading-progress" in detail_html
+                  and "data-memory-share" in detail_html
+                  and "data-memory-print" in detail_html
+                  and "More from the archive" in detail_html)
+            check("the memory detail photo has a click-to-zoom dialog plate",
+                  "data-plate-zoom" in detail_html
+                  and "data-plate-dialog" in detail_html)
+            check("the memory detail shows a human date and reading time",
+                  bool(re.search(r"\d{1,2} [A-Z][a-z]+ \d{4}", detail_html))
+                  and "min read" in detail_html)
+            check("an anonymous memory detail leaks no handle link",
+                  "/u/" not in detail_html
+                  and "@wave_one" not in detail_html
+                  and "memory-contributor-linked" not in detail_html)
             filtered_html = memories_guest.get("/memories?filter=places").get_data(as_text=True)
             check("/memories filter pills narrow to Temples & Places",
                   title_with_photo in filtered_html
@@ -680,11 +697,93 @@ def main():
             check("/memories text row links to its full memory page",
                   f'href="/memories/{text_id}"' in text_memories_html)
             text_detail = memories_guest.get(f"/memories/{text_id}")
+            text_detail_html = text_detail.get_data(as_text=True)
             check("a text-only memory detail page returns 200 with its full text",
                   text_detail.status_code == 200
-                  and "A plain written memory that has no photograph attached." in text_detail.get_data(as_text=True),
+                  and "A plain written memory that has no photograph attached." in text_detail_html,
                   text_detail.status_code)
+            check("a text-only anonymous memory detail leaks no handle link",
+                  "/u/" not in text_detail_html
+                  and "@wave_one" not in text_detail_html)
             keeper.post(f"/review/{text_id}/delete", data={"csrf_token": CSRF})
+
+        handle_title = "Handle credited member memory 28"
+        handle_response = member.post(
+            "/api/contributions",
+            json={
+                "contributorName": "Wave One",
+                "storyTitle": handle_title,
+                "category": "Places",
+                "storyText": "A memory shared with public handle credit.\n\n1. The First Exodus (14th Century)\n\nThe second section keeps its heading and lead-in.",
+                "submissionConsent": True,
+                "publicationPermission": True,
+                "include_name": True,
+                "include_handle": True,
+            },
+            headers={"X-CSRF-Token": CSRF},
+        )
+        handle_rows = rows(
+            "select * from story_contributions where story_title = ?",
+            (handle_title,), db="contributions",
+        )
+        check("a handle-credited contribution saves",
+              handle_response.status_code == 201 and len(handle_rows) == 1,
+              (handle_response.status_code, handle_rows[:1]))
+        if handle_response.status_code == 201 and handle_rows:
+            handle_id = handle_rows[0]["id"]
+            keeper.post(f"/review/{handle_id}/status",
+                        data={"csrf_token": CSRF, "status": "approved"})
+            handle_detail = memories_guest.get(f"/memories/{handle_id}")
+            handle_html = handle_detail.get_data(as_text=True)
+            check("a handle-credited memory detail returns 200",
+                  handle_detail.status_code == 200, handle_detail.status_code)
+            check("a handle-credited memory links to the contributor profile",
+                  'href="/u/wave_one"' in handle_html
+                  and "@wave_one" in handle_html
+                  and "memory-contributor-linked" in handle_html
+                  and "View profile" in handle_html)
+            check("the contributor card shows avatar, date and keeper review note",
+                  "memory-contributor-avatar" in handle_html
+                  and "Reviewed by a keeper" in handle_html
+                  and "Share your own memory" in handle_html)
+            check("numbered section openings render as an escaped heading",
+                  "memory-section-heading" in handle_html
+                  and "memory-section-number" in handle_html
+                  and "The First Exodus (14th Century)" in handle_html)
+            keeper.post(f"/review/{handle_id}/delete", data={"csrf_token": CSRF})
+
+        name_title = "Name only member memory 28"
+        name_response = member.post(
+            "/api/contributions",
+            json={
+                "contributorName": "Name Only Contributor",
+                "storyTitle": name_title,
+                "category": "Family & home",
+                "storyText": "A memory shared with name credit only and no handle.",
+                "submissionConsent": True,
+                "publicationPermission": True,
+                "include_name": True,
+                "include_handle": False,
+            },
+            headers={"X-CSRF-Token": CSRF},
+        )
+        name_rows = rows(
+            "select * from story_contributions where story_title = ?",
+            (name_title,), db="contributions",
+        )
+        if name_response.status_code == 201 and name_rows:
+            name_id = name_rows[0]["id"]
+            keeper.post(f"/review/{name_id}/status",
+                        data={"csrf_token": CSRF, "status": "approved"})
+            name_detail = memories_guest.get(f"/memories/{name_id}")
+            name_html = name_detail.get_data(as_text=True)
+            check("a name-only memory shows its static credit without a handle",
+                  name_detail.status_code == 200
+                  and "Name Only Contributor" in name_html
+                  and "/u/wave_one" not in name_html
+                  and "@wave_one" not in name_html
+                  and "memory-contributor-static" in name_html)
+            keeper.post(f"/review/{name_id}/delete", data={"csrf_token": CSRF})
 
         pending_title = "Pending memory that stays private 28"
         pending_response = member.post(

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_avatar.html" import avatar %}
 
 {% block title %}{{ memory.title | truncate(48, true, '…') }} · Member Memories{% endblock %}
 {% block meta_description %}{{ (memory.excerpt or memory.title or '')[:152] }}{% endblock %}
@@ -7,43 +8,141 @@
 {% block og_type %}article{% endblock %}
 
 {% block body %}
-<div class="site-page memory-detail-page">
+<div class="site-page memory-feature-page" data-memory-detail data-reading-target>
+  <div class="memory-progress" aria-hidden="true"><span data-reading-progress></span></div>
   <main>
     <div class="site-shell">
       <nav class="memory-detail-back" aria-label="Back to Member Memories">
         <a href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
       </nav>
 
-      <article class="memory-detail" data-memory-detail>
-        <header class="memory-detail-header">
-          <p class="memory-detail-badge">{{ memory.category }}</p>
-          <h1>{{ memory.title }}</h1>
-          <p class="memory-detail-meta">
-            <span>{{ memory.credit }}</span>
-            {% if memory.date %}<span>{{ memory.date }}</span>{% endif %}
-            {% if memory.location %}<span>{{ memory.location }}</span>{% endif %}
-            {% if memory.time_period %}<span>{{ memory.time_period }}</span>{% endif %}
-          </p>
-        </header>
+      <header class="memory-feature-header">
+        <nav class="memory-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Archive</a><span aria-hidden="true">/</span><a href="/memories">Member Memories</a><span aria-hidden="true">/</span><span aria-current="page">{{ memory.category }}</span>
+        </nav>
+        <p class="memory-detail-badge">{{ memory.category }}</p>
+        <h1>{{ memory.title }}</h1>
+        <p class="memory-detail-meta">
+          {% if memory.date_label %}<time datetime="{{ memory.date }}">{{ memory.date_label }}</time>{% endif %}
+          {% if memory.location %}<span>{{ memory.location }}</span>{% endif %}
+          {% if memory.time_period %}<span>{{ memory.time_period }}</span>{% endif %}
+          <span>{{ memory.reading_minutes }} min read</span>
+        </p>
 
-        {% if memory.photo_url %}
-        <figure class="memory-photo-frame memory-detail-photo">
-          <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" decoding="async" data-memory-photo />
-          {% if memory.photo_caption %}<figcaption>{{ memory.photo_caption }}</figcaption>{% endif %}
-        </figure>
-        {% endif %}
+        <div class="memory-utility-bar" data-reader-tools>
+          <button type="button" class="memory-utility-button" data-memory-share>Share / Copy link</button>
+          <span class="memory-copy-status" role="status" aria-live="polite" data-memory-copy-status></span>
+          <div class="text-size-toggle memory-size-toggle" role="group" aria-label="Reading text size">
+            <button type="button" data-reading-size="sm" aria-pressed="false" title="Smaller text" aria-label="Smaller reading text">A−</button>
+            <button type="button" data-reading-size="md" aria-pressed="true" title="Default text" aria-label="Default reading text">A</button>
+            <button type="button" data-reading-size="lg" aria-pressed="false" title="Larger text" aria-label="Larger reading text">A+</button>
+          </div>
+          <button type="button" class="memory-utility-button" data-memory-print>Print</button>
+        </div>
+      </header>
 
-        <div class="memory-detail-body">
-          {% for paragraph in memory.paragraphs %}
-          <p>{{ paragraph }}</p>
+      <div class="memory-feature-grid">
+        <article class="memory-feature-main" aria-label="Full memory">
+          <div class="memory-feature-prose" id="memory-prose">
+            {% for block in memory.paragraph_blocks %}
+              {% if block.kind == 'heading' %}
+              <h2 class="memory-section-heading"><span class="memory-section-number">{{ block.number }}</span> {{ block.text }}</h2>
+              {% else %}
+              <p class="memory-block-paragraph{{ ' memory-opening' if block.opening }}">{{ block.text }}</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <footer class="memory-detail-footer">
+            <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
+            <a class="text-link" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
+          </footer>
+        </article>
+
+        <aside class="memory-feature-rail" aria-label="Memory details and contributor">
+          {% set person = memory.contributor %}
+          {% if person.linked %}
+          <section class="memory-contributor-card memory-contributor-linked">
+            <a class="memory-contributor-identity" href="{{ person.profile_url }}" aria-label="View {{ person.display_name }}’s profile">
+              {{ avatar(person, 'memory-contributor-avatar') }}
+              <span class="memory-contributor-who">
+                <strong>{{ person.display_name }}</strong>
+                <span class="memory-contributor-handle">@{{ person.handle }}</span>
+              </span>
+            </a>
+            <a class="memory-contributor-cue" href="{{ person.profile_url }}">View profile <span aria-hidden="true">→</span></a>
+            <dl class="memory-contributor-facts">
+              {% if memory.date_label %}<div><dt>Contributed</dt><dd>{{ memory.date_label }}</dd></div>{% endif %}
+              <div><dt>Category</dt><dd>{{ memory.category }}</dd></div>
+            </dl>
+            <p class="memory-contributor-reviewed"><span aria-hidden="true">✳</span> Reviewed by a keeper</p>
+            <a class="memory-contributor-share" href="/contribute">Share your own memory <span aria-hidden="true">→</span></a>
+          </section>
+          {% else %}
+          <section class="memory-contributor-card memory-contributor-static">
+            <div class="memory-contributor-identity">
+              {{ avatar(person, 'memory-contributor-avatar') }}
+              <span class="memory-contributor-who">
+                <strong>{{ memory.credit }}</strong>
+                <span class="memory-contributor-handle">Member memory</span>
+              </span>
+            </div>
+            <dl class="memory-contributor-facts">
+              {% if memory.date_label %}<div><dt>Contributed</dt><dd>{{ memory.date_label }}</dd></div>{% endif %}
+              <div><dt>Category</dt><dd>{{ memory.category }}</dd></div>
+            </dl>
+            <p class="memory-contributor-reviewed"><span aria-hidden="true">✳</span> Reviewed by a keeper</p>
+            <a class="memory-contributor-share" href="/contribute">Share your own memory <span aria-hidden="true">→</span></a>
+          </section>
+          {% endif %}
+
+          {% if memory.photo_url %}
+          <figure class="archive-plate memory-feature-plate memory-photo-frame">
+            <button type="button" class="archive-plate-zoom" data-plate-zoom aria-label="Inspect photograph larger">
+              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" decoding="async" data-memory-photo />
+              <span class="archive-plate-hint" aria-hidden="true">Click to enlarge</span>
+            </button>
+            {% if memory.photo_caption %}
+            <figcaption class="memory-feature-caption">
+              <span class="archive-plate-caption-text">{{ memory.photo_caption }}</span>
+            </figcaption>
+            {% endif %}
+            <dialog class="archive-plate-dialog" data-plate-dialog aria-label="{{ memory.title }} photograph">
+              <div class="archive-plate-dialog-inner">
+                <img class="archive-plate-dialog-img" src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" />
+                <div class="archive-plate-dialog-caption">
+                  {% if memory.photo_caption %}<p>{{ memory.photo_caption }}</p>{% endif %}
+                </div>
+                <button type="button" class="archive-plate-dialog-close" data-plate-close>Close</button>
+              </div>
+            </dialog>
+          </figure>
+          {% endif %}
+        </aside>
+      </div>
+
+      {% if related %}
+      <section class="memory-more-strip" aria-labelledby="memory-more-title">
+        <div class="memory-more-head">
+          <p class="eyebrow">More from the archive</p>
+          <h2 id="memory-more-title">Continue reading</h2>
+        </div>
+        <div class="memory-more-grid">
+          {% for item in related %}
+          <a class="memory-more-card" href="{{ item.url }}">
+            <span class="memory-more-meta">{{ item.meta }}</span>
+            <strong>{{ item.title }}</strong>
+            {% if item.excerpt %}<span class="memory-more-excerpt">{{ item.excerpt }}</span>{% endif %}
+            <span class="memory-read-cue">Read entry <span aria-hidden="true">→</span></span>
+          </a>
           {% endfor %}
         </div>
-
-        <footer class="memory-detail-footer">
+        <div class="memory-more-links">
           <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
           <a class="text-link" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
-        </footer>
-      </article>
+        </div>
+      </section>
+      {% endif %}
     </div>
   </main>
 </div>
