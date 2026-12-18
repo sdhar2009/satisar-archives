@@ -3909,6 +3909,8 @@ def main():
     devlog_page = guest.get("/devlog")
     devlog_html = devlog_page.get_data(as_text=True)
     check("/devlog returns 200", devlog_page.status_code == 200, devlog_page.status_code)
+    check("/devlog holds all 19 verified milestones", len(app_module.DEVLOG_ENTRIES) == 19,
+          len(app_module.DEVLOG_ENTRIES))
     check("/devlog has the Build Log header and entry count",
           "Build Log" in devlog_html
           and "Challenges and decisions behind Satisar Archives" in devlog_html
@@ -3924,37 +3926,81 @@ def main():
             entry["date"],
             entry["trigger"],
             entry["fix"],
+            entry["plain_trigger"],
+            entry["plain_fix"],
         ]
         if not all(piece in devlog_text for piece in needed):
             missing_entries.append(entry["id"])
-    check("/devlog renders every entry with date, category, trigger, fix and anchor",
+    check("/devlog renders every entry with technical and plain-English copy",
           not missing_entries, missing_entries)
     check("/devlog renders every commit chip",
           all(commit in devlog_html
               for entry in app_module.DEVLOG_ENTRIES
               for commit in entry.get("commits", [])))
+    check("/devlog has the live search input and match counter",
+          'type="search"' in devlog_html
+          and "data-devlog-search" in devlog_html
+          and "Showing 19 of 19 entries" in devlog_html
+          and "data-devlog-count" in devlog_html)
+    search_values = [html_lib.unescape(value) for value in re.findall(r'data-search="([^"]*)"', devlog_html)]
+    expected_searches = [
+        " ".join([entry["date"], entry["title"], entry["category"],
+                  " ".join(entry.get("commits", [])), entry["trigger"], entry["fix"],
+                  entry["plain_trigger"], entry["plain_fix"]]).lower()
+        for entry in app_module.DEVLOG_ENTRIES
+    ]
+    check("/devlog has a lowercase data-search attribute for every entry",
+          search_values == expected_searches)
     check("/devlog has the category filter pills",
           all(f'data-devlog-filter="{category}"' in devlog_html
               for category in ("all", "Infrastructure", "Frontend", "Backend", "Archive", "Architecture")))
+    toggle_expanded = re.findall(r'data-devlog-toggle[^>]*aria-expanded="(true|false)"', devlog_html)
+    check("/devlog collapses every entry except the latest with button controls",
+          len(toggle_expanded) == len(app_module.DEVLOG_ENTRIES)
+          and toggle_expanded[0] == "true"
+          and all(value == "false" for value in toggle_expanded[1:])
+          and "<details" not in devlog_html)
+    body_hidden = re.findall(r'<div class="devlog-entry-body" id="devlog-body-[^"]+" data-devlog-body( hidden)?>', devlog_html)
+    check("/devlog hides every card body except the latest",
+          len(body_hidden) == len(app_module.DEVLOG_ENTRIES)
+          and body_hidden[0] == ""
+          and all(value == " hidden" for value in body_hidden[1:]))
+    check("/devlog includes the Plain English flip markup",
+          "data-devlog-flip" in devlog_html
+          and "Plain English ↻" in devlog_html
+          and "devlog-face--plain" in devlog_html
+          and "What happened" in devlog_html
+          and "What changed" in devlog_html)
     script_tags = re.findall(r"<script\b[^>]*>", devlog_html, flags=re.I)
     check("/devlog loads only CSP-safe external scripts",
           all("src=" in tag for tag in script_tags), script_tags)
     check("/devlog has no inline event handlers",
           not re.search(r"\son[a-z]+\s*=", devlog_html, flags=re.I))
-    check("the footer links to Build Log",
-          'href="/devlog"' in devlog_html and ">Build Log</a>" in devlog_html)
+    check("the footer does not link to Build Log",
+          'href="/devlog"' not in devlog_html and ">Build Log</a>" not in devlog_html)
     stories_after_devlog = guest.get("/stories").get_data(as_text=True)
     check("/stories keeps its archive tabs and no details element after the devlog change",
           'data-story-tab="interviews"' in stories_after_devlog
           and "<details" not in stories_after_devlog
           and 'href="/memories"' in stories_after_devlog)
-    check("/sitemap.xml now includes /devlog",
-          "/devlog</loc>" in guest.get("/sitemap.xml").get_data(as_text=True))
+    check("/sitemap.xml does not list the unlisted /devlog",
+          "/devlog</loc>" not in guest.get("/sitemap.xml").get_data(as_text=True))
     standalone_path = Path(__file__).resolve().parent / "docs" / "devlog-standalone.html"
-    check("the standalone devlog export exists and contains every entry",
+    standalone_text = html_lib.unescape(standalone_path.read_text(encoding="utf-8")) if standalone_path.exists() else ""
+    check("the standalone devlog export exists and contains every entry and Plain English markup",
           standalone_path.exists()
-          and all(entry["id"] in standalone_path.read_text(encoding="utf-8")
-                  for entry in app_module.DEVLOG_ENTRIES))
+          and all(entry["id"] in standalone_text
+                  and entry["plain_trigger"] in standalone_text
+                  and entry["plain_fix"] in standalone_text
+                  for entry in app_module.DEVLOG_ENTRIES)
+          and "data-devlog-search" in standalone_text
+          and "data-devlog-toggle" in standalone_text
+          and "data-devlog-flip" in standalone_text
+          and "devlog-face--plain" in standalone_text)
+    check("the standalone devlog export collapses all but the latest entry",
+          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 19
+          and standalone_text.count('aria-expanded="true"') == 1
+          and standalone_text.count('aria-expanded="false"') >= 18)
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0

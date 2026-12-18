@@ -9335,7 +9335,6 @@ def _sitemap_entries():
         ("/impact", "0.6", "monthly"),
         ("/suggest", "0.4", "yearly"),
         ("/songs", "0.8", "monthly"),
-        ("/devlog", "0.5", "monthly"),
     ):
         add(path, priority, changefreq)
 

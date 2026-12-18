@@ -2165,61 +2165,137 @@ document.addEventListener("click", function (event) {
   document.querySelectorAll('[data-memory-photo]').forEach(guard);
 })();
 
-/* Build Log (/devlog): category pills filter entries in place, update the URL
-   query without reloading, and keep a direct #anchor link working. If the URL
-   opens on a hidden entry, the page falls back to showing every entry. */
+/* Build Log (/devlog): search + category pills combine in place, cards expand
+   and collapse, and each card flips between Technical and Plain English.
+   CSP-safe: no inline handlers, and a #hash link expands its target. */
 (function () {
   const page = document.querySelector('[data-devlog-page]');
   if (!page) return;
+  const search = page.querySelector('[data-devlog-search]');
+  const count = page.querySelector('[data-devlog-count]');
+  const empty = page.querySelector('[data-devlog-empty]');
+  const reset = page.querySelector('[data-devlog-reset]');
   const buttons = Array.from(page.querySelectorAll('[data-devlog-filter]'));
   const entries = Array.from(page.querySelectorAll('[data-devlog-entry]'));
-  const empty = page.querySelector('[data-devlog-empty]');
+  let activeCategory = 'all';
 
-  function applyFilter(key, updateUrl) {
+  function applyFilters(updateUrl) {
+    const query = (search && search.value ? search.value : '').trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
     let visible = 0;
     entries.forEach(function (entry) {
-      const show = key === 'all' || entry.getAttribute('data-devlog-category') === key;
+      const categoryMatch = activeCategory === 'all' || entry.getAttribute('data-devlog-category') === activeCategory;
+      const haystack = entry.getAttribute('data-search') || '';
+      const searchMatch = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+      const show = categoryMatch && searchMatch;
       entry.hidden = !show;
       if (show) visible += 1;
     });
     buttons.forEach(function (button) {
-      const active = button.getAttribute('data-devlog-filter') === key;
+      const active = button.getAttribute('data-devlog-filter') === activeCategory;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    if (count) count.textContent = 'Showing ' + visible + ' of ' + entries.length + ' entries';
     if (empty) empty.hidden = visible > 0;
     if (updateUrl) {
       const base = window.location.pathname;
-      const next = key === 'all' ? base : base + '?category=' + encodeURIComponent(key);
+      const next = activeCategory === 'all' ? base : base + '?category=' + encodeURIComponent(activeCategory);
       if (window.location.pathname + window.location.search !== next) {
         window.history.replaceState(null, '', next + window.location.hash);
       }
     }
   }
 
+  function setExpanded(entry, expanded) {
+    const toggle = entry.querySelector('[data-devlog-toggle]');
+    const body = entry.querySelector('[data-devlog-body]');
+    if (!toggle || !body) return;
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    body.hidden = !expanded;
+  }
+
+  function expandFromHash() {
+    const hash = (window.location.hash || '').replace(/^#/, '');
+    if (!hash) return false;
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(hash)); } catch (error) { target = document.getElementById(hash); }
+    if (!target || !target.hasAttribute('data-devlog-entry')) return false;
+    activeCategory = 'all';
+    if (search) search.value = '';
+    applyFilters(false);
+    target.hidden = false;
+    setExpanded(target, true);
+    window.requestAnimationFrame(function () {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return true;
+  }
+
   page.addEventListener('click', function (event) {
-    const button = event.target.closest('[data-devlog-filter]');
-    if (!button) return;
-    applyFilter(button.getAttribute('data-devlog-filter') || 'all', true);
+    const filterButton = event.target.closest('[data-devlog-filter]');
+    if (filterButton) {
+      activeCategory = filterButton.getAttribute('data-devlog-filter') || 'all';
+      applyFilters(true);
+      return;
+    }
+    if (reset && event.target.closest('[data-devlog-reset]')) {
+      activeCategory = 'all';
+      if (search) search.value = '';
+      applyFilters(true);
+      return;
+    }
+    const toggle = event.target.closest('[data-devlog-toggle]');
+    if (toggle) {
+      const entry = toggle.closest('[data-devlog-entry]');
+      if (!entry) return;
+      setExpanded(entry, toggle.getAttribute('aria-expanded') !== 'true');
+      return;
+    }
+    const flip = event.target.closest('[data-devlog-flip]');
+    if (flip) {
+      const entry = flip.closest('[data-devlog-entry]');
+      if (!entry) return;
+      const stage = entry.querySelector('[data-devlog-stage]');
+      const tech = entry.querySelector('[data-devlog-face="tech"]');
+      const plain = entry.querySelector('[data-devlog-face="plain"]');
+      if (!stage) return;
+      const flipped = !stage.classList.contains('is-flipped');
+      stage.classList.toggle('is-flipped', flipped);
+      flip.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+      flip.textContent = flipped ? 'Technical ↻' : 'Plain English ↻';
+      if (tech) tech.setAttribute('aria-hidden', flipped ? 'true' : 'false');
+      if (plain) plain.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+      return;
+    }
+    const anchor = event.target.closest('.devlog-anchor');
+    if (anchor) {
+      const id = (anchor.getAttribute('href') || '').replace(/^#/, '');
+      const entry = id ? document.getElementById(id) : null;
+      if (entry && entry.hasAttribute('data-devlog-entry')) {
+        setExpanded(entry, true);
+      }
+    }
   });
 
-  let initial = 'all';
-  const hash = (window.location.hash || '').replace(/^#/, '');
-  if (hash) {
-    const target = document.getElementById(decodeURIComponent(hash));
-    if (target && target.hasAttribute('data-devlog-entry')) initial = 'all';
+  if (search) {
+    search.addEventListener('input', function () { applyFilters(false); });
   }
-  if (initial === 'all' && !hash) {
+  window.addEventListener('hashchange', expandFromHash);
+
+  if (!expandFromHash()) {
+    let initial = 'all';
     try {
       initial = new URLSearchParams(window.location.search).get('category') || 'all';
     } catch (error) {
       initial = 'all';
     }
+    const valid = buttons.some(function (button) {
+      return button.getAttribute('data-devlog-filter') === initial;
+    });
+    activeCategory = valid ? initial : 'all';
+    applyFilters(false);
   }
-  const valid = buttons.some(function (button) {
-    return button.getAttribute('data-devlog-filter') === initial;
-  });
-  applyFilter(valid ? initial : 'all', false);
 })();
 
 /* Member Memory feature page: a thin reading-progress bar, copy-link feedback,

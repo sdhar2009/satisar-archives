@@ -16,6 +16,16 @@
         <p class="devlog-meta"><strong>{{ entries|length }}</strong> entries · newest first</p>
       </header>
 
+      <div class="devlog-tools">
+        <div class="devlog-search-wrap">
+          <label class="devlog-search-label" for="devlog-search">Search the build log</label>
+          <input id="devlog-search" class="devlog-search" type="search" data-devlog-search
+                 placeholder="Search by date, title, bug, or plain English..."
+                 autocomplete="off" spellcheck="false" />
+        </div>
+        <p class="devlog-count" data-devlog-count aria-live="polite">Showing {{ entries|length }} of {{ entries|length }} entries</p>
+      </div>
+
       <nav class="devlog-filters-wrap" aria-label="Filter build log entries">
         <div class="devlog-filters" role="group" aria-label="Entry categories">
           <button type="button" class="devlog-filter is-active" data-devlog-filter="all" aria-pressed="true">All</button>
@@ -27,38 +37,75 @@
 
       <div class="devlog-timeline">
         {% for entry in entries %}
-        <article class="devlog-entry" id="{{ entry.id }}" data-devlog-entry data-devlog-category="{{ entry.category }}">
+        {% set search_text = [entry.date, entry.title, entry.category, entry.commits|join(' '), entry.trigger, entry.fix, entry.plain_trigger, entry.plain_fix]|join(' ')|lower %}
+        <article class="devlog-entry" id="{{ entry.id }}" data-devlog-entry
+                 data-devlog-category="{{ entry.category }}"
+                 data-search="{{ search_text|e }}">
           <header class="devlog-entry-head">
-            <div class="devlog-entry-meta">
-              <time class="devlog-date" datetime="{{ entry.date }}">{{ entry.date }}</time>
-              <span class="devlog-category">{{ entry.category }}</span>
-            </div>
-            <h2>{{ entry.title }}</h2>
+            <h2 class="devlog-entry-title">
+              <button type="button" class="devlog-toggle" data-devlog-toggle
+                      aria-expanded="{% if loop.first %}true{% else %}false{% endif %}"
+                      aria-controls="devlog-body-{{ entry.id }}">
+                <span class="devlog-entry-meta">
+                  <time class="devlog-date" datetime="{{ entry.date }}">{{ entry.date }}</time>
+                  <span class="devlog-category">{{ entry.category }}</span>
+                </span>
+                <span class="devlog-title-text">{{ entry.title }}</span>
+                <span class="devlog-chevron" aria-hidden="true">⌄</span>
+              </button>
+            </h2>
             <a class="devlog-anchor" href="#{{ entry.id }}" aria-label="Link to {{ entry.title }}">#</a>
           </header>
-          <div class="devlog-entry-body">
-            <section class="devlog-block devlog-trigger">
-              <h3>What broke / Trigger</h3>
-              <p>{{ entry.trigger }}</p>
-            </section>
-            <section class="devlog-block devlog-fix">
-              <h3>How it was fixed</h3>
-              <p>{{ entry.fix }}</p>
-            </section>
-            {% if entry.commits %}
-            <div class="devlog-commits" aria-label="Commits">
-              <span class="devlog-commits-label">Commits</span>
-              {% for commit in entry.commits %}
-              <code class="devlog-commit">{{ commit }}</code>
-              {% endfor %}
+
+          <div class="devlog-entry-body" id="devlog-body-{{ entry.id }}" data-devlog-body{% if not loop.first %} hidden{% endif %}>
+            <div class="devlog-flip-row">
+              <button type="button" class="devlog-flip" data-devlog-flip aria-pressed="false"
+                      aria-label="Flip between Technical and Plain English">Plain English ↻</button>
             </div>
-            {% endif %}
+
+            <div class="devlog-flip-wrap">
+              <div class="devlog-stage" data-devlog-stage>
+                <div class="devlog-face devlog-face--tech" data-devlog-face="tech" aria-hidden="false">
+                  <section class="devlog-block devlog-trigger">
+                    <h3>What broke / Trigger</h3>
+                    <p>{{ entry.trigger }}</p>
+                  </section>
+                  <section class="devlog-block devlog-fix">
+                    <h3>How it was fixed</h3>
+                    <p>{{ entry.fix }}</p>
+                  </section>
+                  {% if entry.commits %}
+                  <div class="devlog-commits" aria-label="Commits">
+                    <span class="devlog-commits-label">Commits</span>
+                    {% for commit in entry.commits %}
+                    <code class="devlog-commit">{{ commit }}</code>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                </div>
+
+                <div class="devlog-face devlog-face--plain" data-devlog-face="plain" aria-hidden="true">
+                  <span class="devlog-plain-badge">Plain English</span>
+                  <section class="devlog-block devlog-plain-trigger">
+                    <h3>What happened</h3>
+                    <p>{{ entry.plain_trigger }}</p>
+                  </section>
+                  <section class="devlog-block devlog-plain-fix">
+                    <h3>What changed</h3>
+                    <p>{{ entry.plain_fix }}</p>
+                  </section>
+                </div>
+              </div>
+            </div>
           </div>
         </article>
         {% endfor %}
       </div>
 
-      <p class="devlog-empty" data-devlog-empty hidden>No entries in this category yet.</p>
+      <div class="devlog-empty" data-devlog-empty hidden>
+        <p>No entries match these filters yet.</p>
+        <button type="button" class="devlog-reset" data-devlog-reset>Reset filters</button>
+      </div>
     </div>
   </main>
 </div>

@@ -31,42 +31,87 @@ def ordered_categories(entries):
     return ordered
 
 
+def search_text(entry):
+    parts = [
+        entry.get("date", ""),
+        entry.get("title", ""),
+        entry.get("category", ""),
+        " ".join(entry.get("commits") or []),
+        entry.get("trigger", ""),
+        entry.get("fix", ""),
+        entry.get("plain_trigger", ""),
+        entry.get("plain_fix", ""),
+    ]
+    return " ".join(parts).lower()
+
+
 def render_entries(entries):
     blocks = []
-    for entry in entries:
+    for index, entry in enumerate(entries):
         commits = ""
         if entry.get("commits"):
             chips = "".join(
-                f'<code class="commit">{esc(commit)}</code>'
+                f'<code class="devlog-commit">{esc(commit)}</code>'
                 for commit in entry["commits"]
             )
             commits = (
-                '<div class="commits" aria-label="Commits">'
-                '<span class="commits-label">Commits</span>'
+                '<div class="devlog-commits" aria-label="Commits">'
+                '<span class="devlog-commits-label">Commits</span>'
                 f"{chips}</div>"
             )
+        expanded = index == 0
+        body_hidden = "" if expanded else " hidden"
         blocks.append(
-            f'<article class="entry" id="{esc(entry["id"])}" '
-            f'data-entry data-category="{esc(entry["category"])}">'
-            '<header class="entry-head">'
-            '<div class="entry-meta">'
-            f'<time class="date" datetime="{esc(entry["date"])}">{esc(entry["date"])}</time>'
-            f'<span class="category">{esc(entry["category"])}</span>'
-            "</div>"
-            f'<h2>{esc(entry["title"])}</h2>'
-            f'<a class="anchor" href="#{esc(entry["id"])}" '
+            f'<article class="devlog-entry" id="{esc(entry["id"])}" '
+            f'data-devlog-entry data-devlog-category="{esc(entry["category"])}" '
+            f'data-search="{esc(search_text(entry))}">'
+            '<header class="devlog-entry-head">'
+            '<h2 class="devlog-entry-title">'
+            '<button type="button" class="devlog-toggle" data-devlog-toggle '
+            f'aria-expanded="{"true" if expanded else "false"}" '
+            f'aria-controls="devlog-body-{esc(entry["id"])}">'
+            '<span class="devlog-entry-meta">'
+            f'<time class="devlog-date" datetime="{esc(entry["date"])}">{esc(entry["date"])}</time>'
+            f'<span class="devlog-category">{esc(entry["category"])}</span>'
+            "</span>"
+            f'<span class="devlog-title-text">{esc(entry["title"])}</span>'
+            '<span class="devlog-chevron" aria-hidden="true">⌄</span>'
+            "</button>"
+            "</h2>"
+            f'<a class="devlog-anchor" href="#{esc(entry["id"])}" '
             f'aria-label="Link to {esc(entry["title"])}">#</a>'
             "</header>"
-            '<div class="entry-body">'
-            '<section class="block trigger">'
+            f'<div class="devlog-entry-body" id="devlog-body-{esc(entry["id"])}" data-devlog-body{body_hidden}>'
+            '<div class="devlog-flip-row">'
+            '<button type="button" class="devlog-flip" data-devlog-flip aria-pressed="false" '
+            'aria-label="Flip between Technical and Plain English">Plain English ↻</button>'
+            "</div>"
+            '<div class="devlog-flip-wrap">'
+            '<div class="devlog-stage" data-devlog-stage>'
+            '<div class="devlog-face devlog-face--tech" data-devlog-face="tech" aria-hidden="false">'
+            '<section class="devlog-block devlog-trigger">'
             "<h3>What broke / Trigger</h3>"
-            f'<p>{esc(entry["trigger"])}</p>'
+            f'<p>{esc(entry.get("trigger", ""))}</p>'
             "</section>"
-            '<section class="block fix">'
+            '<section class="devlog-block devlog-fix">'
             "<h3>How it was fixed</h3>"
-            f'<p>{esc(entry["fix"])}</p>'
+            f'<p>{esc(entry.get("fix", ""))}</p>'
             "</section>"
             f"{commits}"
+            "</div>"
+            '<div class="devlog-face devlog-face--plain" data-devlog-face="plain" aria-hidden="true">'
+            '<span class="devlog-plain-badge">Plain English</span>'
+            '<section class="devlog-block devlog-plain-trigger">'
+            "<h3>What happened</h3>"
+            f'<p>{esc(entry.get("plain_trigger", ""))}</p>'
+            "</section>"
+            '<section class="devlog-block devlog-plain-fix">'
+            "<h3>What changed</h3>"
+            f'<p>{esc(entry.get("plain_fix", ""))}</p>'
+            "</section>"
+            "</div>"
+            "</div>"
+            "</div>"
             "</div>"
             "</article>"
         )
@@ -75,10 +120,10 @@ def render_entries(entries):
 
 def build_html(entries):
     categories = ordered_categories(entries)
-    filters = ['<button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>']
+    filters = ['<button type="button" class="devlog-filter is-active" data-devlog-filter="all" aria-pressed="true">All</button>']
     for category in categories:
         filters.append(
-            f'<button type="button" class="filter" data-filter="{esc(category)}" '
+            f'<button type="button" class="devlog-filter" data-devlog-filter="{esc(category)}" '
             f'aria-pressed="false">{esc(category)}</button>'
         )
     filter_html = "\n".join(filters)
@@ -151,40 +196,76 @@ PAGE = """<!DOCTYPE html>
     .meta strong { color: var(--ink); }
     .theme { flex: none; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
     .theme:hover { border-color: var(--accent); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; }
-    .filter { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
-    .filter:hover { color: var(--ink); border-color: var(--accent); }
-    .filter.is-active, .filter[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; margin: 0 0 16px; }
+    .search-wrap { flex: 1 1 320px; max-width: 520px; }
+    .search-label { display: block; margin: 0 0 6px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
+    .search { width: 100%; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; }
+    .search::placeholder { color: var(--subtle); }
+    .search:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+    .count { margin: 0 0 4px; color: var(--subtle); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+    .devlog-filter { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
+    .devlog-filter:hover { color: var(--ink); border-color: var(--accent); }
+    .devlog-filter.is-active, .devlog-filter[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
     .timeline { display: grid; gap: 18px; }
-    .entry { position: relative; scroll-margin-top: 24px; padding: 24px 26px; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(ellipse at 100% 0, var(--wash), transparent 55%), var(--surface); transition: border-color 160ms ease, box-shadow 160ms ease; }
-    .entry:hover { border-color: color-mix(in srgb, var(--clay) 42%, var(--line)); }
-    .entry:target { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
-    .entry-head { position: relative; padding-right: 34px; }
-    .entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; }
-    .date { color: var(--accent-strong); font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-    .category { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line)); border-radius: 999px; color: var(--accent); font-size: 9.5px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
-    .entry h2 { margin: 0; font-family: var(--serif); font-size: clamp(21px, 3vw, 28px); font-weight: 560; line-height: 1.18; letter-spacing: -0.02em; }
-    .anchor { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid transparent; border-radius: 9px; color: var(--subtle); font-size: 14px; font-weight: 700; text-decoration: none; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
-    .anchor:hover, .anchor:focus-visible { border-color: var(--line); background: var(--surface-soft); color: var(--accent); }
-    .entry-body { display: grid; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-    .block h3 { margin: 0 0 6px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
-    .block p { margin: 0; max-width: 76ch; color: var(--ink); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-    .trigger p { color: var(--muted); }
-    .commits { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 2px; }
-    .commits-label { margin-right: 2px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
-    .commit { padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); color: var(--muted); font-family: var(--mono); font-size: 11px; line-height: 1.2; }
-    .empty { margin: 10px 0 0; padding: 24px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); color: var(--muted); font-size: 13px; }
+    .devlog-entry { position: relative; scroll-margin-top: 24px; padding: 24px 26px; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(ellipse at 100% 0, var(--wash), transparent 55%), var(--surface); transition: border-color 160ms ease, box-shadow 160ms ease; }
+    .devlog-entry:hover { border-color: color-mix(in srgb, var(--clay) 42%, var(--line)); }
+    .devlog-entry:target { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
+    .devlog-entry-head { position: relative; padding-right: 36px; }
+    .devlog-entry-title { margin: 0; font-family: var(--serif); font-size: clamp(21px, 3vw, 28px); font-weight: 560; line-height: 1.18; letter-spacing: -0.02em; }
+    .devlog-toggle { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .devlog-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 6px; }
+    .devlog-entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; grid-column: 1 / -1; }
+    .devlog-title-text { min-width: 0; }
+    .devlog-chevron { align-self: center; color: var(--subtle); font-size: 18px; line-height: 1; transition: transform 180ms ease, color 160ms ease; }
+    .devlog-toggle[aria-expanded="false"] .devlog-chevron { transform: rotate(-90deg); }
+    .devlog-toggle:hover .devlog-chevron, .devlog-toggle:focus-visible .devlog-chevron { color: var(--accent); }
+    .devlog-date { color: var(--accent-strong); font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .devlog-category { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line)); border-radius: 999px; color: var(--accent); font-size: 9.5px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
+    .devlog-anchor { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid transparent; border-radius: 9px; color: var(--subtle); font-size: 14px; font-weight: 700; text-decoration: none; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
+    .devlog-anchor:hover, .devlog-anchor:focus-visible { border-color: var(--line); background: var(--surface-soft); color: var(--accent); }
+    .devlog-entry-body { margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+    .devlog-flip-row { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+    .devlog-flip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line)); border-radius: 999px; background: var(--surface-soft); color: var(--accent-strong); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
+    .devlog-flip:hover { border-color: var(--accent); background: var(--surface); color: var(--ink); }
+    .devlog-flip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .devlog-flip-wrap { perspective: 1400px; }
+    .devlog-stage { display: grid; transform-style: preserve-3d; transition: transform 420ms cubic-bezier(.22, .7, .25, 1); }
+    .devlog-stage.is-flipped { transform: rotateY(180deg); }
+    .devlog-face { grid-area: 1 / 1; display: grid; gap: 14px; align-content: start; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .devlog-face--plain { transform: rotateY(180deg); }
+    .devlog-plain-badge { justify-self: start; display: inline-flex; padding: 4px 9px; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line)); border-radius: 999px; background: var(--surface-soft); color: var(--accent); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
+    .devlog-block h3 { margin: 0 0 6px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
+    .devlog-block p { margin: 0; max-width: 76ch; color: var(--ink); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+    .devlog-trigger p, .devlog-plain-trigger p { color: var(--muted); }
+    .devlog-commits { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 2px; }
+    .devlog-commits-label { margin-right: 2px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
+    .devlog-commit { padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); color: var(--muted); font-family: var(--mono); font-size: 11px; line-height: 1.2; }
+    .devlog-empty { margin: 10px 0 0; padding: 24px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); color: var(--muted); font-size: 13px; }
+    .devlog-empty p { margin: 0; }
+    .devlog-reset { margin: 12px 0 0; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .devlog-reset:hover { border-color: var(--accent); }
     .foot { margin: 38px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--subtle); font-size: 11.5px; }
     [hidden] { display: none !important; }
     @media (max-width: 640px) {
       .wrap { width: min(100% - 28px, 920px); padding: 24px 0 44px; }
       .top { gap: 12px; }
+      .tools { gap: 8px; }
+      .search-wrap { max-width: none; }
       .filters { flex-wrap: nowrap; overflow-x: auto; padding: 2px 16px 4px 1px; scrollbar-width: none; }
       .filters::-webkit-scrollbar { display: none; }
-      .filter { flex: 0 0 auto; }
-      .entry { padding: 18px 16px; border-radius: 16px; }
-      .entry-head { padding-right: 30px; }
-      .block p { font-size: 13.5px; line-height: 1.65; }
+      .devlog-filter { flex: 0 0 auto; }
+      .devlog-entry { padding: 18px 16px; border-radius: 16px; }
+      .devlog-entry-head { padding-right: 30px; }
+      .devlog-entry-title { font-size: clamp(20px, 5.6vw, 26px); }
+      .devlog-block p { font-size: 13.5px; line-height: 1.65; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .devlog-stage { transition: none; transform-style: flat; transform: none !important; }
+      .devlog-face { transition: opacity 160ms ease; }
+      .devlog-face--plain { transform: none; opacity: 0; visibility: hidden; }
+      .devlog-stage.is-flipped .devlog-face--tech { opacity: 0; visibility: hidden; }
+      .devlog-stage.is-flipped .devlog-face--plain { opacity: 1; visibility: visible; }
     }
   </style>
 </head>
@@ -200,6 +281,16 @@ PAGE = """<!DOCTYPE html>
       <button type="button" class="theme" data-theme-toggle aria-label="Switch to light mode">Light</button>
     </div>
 
+    <div class="tools">
+      <div class="search-wrap">
+        <label class="search-label" for="devlog-search">Search the build log</label>
+        <input id="devlog-search" class="search" type="search" data-devlog-search
+               placeholder="Search by date, title, bug, or plain English..."
+               autocomplete="off" spellcheck="false" />
+      </div>
+      <p class="count" data-devlog-count aria-live="polite">Showing __COUNT__ of __COUNT__ entries</p>
+    </div>
+
     <nav class="filters" aria-label="Filter build log entries">
       __FILTERS__
     </nav>
@@ -208,7 +299,10 @@ PAGE = """<!DOCTYPE html>
       __ENTRIES__
     </div>
 
-    <p class="empty" data-empty hidden>No entries in this category yet.</p>
+    <div class="devlog-empty" data-devlog-empty hidden>
+      <p>No entries match these filters yet.</p>
+      <button type="button" class="devlog-reset" data-devlog-reset>Reset filters</button>
+    </div>
 
     <p class="foot">Satisar Archives · Memory · Place · Culture</p>
   </main>
@@ -235,35 +329,131 @@ PAGE = """<!DOCTYPE html>
       }
 
       var page = document.querySelector("[data-devlog]");
-      var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
-      var entries = Array.prototype.slice.call(document.querySelectorAll("[data-entry]"));
-      var empty = document.querySelector("[data-empty]");
-      function applyFilter(key) {
+      if (!page) return;
+      var search = page.querySelector("[data-devlog-search]");
+      var count = page.querySelector("[data-devlog-count]");
+      var empty = page.querySelector("[data-devlog-empty]");
+      var reset = page.querySelector("[data-devlog-reset]");
+      var buttons = Array.prototype.slice.call(page.querySelectorAll("[data-devlog-filter]"));
+      var entries = Array.prototype.slice.call(page.querySelectorAll("[data-devlog-entry]"));
+      var activeCategory = "all";
+
+      function applyFilters(updateUrl) {
+        var query = (search && search.value ? search.value : "").trim().toLowerCase();
+        var terms = query.split(/\\s+/).filter(Boolean);
         var visible = 0;
         entries.forEach(function (entry) {
-          var show = key === "all" || entry.getAttribute("data-category") === key;
+          var categoryMatch = activeCategory === "all" || entry.getAttribute("data-devlog-category") === activeCategory;
+          var haystack = entry.getAttribute("data-search") || "";
+          var searchMatch = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+          var show = categoryMatch && searchMatch;
           entry.hidden = !show;
           if (show) visible += 1;
         });
         buttons.forEach(function (button) {
-          var active = button.getAttribute("data-filter") === key;
+          var active = button.getAttribute("data-devlog-filter") === activeCategory;
           button.classList.toggle("is-active", active);
           button.setAttribute("aria-pressed", active ? "true" : "false");
         });
+        if (count) count.textContent = "Showing " + visible + " of " + entries.length + " entries";
         if (empty) empty.hidden = visible > 0;
+        if (updateUrl) {
+          var base = window.location.pathname;
+          var next = activeCategory === "all" ? base : base + "?category=" + encodeURIComponent(activeCategory);
+          if (window.location.pathname + window.location.search !== next) {
+            window.history.replaceState(null, "", next + window.location.hash);
+          }
+        }
       }
-      if (page) {
-        page.addEventListener("click", function (event) {
-          var button = event.target.closest("[data-filter]");
-          if (!button) return;
-          applyFilter(button.getAttribute("data-filter") || "all");
+
+      function setExpanded(entry, expanded) {
+        var button = entry.querySelector("[data-devlog-toggle]");
+        var body = entry.querySelector("[data-devlog-body]");
+        if (!button || !body) return;
+        button.setAttribute("aria-expanded", expanded ? "true" : "false");
+        body.hidden = !expanded;
+      }
+
+      function expandFromHash() {
+        var hash = (window.location.hash || "").replace(/^#/, "");
+        if (!hash) return false;
+        var target = null;
+        try { target = document.getElementById(decodeURIComponent(hash)); } catch (error) { target = document.getElementById(hash); }
+        if (!target || !target.hasAttribute("data-devlog-entry")) return false;
+        activeCategory = "all";
+        if (search) search.value = "";
+        applyFilters(false);
+        target.hidden = false;
+        setExpanded(target, true);
+        window.requestAnimationFrame(function () {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
         });
+        return true;
       }
-      var hash = (window.location.hash || "").replace(/^#/, "");
-      if (hash && document.getElementById(decodeURIComponent(hash))) {
-        applyFilter("all");
-      } else {
-        applyFilter("all");
+
+      page.addEventListener("click", function (event) {
+        var filterButton = event.target.closest("[data-devlog-filter]");
+        if (filterButton) {
+          activeCategory = filterButton.getAttribute("data-devlog-filter") || "all";
+          applyFilters(true);
+          return;
+        }
+        if (reset && event.target.closest("[data-devlog-reset]")) {
+          activeCategory = "all";
+          if (search) search.value = "";
+          applyFilters(true);
+          return;
+        }
+        var expandButton = event.target.closest("[data-devlog-toggle]");
+        if (expandButton) {
+          var entry = expandButton.closest("[data-devlog-entry]");
+          if (!entry) return;
+          setExpanded(entry, expandButton.getAttribute("aria-expanded") !== "true");
+          return;
+        }
+        var flip = event.target.closest("[data-devlog-flip]");
+        if (flip) {
+          var flipEntry = flip.closest("[data-devlog-entry]");
+          if (!flipEntry) return;
+          var stage = flipEntry.querySelector("[data-devlog-stage]");
+          var tech = flipEntry.querySelector('[data-devlog-face="tech"]');
+          var plain = flipEntry.querySelector('[data-devlog-face="plain"]');
+          if (!stage) return;
+          var flipped = !stage.classList.contains("is-flipped");
+          stage.classList.toggle("is-flipped", flipped);
+          flip.setAttribute("aria-pressed", flipped ? "true" : "false");
+          flip.textContent = flipped ? "Technical ↻" : "Plain English ↻";
+          if (tech) tech.setAttribute("aria-hidden", flipped ? "true" : "false");
+          if (plain) plain.setAttribute("aria-hidden", flipped ? "false" : "true");
+          return;
+        }
+        var anchor = event.target.closest(".devlog-anchor");
+        if (anchor) {
+          var id = (anchor.getAttribute("href") || "").replace(/^#/, "");
+          var anchorEntry = id ? document.getElementById(id) : null;
+          if (anchorEntry && anchorEntry.hasAttribute("data-devlog-entry")) {
+            setExpanded(anchorEntry, true);
+          }
+        }
+      });
+
+      if (search) {
+        search.addEventListener("input", function () { applyFilters(false); });
+      }
+      window.addEventListener("hashchange", expandFromHash);
+
+      if (!expandFromHash()) {
+        var initial = "all";
+        try {
+          initial = new URLSearchParams(window.location.search).get("category") || "all";
+        } catch (error) {
+          initial = "all";
+        }
+        var valid = buttons.some(function (button) {
+          return button.getAttribute("data-devlog-filter") === initial;
+        });
+        activeCategory = valid ? initial : "all";
+        applyFilters(false);
       }
     })();
   </script>
