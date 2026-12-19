@@ -2031,7 +2031,7 @@ def main():
 
     reading_pages = (
         ("community story", community_url, 'id="story-body"', 'class="interaction-bar"', 'id="reflections"'),
-        ("recorded archive", f"/stories/archive/{archive_story['id']}", 'id="story-prose"', 'class="interaction-bar"', 'id="reflections"'),
+        ("archive folktales", f"/stories/archive/{archive_story['id']}", 'id="story-prose"', 'class="interaction-bar"', 'id="reflections"'),
         ("Rajatarangini", f"/stories/rajatarangini/{raj_story['slug']}", 'id="story-prose"', 'class="interaction-bar"', 'id="reflections"'),
         ("interview memory", f"/memories/{memory['slug']}", 'id="story-prose"', 'class="interaction-bar"', 'id="reflections"'),
         ("folktale", f"/folktales/{folktale['slug']}", 'id="story-prose"', 'class="interaction-bar"', 'id="reflections"'),
@@ -2616,6 +2616,27 @@ def main():
           'id="interviews"' in stories_html
           and 'aria-controls="interviews"' in stories_html
           and 'data-story-tab="interviews"' in stories_html)
+    check("/stories names the folktale shelf consistently and keeps its anchors",
+          f"<strong>{len(app_module.RECORDED_ARCHIVE_STORIES)}</strong> folktales" in stories_html
+          and "<span>03</span> Folktales" in stories_html
+          and "03 / FOLKTALES" in stories_html
+          and "Recorded archive" not in stories_html
+          and "recorded tales" not in stories_html
+          and 'id="recorded-archive"' in stories_html
+          and 'id="tab-recorded"' in stories_html
+          and 'data-story-tab="recorded-archive"' in stories_html)
+    folktale = app_module.FOLKTALES[0]
+    folktale_page = guest.get(f"/folktales/{folktale['slug']}")
+    folktale_html = folktale_page.get_data(as_text=True)
+    check("/folktales/<slug> keeps its approved layout and source card",
+          folktale_page.status_code == 200
+          and 'class="story-reading-column"' in folktale_html
+          and '<aside class="story-source-card">' in folktale_html
+          and "About this telling" in folktale_html
+          and "Source &amp; story type" in folktale_html
+          and 'class="archive-glossary-link" href="/glossary"' in folktale_html
+          and "Explore the glossary" in folktale_html,
+          folktale_page.status_code)
 
     for memory in app_module.INTERVIEW_MEMORIES:
         memory_path = f"/memories/{memory['slug']}"
@@ -2633,6 +2654,23 @@ def main():
               in memory_html)
         check(f"{memory_path} has no link to the retired /interviews shelf",
               'href="/interviews"' not in memory_html)
+        check(f"{memory_path} has the boxed interview sidebar card",
+              'class="interview-sidebar-card"' in memory_html
+              and "About this interview" in memory_html
+              and "Voice &amp; oral history" in memory_html
+              and "<dt>TOLD BY</dt>" in memory_html
+              and f"<dd>{memory['byline']}</dd>" in memory_html
+              and "<dt>ARCHIVE SERIES</dt>" in memory_html
+              and "Memories of home" in memory_html
+              and "Oral history collection" in memory_html
+              and memory["place"] in memory_html
+              and 'class="archive-glossary-link" href="/glossary"' in memory_html
+              and "Explore the glossary" in memory_html
+              and "archive-source-note" not in memory_html)
+        check(f"{memory_path} shows the interviewer in the sidebar card",
+              memory.get("interviewer") == "Saideep Sharma"
+              and "<dt>INTERVIEWED BY</dt>" in memory_html
+              and "<dd>Saideep Sharma</dd>" in memory_html)
 
     sitemap = guest.get("/sitemap.xml")
     sitemap_text = sitemap.get_data(as_text=True)
@@ -2989,7 +3027,21 @@ def main():
     shelves_js = (Path(__file__).resolve().parent / "static" / "js" / "story-shelves.js").read_text(encoding="utf-8")
     check("the stories tab script keeps the hash aliases",
           '"memories-of-home": "interviews"' in shelves_js
-          and '"rajatarangini": "rajatarangini-collection"' in shelves_js)
+          and '"rajatarangini": "rajatarangini-collection"' in shelves_js
+          and '"recorded": "recorded-archive"' in shelves_js)
+    interview_css = (Path(__file__).resolve().parent / "static/css/globals.css").read_text(encoding="utf-8")
+    check("the interview sidebar card is a sticky bordered surface with dark-mode contrast",
+          ".interview-sidebar-card" in interview_css
+          and "position: sticky" in interview_css
+          and "top: 104px" in interview_css
+          and "border: 1px solid var(--line)" in interview_css
+          and "border-radius: 18px" in interview_css
+          and "padding: 20px" in interview_css
+          and ':root[data-theme="dark"] .interview-sidebar-card' in interview_css)
+    check("the interview layout balances at 260px and stacks cleanly below 960px",
+          "grid-template-columns: 260px minmax(0, 680px)" in interview_css
+          and "@media (max-width: 959px)" in interview_css
+          and ".interview-sidebar-card { position: static; width: 100%; max-width: none; }" in interview_css)
 
     print("\n22. Interviewer attribution")
     check("every live interview credits Saideep Sharma as interviewer",
@@ -3034,10 +3086,28 @@ def main():
             check(f"an interview with a {label} interviewer still renders cleanly",
                   blank_page.status_code == 200
                   and "Interviewed by" not in blank_html
-                  and "interview-meta-credit" not in blank_html,
+                  and "interview-meta-credit" not in blank_html
+                  and "<dt>INTERVIEWED BY</dt>" not in blank_html,
                   blank_page.status_code)
         finally:
             app_module.INTERVIEW_MEMORIES.remove(temp_memory)
+
+    recorded_by_memory = dict(app_module.INTERVIEW_MEMORIES[0])
+    recorded_by_memory["slug"] = "interviewer-recorded-by-check"
+    recorded_by_memory.pop("interviewer", None)
+    recorded_by_memory["recorded_by"] = "Archive Desk"
+    app_module.INTERVIEW_MEMORIES.append(recorded_by_memory)
+    try:
+        rb_page = guest.get(f"/memories/{recorded_by_memory['slug']}")
+        rb_html = rb_page.get_data(as_text=True)
+        check("an interview with recorded_by renders that credit in the sidebar card",
+              rb_page.status_code == 200
+              and "<dt>INTERVIEWED BY</dt>" in rb_html
+              and "<dd>Archive Desk</dd>" in rb_html
+              and "Interviewed by Archive Desk" in rb_html,
+              rb_page.status_code)
+    finally:
+        app_module.INTERVIEW_MEMORIES.remove(recorded_by_memory)
 
     search_html = guest.get("/search?q=Saideep+Sharma").get_data(as_text=True)
     check("search finds interviews by interviewer name",

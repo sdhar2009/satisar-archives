@@ -33,6 +33,7 @@
   const hashAliases = {
     "memories-of-home": "interviews",
     "rajatarangini": "rajatarangini-collection",
+    "recorded": "recorded-archive",
   };
   const initialTab = hashAliases[initial] || initial;
   select(buttons.some((button) => button.dataset.storyTab === initialTab)

@@ -8,6 +8,7 @@
 {% block og_image %}{{ base_url }}/og/interview/{{ memory.slug }}.png{% endblock %}
 
 {% block jsonld %}
+{% set interviewer = memory.interviewer or memory.recorded_by %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -15,7 +16,7 @@
   "headline": {{ memory.title | tojson }},
   "description": {{ memory.subtitle | tojson }},
   "author": {"@type": "Person", "name": {{ memory.byline | tojson }}},
-  {% if memory.interviewer %}"contributor": {"@type": "Person", "name": {{ memory.interviewer | tojson }}},
+  {% if interviewer %}"contributor": {"@type": "Person", "name": {{ interviewer | tojson }}},
   {% endif %}"publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
   "mainEntityOfPage": {{ (base_url ~ request.path) | tojson }},
   "image": {{ (base_url ~ '/og/interview/' ~ memory.slug ~ '.png') | tojson }}
@@ -24,6 +25,7 @@
 {% endblock %}
 
 {% block body %}
+{% set interviewer = memory.interviewer or memory.recorded_by %}
 <main class="site-page archive-story-page interview-memory-page">
   <article class="site-shell archive-reading-shell">
     <nav class="archive-story-breadcrumb" aria-label="Breadcrumb">
@@ -36,7 +38,7 @@
       <h1 class="archive-story-title">{{ memory.title }}</h1>
       <p class="archive-story-deck">{{ memory.subtitle }}</p>
       {% set reading_minutes = ((memory.paragraphs|join(' ')).split()|length // 180 + 1) %}
-      <div class="archive-story-meta"><span>Interview based telling</span><span>As told by {{ memory.byline }}</span>{% if memory.interviewer %}<span class="interview-meta-credit">Interviewed by {{ memory.interviewer }}</span>{% endif %}<span>{{ reading_minutes }} min read</span></div>
+      <div class="archive-story-meta"><span>Interview based telling</span><span>As told by {{ memory.byline or 'Anonymous storyteller' }}</span>{% if interviewer %}<span class="interview-meta-credit">Interviewed by {{ interviewer }}</span>{% endif %}<span>{{ reading_minutes }} min read</span></div>
     </header>
 
     {# The themes are already listed in the sidebar; the hero does not repeat
@@ -50,10 +52,30 @@
     <div class="archive-story-rule" aria-hidden="true"><span></span>❧<span></span></div>
 
     <div class="archive-reading-layout interview-reading-layout">
-      <aside class="archive-reading-index" aria-label="Story themes">
-        <p class="eyebrow">Remembered here</p>
-        <div class="archive-story-tags">{% for theme in memory.themes %}<span>{{ theme }}</span>{% endfor %}</div>
-        <div class="archive-source-note"><span class="archive-source-mark" aria-hidden="true">❧</span><p>Archive series</p><strong>Memories of home<br>Oral history collection</strong></div>
+      <aside class="interview-sidebar-card" aria-label="About this interview">
+        <p class="eyebrow">About this interview</p>
+        <h2>Voice &amp; oral history</h2>
+        <dl class="interview-credit-list">
+          <div class="interview-credit-row">
+            <dt>TOLD BY</dt>
+            <dd>{{ memory.byline or 'Anonymous storyteller' }}</dd>
+          </div>
+          {% if interviewer %}
+          <div class="interview-credit-row">
+            <dt>INTERVIEWED BY</dt>
+            <dd>{{ interviewer }}</dd>
+          </div>
+          {% endif %}
+          <div class="interview-credit-row">
+            <dt>ARCHIVE SERIES</dt>
+            <dd>Memories of home<br>Oral history collection{% if memory.place %}<span class="interview-sidebar-place">{{ memory.place }}</span>{% endif %}</dd>
+          </div>
+        </dl>
+        <div class="interview-sidebar-themes">
+          <p class="eyebrow">Remembered here</p>
+          <div class="archive-story-tags">{% for theme in memory.themes %}<span>{{ theme }}</span>{% endfor %}</div>
+        </div>
+        <a class="archive-glossary-link" href="/glossary">Explore the glossary <span aria-hidden="true">→</span></a>
       </aside>
       <div class="story-prose archive-story-prose interview-story-prose story-sheet" id="story-prose">
         {% for paragraph in memory.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}

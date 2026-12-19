@@ -3463,7 +3463,7 @@ def _related_memories(exclude_id, limit=3):
         related.append({
             "title": story["title"],
             "url": _archive_story_href(story["id"]),
-            "meta": "Recorded archive",
+            "meta": "Folktales",
             "excerpt": (story.get("snippet") or "")[:150],
         })
     return related[:limit]
@@ -3978,7 +3978,7 @@ def _is_story_favorite(conn, profile_visitor_id, collection, slug):
 # spelling since it shipped, so this simply extends it to the newer tables.
 STORY_COLLECTIONS = {
     "folktale": "Folktale",
-    "archive": "Recorded archive",
+    "archive": "Folktales",
     "rajatarangini": "Rajatarangini",
     "interview": "Interview",
     "community": "Community story",
@@ -9706,7 +9706,7 @@ def og_card(kind, slug):
             elif kind == "archive":
                 found = next((s for s in RECORDED_ARCHIVE_STORIES if s.get("id") == slug and _is_public_entry(s)), None)
                 if found:
-                    title, kicker = found.get("title", title), "Recorded archive"
+                    title, kicker = found.get("title", title), "Folktales"
             elif kind == "chronicle":
                 found = next((s for s in RAJATARANGINI_STORIES if s.get("slug") == slug and _is_public_entry(s)), None)
                 if found:
@@ -10105,8 +10105,8 @@ def _build_archive_zip():
         readme = [
             "# Satisar Archives — exported copy",
             "",
-            "This archive holds two kinds of material: folktales and recorded stories from",
-            "the public collection, and community memories that were published after their",
+            "This archive holds folktales from the public collection, and community memories",
+            "that were published after their",
             "contributor gave publication permission.",
             "",
             "What is NOT in this file: interview transcripts, raw recordings, internal notes",
@@ -10257,7 +10257,7 @@ TOUR_STEPS = [
         "what": "Recorded stories, interview memories and retellings from the Rajatarangini, kept in separate "
                 "shelves so you always know what you are reading. Every one carries the same reading tools.",
         "do": [
-            "Browse the shelves: recorded archive, interview memories, Rajatarangini.",
+            "Browse the shelves: folktales, interview memories, Rajatarangini.",
             "Open any story and look at the row beside A− / A / A+: Listen reads the title and the prose aloud.",
             "Appreciate it, save it to your reading shelf, and share it — all three work without an account for reading.",
             "Add a reflection at the bottom: 'did your family tell this differently?'",

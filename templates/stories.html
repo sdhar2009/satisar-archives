@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Kashmiri Stories, Folktales & Interviews · Satisar Archives{% endblock %}
-{% block meta_description %}Read Kashmiri folktales, Rajatarangini chronicles, recorded archive stories and first-hand interviews, each edited and reviewed before publication.{% endblock %}
+{% block meta_description %}Read Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews, each edited and reviewed before publication.{% endblock %}
 
 {% block body %}
 <div class="site-page stories-page">
@@ -16,7 +16,7 @@
           <p class="stories-header-lead">Folktales, chronicle tales and first-hand memories — every entry keeps its teller, place and source close.</p>
           <p class="stories-intro-note"><a class="glossary-inline-link" href="/glossary">Some words need a gloss — explore the glossary <span aria-hidden="true">→</span></a></p>
           <ul class="stories-counts" aria-label="The archive at a glance">
-            <li><strong>{{ recorded_stories|length }}</strong> recorded tales</li>
+            <li><strong>{{ recorded_stories|length }}</strong> folktales</li>
             <li><strong>{{ interview_memories|length }}</strong> interviews</li>
             <li><strong>{{ rajatarangini_stories|length }}</strong> chronicle tales</li>
           </ul>
@@ -38,7 +38,7 @@
       <nav class="stories-jump" role="tablist" aria-label="Stories collections" data-story-tabs>
         <button type="button" role="tab" id="tab-interviews" aria-controls="interviews" aria-selected="true" data-story-tab="interviews"><span>01</span> Interviews <b>{{ interview_memories|length }}</b></button>
         <button type="button" role="tab" id="tab-chronicle" aria-controls="rajatarangini-collection" aria-selected="false" data-story-tab="rajatarangini-collection" tabindex="-1"><span>02</span> Rajatarangini <b>{{ rajatarangini_stories|length }}</b></button>
-        <button type="button" role="tab" id="tab-recorded" aria-controls="recorded-archive" aria-selected="false" data-story-tab="recorded-archive" tabindex="-1"><span>03</span> Recorded archive <b>{{ recorded_stories|length }}</b></button>
+        <button type="button" role="tab" id="tab-recorded" aria-controls="recorded-archive" aria-selected="false" data-story-tab="recorded-archive" tabindex="-1"><span>03</span> Folktales <b>{{ recorded_stories|length }}</b></button>
       </nav>
 
       {# Ways into the archive — one compact row of links, not six cards #}
@@ -122,14 +122,14 @@
         </div>
       </section>
 
-      {# 03 — Recorded archive #}
+      {# 03 — Folktales #}
       <section class="story-editorial-section story-shelf-panel" id="recorded-archive" role="tabpanel" aria-labelledby="tab-recorded" data-story-panel hidden>
         <header class="stories-section-heading">
           <div>
-            <p class="stories-section-kicker">03 / The recorded archive</p>
+            <p class="stories-section-kicker">03 / FOLKTALES</p>
             <h2 id="recorded-archive-heading">Voices carried forward</h2>
           </div>
-          <span class="stories-section-count">{{ recorded_stories|length }} <small>entries</small></span>
+          <span class="stories-section-count">{{ recorded_stories|length }} <small>folktales</small></span>
         </header>
         <p class="story-editorial-intro">
           Folktales, sacred narratives and family memories from across Kashmir. Every entry keeps its teller, place and themes close to the story.

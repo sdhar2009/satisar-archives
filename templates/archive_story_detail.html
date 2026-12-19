@@ -13,7 +13,7 @@
   "@type": "Article",
   "headline": {{ story.title | tojson }},
   "description": {{ (story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) | tojson }},
-  "articleSection": {{ ('Rajatarangini' if collection == 'rajatarangini' else 'Recorded archive') | tojson }},
+  "articleSection": {{ ('Rajatarangini' if collection == 'rajatarangini' else 'Folktales') | tojson }},
   "publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
   "mainEntityOfPage": {{ (base_url ~ request.path) | tojson }},
   "image": {{ (base_url ~ '/og/' ~ ('chronicle' if collection == 'rajatarangini' else 'archive') ~ '/' ~ (story.slug if collection == 'rajatarangini' else story.id) ~ '.png') | tojson }}
@@ -26,11 +26,11 @@
   <article class="site-shell archive-reading-shell">
     <nav class="archive-story-breadcrumb" aria-label="Breadcrumb">
       <a href="/stories">Stories</a><span aria-hidden="true">/</span>
-      <span>{{ "Rajatarangini" if collection == "rajatarangini" else "Recorded archive" }}</span>
+      <span>{{ "Rajatarangini" if collection == "rajatarangini" else "Folktales" }}</span>
     </nav>
 
     <header class="archive-story-header">
-      <div class="archive-story-kicker"><span class="archive-seal" aria-hidden="true">✳</span><span>{{ "A chronicle of Kashmir" if collection == "rajatarangini" else "From the recorded archive" }}</span></div>
+      <div class="archive-story-kicker"><span class="archive-seal" aria-hidden="true">✳</span><span>{{ "A chronicle of Kashmir" if collection == "rajatarangini" else "From the folktales" }}</span></div>
       <p class="eyebrow">{{ story.region if story.region is defined else story.period }} <span aria-hidden="true">·</span> {{ "Historical account" if collection == "rajatarangini" else "Oral tradition" }}</p>
       <h1 class="archive-story-title">{{ story.title }}</h1>
       <p class="archive-story-deck">{{ story.subtitle if story.subtitle is defined else story.snippet if not full_reading else "A story held in the living memory of Kashmir." }}</p>
@@ -87,7 +87,7 @@
     </div>
 
     {% if not full_reading and collection == "archive" %}
-    <aside class="archive-text-note story-provenance"><span aria-hidden="true">✧</span><p><strong>A recorded telling.</strong> The archive preserves this story as a summary and source note. We have not added details beyond the record.</p></aside>
+    <aside class="archive-text-note story-provenance"><span aria-hidden="true">✧</span><p><strong>A folktale telling.</strong> The archive preserves this story as a summary and source note. We have not added details beyond the record.</p></aside>
     {% endif %}
 
     {% include "_story_interactions.html" %}
@@ -111,7 +111,7 @@
       <p class="eyebrow" id="keep-reading-title">Keep reading</p>
       <div class="keep-reading-links">
         <a href="/stories#folktales">More folktales <span aria-hidden="true">→</span></a>
-        <a href="/stories">More recorded stories <span aria-hidden="true">→</span></a>
+        <a href="/stories">All folktales <span aria-hidden="true">→</span></a>
         <a href="/stories#interviews">Interviews <span aria-hidden="true">→</span></a>
         <a href="/calendar">The calendar <span aria-hidden="true">→</span></a>
       </div>

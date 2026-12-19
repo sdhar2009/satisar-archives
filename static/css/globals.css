@@ -1467,8 +1467,72 @@ body.is-plate-open { overflow: hidden; }
 .interview-memory-header { max-width: 850px; }
 .interview-memory-tags { justify-content: center; }
 .interview-editor-note { max-width: 790px; }
-.interview-reading-layout { grid-template-columns: 200px minmax(0, 680px); }
-.interview-reading-layout .archive-reading-index .archive-story-tags { margin-top: 14px; }
+.interview-reading-layout { grid-template-columns: 260px minmax(0, 680px); align-items: start; }
+.interview-sidebar-card {
+  position: sticky;
+  top: 104px;
+  align-self: start;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--clay-soft) 22%, var(--surface)));
+  padding: 20px;
+  box-shadow: var(--shadow-small);
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .interview-sidebar-card {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--line) 90%, var(--clay));
+  box-shadow: none;
+}
+.interview-sidebar-card .eyebrow { margin: 0; font-size: 9px; }
+.interview-sidebar-card h2 {
+  margin: 8px 0 14px;
+  font: 500 20px/1.2 "Newsreader", Georgia, serif;
+  letter-spacing: -.01em;
+}
+.interview-credit-list { display: grid; gap: 12px; margin: 0; }
+.interview-credit-row {
+  display: grid;
+  gap: 3px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.interview-credit-row:first-child { padding-top: 0; border-top: 0; }
+.interview-credit-row dt {
+  color: var(--subtle);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.interview-credit-row dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.interview-sidebar-place {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.interview-sidebar-themes {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.interview-sidebar-themes .archive-story-tags { margin-top: 10px; }
+.interview-sidebar-card .archive-glossary-link { margin-top: 16px; }
+@media (max-width: 959px) {
+  .interview-reading-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .interview-sidebar-card { position: static; width: 100%; max-width: none; }
+}
 .interview-story-prose p { font-size: 19px; }
 .interview-story-prose p.interview-editorial-note { border-top: 1px solid var(--line); padding-top: 16px; color: var(--subtle); font: 450 12px/1.7 var(--font-body, sans-serif); }
 .interview-related { max-width: 900px; margin: 58px auto 0; border-top: 1px solid var(--line); padding-top: 24px; }
@@ -10006,7 +10070,7 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   .site-header, .mobile-nav, .mobile-nav-scrim, .site-footer, .skip-link,
   .db-banner, .toast-host, .tour-bar, .story-back-link,
   .archive-story-breadcrumb, .song-book-bar, .song-verses-head, .reader-tools,
-  .archive-reading-index, .song-steps, .song-related, .interview-related,
+  .archive-reading-index, .interview-sidebar-card, .song-steps, .song-related, .interview-related,
   .keep-reading-strip, .story-source-card, .story-action-row, .story-comments,
   .story-interactions, .archive-story-ending, .archive-text-note,
   .calendar-toolbar, .daily-card, .back-nav, .share-menu, .obs-links,

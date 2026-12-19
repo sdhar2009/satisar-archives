@@ -6,7 +6,7 @@ Live site: https://satisar-archives.onrender.com
 
 ## What it preserves
 
-- Kashmiri folktales, recorded archive stories, and Rajatarangini chronicle tales
+- Kashmiri folktales and Rajatarangini chronicle tales
 - Devotional songs and folk songs with translations and print layouts
 - Interviews and first-hand memories, including Member Memories with optional photos
 - A Kashmiri tithi calendar, observances, and ICS subscription feeds
@@ -20,7 +20,7 @@ The site uses Python and Flask, served with Waitress. Supabase PostgreSQL provid
 ## Core routes
 
 - `/` home
-- `/stories` folktales, interviews, Rajatarangini, and recorded archive stories
+- `/stories` folktales, interviews, and Rajatarangini chronicles
 - `/memories` Member Memories (approved reader submissions, with full detail pages)
 - `/songs` Kashmiri songs archive
 - `/calendar` tithi calendar, observances, and festival pages
