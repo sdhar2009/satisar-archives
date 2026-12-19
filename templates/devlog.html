@@ -27,20 +27,32 @@
         <button type="button" class="devlog-expand-all" data-devlog-expand-all aria-pressed="false">Expand all</button>
       </div>
 
-      <nav class="devlog-filters-wrap" aria-label="Filter build log entries">
-        <div class="devlog-filters" role="group" aria-label="Entry categories">
-          <button type="button" class="devlog-filter is-active" data-devlog-filter="all" aria-pressed="true">All</button>
-          {% for category in categories %}
-          <button type="button" class="devlog-filter" data-devlog-filter="{{ category }}" aria-pressed="false">{{ category }}</button>
-          {% endfor %}
+      <div class="devlog-filter-panel">
+        <nav class="devlog-filters-wrap" aria-label="Filter build log entries">
+          <div class="devlog-filters" role="group" aria-label="Entry categories">
+            <button type="button" class="devlog-filter is-active" data-devlog-filter="all" aria-pressed="true">All</button>
+            {% for category in categories %}
+            <button type="button" class="devlog-filter" data-devlog-filter="{{ category }}" aria-pressed="false">{{ category }}</button>
+            {% endfor %}
+          </div>
+        </nav>
+        <div class="devlog-weight-row" aria-label="Filter by engineering weight">
+          <span class="devlog-weight-label" id="devlog-weight-label">Weight</span>
+          <div class="devlog-tier-filters" role="group" aria-labelledby="devlog-weight-label">
+            <button type="button" class="devlog-tier-filter is-active" data-devlog-tier-filter="all" aria-pressed="true">All impact <span class="devlog-tier-count">{{ entries|length }}</span></button>
+            <button type="button" class="devlog-tier-filter" data-devlog-tier-filter="major" aria-pressed="false"><span class="devlog-tier-dot is-major" aria-hidden="true"></span>Major <span class="devlog-tier-count">{{ tier_counts.major }}</span></button>
+            <button type="button" class="devlog-tier-filter" data-devlog-tier-filter="moderate" aria-pressed="false"><span class="devlog-tier-dot is-moderate" aria-hidden="true"></span>Moderate <span class="devlog-tier-count">{{ tier_counts.moderate }}</span></button>
+            <button type="button" class="devlog-tier-filter" data-devlog-tier-filter="standard" aria-pressed="false"><span class="devlog-tier-dot is-standard" aria-hidden="true"></span>Standard <span class="devlog-tier-count">{{ tier_counts.standard }}</span></button>
+          </div>
         </div>
-      </nav>
+      </div>
 
       <div class="devlog-timeline">
         {% for entry in entries %}
         {% set search_text = [entry.date, entry.title, entry.category, entry.commits|join(' '), entry.trigger, entry.fix, entry.plain_trigger, entry.plain_fix]|join(' ')|lower %}
         <article class="devlog-entry" id="{{ entry.id }}" data-devlog-entry
                  data-devlog-category="{{ entry.category }}"
+                 data-tier="{{ entry.tier }}"
                  data-search="{{ search_text|e }}">
           <header class="devlog-entry-head">
             <h2 class="devlog-entry-title">
@@ -50,6 +62,7 @@
                 <span class="devlog-entry-meta">
                   <time class="devlog-date" datetime="{{ entry.date }}">{{ entry.date }}</time>
                   <span class="devlog-category">{{ entry.category }}</span>
+                  {% if entry.tier == "major" %}<span class="devlog-tier-pill" data-tier-pill>MAJOR</span>{% elif entry.tier == "moderate" %}<span class="devlog-tier-pill" data-tier-pill>MODERATE</span>{% endif %}
                 </span>
                 <span class="devlog-title-text">{{ entry.title }}</span>
                 <span class="devlog-chevron" aria-hidden="true">⌄</span>

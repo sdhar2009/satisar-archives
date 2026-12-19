@@ -8843,11 +8843,16 @@ def devlog_page():
     preferred = ["Infrastructure", "Frontend", "Backend", "Archive", "Architecture"]
     categories = [category for category in preferred if category in known]
     categories += [category for category in known if category not in categories]
+    tier_counts = {
+        tier: sum(1 for entry in DEVLOG_ENTRIES if entry.get("tier") == tier)
+        for tier in ("major", "moderate", "standard")
+    }
     response = make_response(render_template(
         "devlog.html",
         active_path="/devlog",
         entries=DEVLOG_ENTRIES,
         categories=categories,
+        tier_counts=tier_counts,
     ))
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response

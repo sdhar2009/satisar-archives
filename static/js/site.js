@@ -2314,8 +2314,10 @@ document.addEventListener("click", function (event) {
   const reset = page.querySelector('[data-devlog-reset]');
   const expandAll = page.querySelector('[data-devlog-expand-all]');
   const buttons = Array.from(page.querySelectorAll('[data-devlog-filter]'));
+  const tierButtons = Array.from(page.querySelectorAll('[data-devlog-tier-filter]'));
   const entries = Array.from(page.querySelectorAll('[data-devlog-entry]'));
   let activeCategory = 'all';
+  let activeTier = 'all';
 
   function applyFilters(updateUrl) {
     const query = (search && search.value ? search.value : '').trim().toLowerCase();
@@ -2323,9 +2325,10 @@ document.addEventListener("click", function (event) {
     let visible = 0;
     entries.forEach(function (entry) {
       const categoryMatch = activeCategory === 'all' || entry.getAttribute('data-devlog-category') === activeCategory;
+      const tierMatch = activeTier === 'all' || entry.getAttribute('data-tier') === activeTier;
       const haystack = entry.getAttribute('data-search') || '';
       const searchMatch = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
-      const show = categoryMatch && searchMatch;
+      const show = categoryMatch && tierMatch && searchMatch;
       entry.hidden = !show;
       if (show) visible += 1;
     });
@@ -2334,12 +2337,20 @@ document.addEventListener("click", function (event) {
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    tierButtons.forEach(function (button) {
+      const active = button.getAttribute('data-devlog-tier-filter') === activeTier;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     if (count) count.textContent = 'Showing ' + visible + ' of ' + entries.length + ' entries';
     if (empty) empty.hidden = visible > 0;
     syncExpandAll();
     if (updateUrl) {
       const base = window.location.pathname;
-      const next = activeCategory === 'all' ? base : base + '?category=' + encodeURIComponent(activeCategory);
+      const params = [];
+      if (activeCategory !== 'all') params.push('category=' + encodeURIComponent(activeCategory));
+      if (activeTier !== 'all') params.push('tier=' + encodeURIComponent(activeTier));
+      const next = base + (params.length ? '?' + params.join('&') : '');
       if (window.location.pathname + window.location.search !== next) {
         window.history.replaceState(null, '', next + window.location.hash);
       }
@@ -2380,6 +2391,7 @@ document.addEventListener("click", function (event) {
     try { target = document.getElementById(decodeURIComponent(hash)); } catch (error) { target = document.getElementById(hash); }
     if (!target || !target.hasAttribute('data-devlog-entry')) return false;
     activeCategory = 'all';
+    activeTier = 'all';
     if (search) search.value = '';
     applyFilters(false);
     target.hidden = false;
@@ -2398,8 +2410,15 @@ document.addEventListener("click", function (event) {
       applyFilters(true);
       return;
     }
+    const tierButton = event.target.closest('[data-devlog-tier-filter]');
+    if (tierButton) {
+      activeTier = tierButton.getAttribute('data-devlog-tier-filter') || 'all';
+      applyFilters(true);
+      return;
+    }
     if (reset && event.target.closest('[data-devlog-reset]')) {
       activeCategory = 'all';
+      activeTier = 'all';
       if (search) search.value = '';
       applyFilters(true);
       return;
@@ -2451,16 +2470,24 @@ document.addEventListener("click", function (event) {
   window.addEventListener('hashchange', expandFromHash);
 
   if (!expandFromHash()) {
-    let initial = 'all';
+    let initialCategory = 'all';
+    let initialTier = 'all';
     try {
-      initial = new URLSearchParams(window.location.search).get('category') || 'all';
+      const params = new URLSearchParams(window.location.search);
+      initialCategory = params.get('category') || 'all';
+      initialTier = params.get('tier') || 'all';
     } catch (error) {
-      initial = 'all';
+      initialCategory = 'all';
+      initialTier = 'all';
     }
-    const valid = buttons.some(function (button) {
-      return button.getAttribute('data-devlog-filter') === initial;
+    const validCategory = buttons.some(function (button) {
+      return button.getAttribute('data-devlog-filter') === initialCategory;
     });
-    activeCategory = valid ? initial : 'all';
+    const validTier = tierButtons.some(function (button) {
+      return button.getAttribute('data-devlog-tier-filter') === initialTier;
+    });
+    activeCategory = validCategory ? initialCategory : 'all';
+    activeTier = validTier ? initialTier : 'all';
     applyFilters(false);
   }
 })();

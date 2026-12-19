@@ -4048,10 +4048,11 @@ def main():
     check("/devlog holds all 64 verified milestones", len(app_module.DEVLOG_ENTRIES) == 64,
           len(app_module.DEVLOG_ENTRIES))
     required_devlog_keys = {
-        "id", "date", "title", "category", "trigger", "fix",
+        "id", "date", "title", "category", "tier", "trigger", "fix",
         "plain_trigger", "plain_fix", "commits",
     }
     valid_devlog_categories = {"Infrastructure", "Frontend", "Backend", "Archive", "Architecture"}
+    valid_devlog_tiers = {"standard", "moderate", "major"}
     devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
     devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
     check("/devlog entries have the exact schema, unique slugs and valid categories",
@@ -4065,6 +4066,17 @@ def main():
           and devlog_dates == sorted(devlog_dates, reverse=True)
           and devlog_dates[0] == "2026-12-19"
           and devlog_dates[-1] == "2026-09-24")
+    check("/devlog entries all carry a valid weight tier",
+          all(entry.get("tier") in valid_devlog_tiers
+              for entry in app_module.DEVLOG_ENTRIES))
+    devlog_tier_counts = {
+        tier: sum(1 for entry in app_module.DEVLOG_ENTRIES if entry.get("tier") == tier)
+        for tier in ("major", "moderate", "standard")
+    }
+    check("/devlog weight tiers are all represented with major kept selective",
+          all(devlog_tier_counts[tier] > 0 for tier in valid_devlog_tiers)
+          and devlog_tier_counts["major"] / len(app_module.DEVLOG_ENTRIES) < 0.25,
+          devlog_tier_counts)
     check("/devlog has the Build Log header and entry count",
           "Build Log" in devlog_html
           and "Challenges and decisions behind Satisar Archives" in devlog_html
@@ -4119,6 +4131,45 @@ def main():
     check("/devlog has the category filter pills",
           all(f'data-devlog-filter="{category}"' in devlog_html
               for category in ("all", "Infrastructure", "Frontend", "Backend", "Archive", "Architecture")))
+    rendered_tiers = re.findall(r'data-tier="(standard|moderate|major)"', devlog_html)
+    check("/devlog renders a data-tier attribute for every entry",
+          rendered_tiers == [entry["tier"] for entry in app_module.DEVLOG_ENTRIES],
+          devlog_tier_counts)
+    check("/devlog renders the weight filter controls with tier counts",
+          "devlog-weight-row" in devlog_html
+          and "All impact" in devlog_html
+          and all(f'data-devlog-tier-filter="{tier}"' in devlog_html
+                  for tier in ("all", "major", "moderate", "standard"))
+          and all(f'<span class="devlog-tier-count">{devlog_tier_counts[tier]}</span>' in devlog_html
+                  for tier in ("major", "moderate", "standard"))
+          and f'<span class="devlog-tier-count">{len(app_module.DEVLOG_ENTRIES)}</span>' in devlog_html)
+    expected_tier_pills = [
+        "MAJOR" if entry["tier"] == "major" else "MODERATE"
+        for entry in app_module.DEVLOG_ENTRIES
+        if entry["tier"] in ("major", "moderate")
+    ]
+    rendered_tier_pills = re.findall(
+        r'<span class="devlog-tier-pill" data-tier-pill>(MAJOR|MODERATE)</span>', devlog_html)
+    check("/devlog shows compact major and moderate pills without standard pills",
+          rendered_tier_pills == expected_tier_pills
+          and len(rendered_tier_pills) == devlog_tier_counts["major"] + devlog_tier_counts["moderate"])
+    check("/devlog script combines the weight tier with category and search filters",
+          "data-devlog-tier-filter" in devlog_js
+          and "activeTier" in devlog_js
+          and "tierMatch" in devlog_js)
+    devlog_css = (Path(__file__).resolve().parent / "static/css/globals.css").read_text(encoding="utf-8")
+    check("/devlog styles define restrained tier accents, hover tint and pills in both themes",
+          '.devlog-entry[data-tier="moderate"]' in devlog_css
+          and '.devlog-entry[data-tier="major"]' in devlog_css
+          and '[data-theme="dark"] .devlog-entry[data-tier="moderate"]' in devlog_css
+          and '[data-theme="dark"] .devlog-entry[data-tier="major"]' in devlog_css
+          and "border-left: 3px solid var(--devlog-tier-accent)" in devlog_css
+          and "border-left-color: var(--devlog-tier-accent)" in devlog_css
+          and ".devlog-tier-pill" in devlog_css
+          and ".devlog-tier-dot.is-major" in devlog_css
+          and ".devlog-tier-dot.is-moderate" in devlog_css
+          and ".devlog-tier-dot.is-standard" in devlog_css
+          and ".devlog-weight-row" in devlog_css)
     toggle_expanded = re.findall(r'data-devlog-toggle[^>]*aria-expanded="(true|false)"', devlog_html)
     check("/devlog collapses every entry except the latest with button controls",
           len(toggle_expanded) == len(app_module.DEVLOG_ENTRIES)
@@ -4174,6 +4225,30 @@ def main():
           len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 64
           and standalone_text.count('aria-expanded="true"') == 1
           and standalone_text.count('aria-expanded="false"') >= 63)
+    standalone_article_tiers = re.findall(
+        r'<article class="devlog-entry"[^>]*data-tier="(standard|moderate|major)"',
+        standalone_text)
+    check("the standalone devlog export stays in sync with entry tier data",
+          standalone_article_tiers == [entry["tier"] for entry in app_module.DEVLOG_ENTRIES])
+    standalone_tier_pills = re.findall(
+        r'<span class="devlog-tier-pill" data-tier-pill>(MAJOR|MODERATE)</span>', standalone_text)
+    check("the standalone devlog export mirrors the weight filter and tier pills",
+          "devlog-weight-row" in standalone_text
+          and "All impact" in standalone_text
+          and all(f'data-devlog-tier-filter="{tier}"' in standalone_text
+                  for tier in ("all", "major", "moderate", "standard"))
+          and all(f'<span class="devlog-tier-count">{devlog_tier_counts[tier]}</span>' in standalone_text
+                  for tier in ("major", "moderate", "standard"))
+          and standalone_tier_pills == expected_tier_pills
+          and '.devlog-entry[data-tier="moderate"]' in standalone_text
+          and '.devlog-entry[data-tier="major"]' in standalone_text
+          and '[data-theme="dark"] .devlog-entry[data-tier="major"]' in standalone_text
+          and ".devlog-tier-pill" in standalone_text
+          and ".devlog-tier-dot.is-major" in standalone_text
+          and ".devlog-tier-dot.is-moderate" in standalone_text
+          and ".devlog-tier-dot.is-standard" in standalone_text
+          and "activeTier" in standalone_text
+          and "tierMatch" in standalone_text)
 
     print("\nProfile quick-card popover, memory cards and handle backfill")
     signed_in_html = member.get("/").get_data(as_text=True)

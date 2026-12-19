@@ -48,6 +48,10 @@ def search_text(entry):
 def render_entries(entries):
     blocks = []
     for index, entry in enumerate(entries):
+        tier = entry.get("tier", "standard")
+        tier_pill = ""
+        if tier in ("major", "moderate"):
+            tier_pill = f'<span class="devlog-tier-pill" data-tier-pill>{esc(tier.upper())}</span>'
         commits = ""
         if entry.get("commits"):
             chips = "".join(
@@ -64,6 +68,7 @@ def render_entries(entries):
         blocks.append(
             f'<article class="devlog-entry" id="{esc(entry["id"])}" '
             f'data-devlog-entry data-devlog-category="{esc(entry["category"])}" '
+            f'data-tier="{esc(tier)}" '
             f'data-search="{esc(search_text(entry))}">'
             '<header class="devlog-entry-head">'
             '<h2 class="devlog-entry-title">'
@@ -73,6 +78,7 @@ def render_entries(entries):
             '<span class="devlog-entry-meta">'
             f'<time class="devlog-date" datetime="{esc(entry["date"])}">{esc(entry["date"])}</time>'
             f'<span class="devlog-category">{esc(entry["category"])}</span>'
+            f"{tier_pill}"
             "</span>"
             f'<span class="devlog-title-text">{esc(entry["title"])}</span>'
             '<span class="devlog-chevron" aria-hidden="true">⌄</span>'
@@ -127,12 +133,34 @@ def build_html(entries):
             f'aria-pressed="false">{esc(category)}</button>'
         )
     filter_html = "\n".join(filters)
+    tier_counts = {
+        tier: sum(1 for entry in entries if entry.get("tier") == tier)
+        for tier in ("major", "moderate", "standard")
+    }
+    tier_filters = [
+        '<button type="button" class="devlog-tier-filter is-active" '
+        'data-devlog-tier-filter="all" aria-pressed="true">All impact '
+        f'<span class="devlog-tier-count">{len(entries)}</span></button>'
+    ]
+    for key, label, dot in (
+        ("major", "Major", "is-major"),
+        ("moderate", "Moderate", "is-moderate"),
+        ("standard", "Standard", "is-standard"),
+    ):
+        tier_filters.append(
+            f'<button type="button" class="devlog-tier-filter" '
+            f'data-devlog-tier-filter="{key}" aria-pressed="false">'
+            f'<span class="devlog-tier-dot {dot}" aria-hidden="true"></span>'
+            f'{label} <span class="devlog-tier-count">{tier_counts[key]}</span></button>'
+        )
+    tier_filter_html = "\n".join(tier_filters)
     entries_html = render_entries(entries)
     count = len(entries)
     return (
         PAGE.replace("__COUNT__", str(count))
         .replace("__ENTRY_LABEL__", "entry" if count == 1 else "entries")
         .replace("__FILTERS__", filter_html)
+        .replace("__TIER_FILTERS__", tier_filter_html)
         .replace("__ENTRIES__", entries_html)
     )
 
@@ -205,25 +233,47 @@ PAGE = """<!DOCTYPE html>
     .search::placeholder { color: var(--subtle); }
     .search:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
     .count { margin: 0 0 4px; color: var(--subtle); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+    .devlog-filter-panel { margin: 0 0 26px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
     .devlog-filter { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
     .devlog-filter:hover { color: var(--ink); border-color: var(--accent); }
     .devlog-filter.is-active, .devlog-filter[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .devlog-weight-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; max-width: 100%; }
+    .devlog-weight-label { color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
+    .devlog-tier-filters { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
+    .devlog-tier-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 100%; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 650; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease; }
+    .devlog-tier-filter:hover { color: var(--ink); border-color: var(--accent); }
+    .devlog-tier-filter.is-active, .devlog-tier-filter[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); background: var(--surface-soft); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
+    .devlog-tier-dot { display: inline-block; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--subtle); }
+    .devlog-tier-dot.is-major { background: #b0503f; box-shadow: 0 0 0 2px color-mix(in srgb, #b0503f 22%, transparent); }
+    .devlog-tier-dot.is-moderate { background: #b07a2d; box-shadow: 0 0 0 2px color-mix(in srgb, #b07a2d 22%, transparent); }
+    .devlog-tier-dot.is-standard { background: #6f8f78; box-shadow: 0 0 0 2px color-mix(in srgb, #6f8f78 22%, transparent); }
+    [data-theme="dark"] .devlog-tier-dot.is-major { background: #e08472; }
+    [data-theme="dark"] .devlog-tier-dot.is-moderate { background: #d9a64e; }
+    [data-theme="dark"] .devlog-tier-dot.is-standard { background: #8fc8a8; }
+    .devlog-tier-count { color: var(--subtle); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .timeline { display: grid; gap: 18px; }
     .devlog-entry { position: relative; scroll-margin-top: 24px; padding: 24px 26px; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(ellipse at 100% 0, var(--wash), transparent 55%), var(--surface); transition: border-color 160ms ease, box-shadow 160ms ease; }
     .devlog-entry:hover { border-color: color-mix(in srgb, var(--clay) 42%, var(--line)); }
+    .devlog-entry[data-tier="moderate"] { --devlog-tier-accent: #8a5a16; --devlog-tier-ink: #6f4510; --devlog-tier-tint: #b07a2d; border-left: 3px solid var(--devlog-tier-accent); }
+    [data-theme="dark"] .devlog-entry[data-tier="moderate"] { --devlog-tier-accent: #d9a64e; --devlog-tier-ink: #edd09a; --devlog-tier-tint: #d9a64e; }
+    .devlog-entry[data-tier="major"] { --devlog-tier-accent: #9a3324; --devlog-tier-ink: #7d2a1e; --devlog-tier-tint: #b85a48; border-left: 3px solid var(--devlog-tier-accent); }
+    [data-theme="dark"] .devlog-entry[data-tier="major"] { --devlog-tier-accent: #e08472; --devlog-tier-ink: #f0b0a3; --devlog-tier-tint: #e08472; }
+    .devlog-entry[data-tier="moderate"]:hover, .devlog-entry[data-tier="moderate"]:focus-within,
+    .devlog-entry[data-tier="major"]:hover, .devlog-entry[data-tier="major"]:focus-within { border-color: color-mix(in srgb, var(--devlog-tier-tint) 38%, var(--line)); border-left-color: var(--devlog-tier-accent); }
     .devlog-entry:target { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
     .devlog-entry-head { position: relative; padding-right: 36px; }
     .devlog-entry-title { margin: 0; font-family: var(--serif); font-size: clamp(21px, 3vw, 28px); font-weight: 560; line-height: 1.18; letter-spacing: -0.02em; }
     .devlog-toggle { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .devlog-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 6px; }
     .devlog-entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; grid-column: 1 / -1; }
-    .devlog-title-text { min-width: 0; }
+    .devlog-title-text { min-width: 0; overflow-wrap: anywhere; }
     .devlog-chevron { align-self: center; color: var(--subtle); font-size: 18px; line-height: 1; transition: transform 180ms ease, color 160ms ease; }
     .devlog-toggle[aria-expanded="false"] .devlog-chevron { transform: rotate(-90deg); }
     .devlog-toggle:hover .devlog-chevron, .devlog-toggle:focus-visible .devlog-chevron { color: var(--accent); }
     .devlog-date { color: var(--accent-strong); font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
     .devlog-category { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line)); border-radius: 999px; color: var(--accent); font-size: 9.5px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
+    .devlog-tier-pill { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--devlog-tier-accent) 44%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--devlog-tier-accent) 10%, var(--surface)); color: var(--devlog-tier-ink); font-size: 9px; font-weight: 750; letter-spacing: 0.09em; line-height: 1.3; text-transform: uppercase; }
     .devlog-anchor { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid transparent; border-radius: 9px; color: var(--subtle); font-size: 14px; font-weight: 700; text-decoration: none; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
     .devlog-anchor:hover, .devlog-anchor:focus-visible { border-color: var(--line); background: var(--surface-soft); color: var(--accent); }
     .devlog-entry-body { margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
@@ -254,6 +304,8 @@ PAGE = """<!DOCTYPE html>
       .top { gap: 12px; }
       .tools { gap: 8px; }
       .search-wrap { max-width: none; }
+      .devlog-weight-row { gap: 8px; }
+      .devlog-tier-filter { min-height: 34px; }
       .filters { flex-wrap: nowrap; overflow-x: auto; padding: 2px 16px 4px 1px; scrollbar-width: none; }
       .filters::-webkit-scrollbar { display: none; }
       .devlog-filter { flex: 0 0 auto; }
@@ -294,9 +346,17 @@ PAGE = """<!DOCTYPE html>
       <button type="button" class="expand-all" data-devlog-expand-all aria-pressed="false">Expand all</button>
     </div>
 
-    <nav class="filters" aria-label="Filter build log entries">
-      __FILTERS__
-    </nav>
+    <div class="devlog-filter-panel">
+      <nav class="filters" aria-label="Filter build log entries">
+        __FILTERS__
+      </nav>
+      <div class="devlog-weight-row" aria-label="Filter by engineering weight">
+        <span class="devlog-weight-label" id="devlog-weight-label">Weight</span>
+        <div class="devlog-tier-filters" role="group" aria-labelledby="devlog-weight-label">
+          __TIER_FILTERS__
+        </div>
+      </div>
+    </div>
 
     <div class="timeline">
       __ENTRIES__
@@ -339,8 +399,10 @@ PAGE = """<!DOCTYPE html>
       var reset = page.querySelector("[data-devlog-reset]");
       var expandAll = page.querySelector("[data-devlog-expand-all]");
       var buttons = Array.prototype.slice.call(page.querySelectorAll("[data-devlog-filter]"));
+      var tierButtons = Array.prototype.slice.call(page.querySelectorAll("[data-devlog-tier-filter]"));
       var entries = Array.prototype.slice.call(page.querySelectorAll("[data-devlog-entry]"));
       var activeCategory = "all";
+      var activeTier = "all";
 
       function applyFilters(updateUrl) {
         var query = (search && search.value ? search.value : "").trim().toLowerCase();
@@ -348,9 +410,10 @@ PAGE = """<!DOCTYPE html>
         var visible = 0;
         entries.forEach(function (entry) {
           var categoryMatch = activeCategory === "all" || entry.getAttribute("data-devlog-category") === activeCategory;
+          var tierMatch = activeTier === "all" || entry.getAttribute("data-tier") === activeTier;
           var haystack = entry.getAttribute("data-search") || "";
           var searchMatch = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
-          var show = categoryMatch && searchMatch;
+          var show = categoryMatch && tierMatch && searchMatch;
           entry.hidden = !show;
           if (show) visible += 1;
         });
@@ -359,12 +422,20 @@ PAGE = """<!DOCTYPE html>
           button.classList.toggle("is-active", active);
           button.setAttribute("aria-pressed", active ? "true" : "false");
         });
+        tierButtons.forEach(function (button) {
+          var active = button.getAttribute("data-devlog-tier-filter") === activeTier;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
         if (count) count.textContent = "Showing " + visible + " of " + entries.length + " entries";
         if (empty) empty.hidden = visible > 0;
         syncExpandAll();
         if (updateUrl) {
           var base = window.location.pathname;
-          var next = activeCategory === "all" ? base : base + "?category=" + encodeURIComponent(activeCategory);
+          var params = [];
+          if (activeCategory !== "all") params.push("category=" + encodeURIComponent(activeCategory));
+          if (activeTier !== "all") params.push("tier=" + encodeURIComponent(activeTier));
+          var next = base + (params.length ? "?" + params.join("&") : "");
           if (window.location.pathname + window.location.search !== next) {
             window.history.replaceState(null, "", next + window.location.hash);
           }
@@ -405,6 +476,7 @@ PAGE = """<!DOCTYPE html>
         try { target = document.getElementById(decodeURIComponent(hash)); } catch (error) { target = document.getElementById(hash); }
         if (!target || !target.hasAttribute("data-devlog-entry")) return false;
         activeCategory = "all";
+        activeTier = "all";
         if (search) search.value = "";
         applyFilters(false);
         target.hidden = false;
@@ -423,8 +495,15 @@ PAGE = """<!DOCTYPE html>
           applyFilters(true);
           return;
         }
+        var tierButton = event.target.closest("[data-devlog-tier-filter]");
+        if (tierButton) {
+          activeTier = tierButton.getAttribute("data-devlog-tier-filter") || "all";
+          applyFilters(true);
+          return;
+        }
         if (reset && event.target.closest("[data-devlog-reset]")) {
           activeCategory = "all";
+          activeTier = "all";
           if (search) search.value = "";
           applyFilters(true);
           return;
@@ -476,16 +555,24 @@ PAGE = """<!DOCTYPE html>
       window.addEventListener("hashchange", expandFromHash);
 
       if (!expandFromHash()) {
-        var initial = "all";
+        var initialCategory = "all";
+        var initialTier = "all";
         try {
-          initial = new URLSearchParams(window.location.search).get("category") || "all";
+          var params = new URLSearchParams(window.location.search);
+          initialCategory = params.get("category") || "all";
+          initialTier = params.get("tier") || "all";
         } catch (error) {
-          initial = "all";
+          initialCategory = "all";
+          initialTier = "all";
         }
-        var valid = buttons.some(function (button) {
-          return button.getAttribute("data-devlog-filter") === initial;
+        var validCategory = buttons.some(function (button) {
+          return button.getAttribute("data-devlog-filter") === initialCategory;
         });
-        activeCategory = valid ? initial : "all";
+        var validTier = tierButtons.some(function (button) {
+          return button.getAttribute("data-devlog-tier-filter") === initialTier;
+        });
+        activeCategory = validCategory ? initialCategory : "all";
+        activeTier = validTier ? initialTier : "all";
         applyFilters(false);
       }
     })();
