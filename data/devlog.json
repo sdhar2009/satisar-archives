@@ -9,7 +9,9 @@
     "fix": "Added a 1200x630 archival static/img/og-card.png, centralized escaped Open Graph and Twitter tags with absolute base URLs, SITE_URL fallback and ProxyFix for Render, and tailored titles and descriptions on primary routes. Wired Rajatarangini archival plates and approved HTTPS community photos as detail-page og:image with default-card fallback, kept /devlog noindex, and added regression checks for core routes, distinct titles and the default image response.",
     "plain_trigger": "When someone shared a link on LinkedIn, WhatsApp or X, the preview card was not always sharp, absolute or specific to the page.",
     "plain_fix": "Created a dedicated share card image and polished the preview title, description and image tags for every main page and detail page. Pages without a verified image use the default card.",
-    "commits": ["e847ace"]
+    "commits": [
+      "e847ace"
+    ]
   },
   {
     "id": "2026-12-19-continue-reading-cards",
@@ -21,7 +23,9 @@
     "fix": "Added server-side selectors that return up to two valid non-self related items for folktales, Rajatarangini chronicles, archive stories, interviews and member memories, rendered through a shared _continue_reading.html partial with a two-column grid on desktop and one column below 720px. Added regression checks for valid non-self cards and the responsive CSS.",
     "plain_trigger": "At the end of a story or memory, readers had no simple way to continue to another related piece.",
     "plain_fix": "Added a Continue reading section with up to two related cards. It shows two columns on desktop and one column on phones, and never links back to the page already open.",
-    "commits": ["7c931db"]
+    "commits": [
+      "7c931db"
+    ]
   },
   {
     "id": "2026-12-19-panchang-health-endpoint-toolbar",
@@ -33,7 +37,9 @@
     "fix": "Added GET /api/health/panchang returning no-store JSON with status ok, db ok, date_ist, tithi, paksha and lunar_month, with safe 503 responses for db_unavailable and panchang_unavailable. Aligned .devlog-count with equal min-height and centred flex alignment, and updated both /devlog and the standalone export so the search input, counter and Expand all share one vertical midpoint.",
     "plain_trigger": "We needed an automated way to confirm the calendar engine and database were healthy, and the Build Log entry counter looked slightly misaligned beside its controls.",
     "plain_fix": "Added a small health endpoint that reports today's panchang values or a safe error, and centred the Build Log counter with the search box and Expand all button.",
-    "commits": ["6b34297"]
+    "commits": [
+      "6b34297"
+    ]
   },
   {
     "id": "2026-12-19-devlog-impact-tier-grading",
@@ -45,7 +51,9 @@
     "fix": "Assigned every entry a standard, moderate or major tier, added restrained left-edge accents, hover tints and compact major/moderate pills in both themes, and added All impact / Major / Moderate / Standard filter pills with live counts that compose with category and search filters. Synced the standalone export and added schema, tier and filter regression checks while keeping major selective.",
     "plain_trigger": "A large foundational change looked the same as a small polish fix in the Build Log.",
     "plain_fix": "Gave each entry an impact label with a subtle colour accent and added impact filters, so readers can spot the bigger changes or filter down to them.",
-    "commits": ["1e2c999"]
+    "commits": [
+      "1e2c999"
+    ]
   },
   {
     "id": "2026-12-19-folktales-rename-interview-sidebar",
@@ -57,7 +65,9 @@
     "fix": "Renamed the label to Folktales across /stories tabs, archive detail metadata and breadcrumbs, search, songs data, README and app copy. Rebuilt the interview sidebar as a boxed sticky card with credits, place, themes and an Explore the glossary link, with a static stacked layout below 959px and 104px desktop clearance below the navbar.",
     "plain_trigger": "One part of the archive was still called Recorded Archive, and interview pages had a weak sidebar that hid useful context.",
     "plain_fix": "Renamed that section to Folktales everywhere, updated the story wording to match, and turned the interview sidebar into a clear boxed card with credits, themes and a glossary link.",
-    "commits": ["744b52f"]
+    "commits": [
+      "744b52f"
+    ]
   },
   {
     "id": "2026-12-19-memories-banner-cards",
@@ -69,7 +79,9 @@
     "fix": "Replaced split card styles with one .memory-banner-card layout: full-width banners with an optional 16:9 photo column beside the body, lighter no-photo banners, stacked media above text below 768px, and unclipped captions. Updated /memories rendering and in-page category filtering so pills filter without a page reload or scroll jump.",
     "plain_trigger": "Photo memories and text-only memories looked different, and captions could be cut off on the page.",
     "plain_fix": "Put every approved memory in one consistent full-width horizontal card. Photo captions show in full, text-only memories keep the same rhythm, and category pills filter in place without jumping the page.",
-    "commits": ["bd8594f"]
+    "commits": [
+      "bd8594f"
+    ]
   },
   {
     "id": "2026-12-19-live-notification-bell",
@@ -81,7 +93,9 @@
     "fix": "Added visibility-aware polling to site.js to refresh the notification bell in place, paused when the document is hidden, resumed on visibilitychange, and shared the refresh path with contribute.js. Added regression checks for the polling interval, overlap guard and hidden-tab pause.",
     "plain_trigger": "New notifications did not appear in the top-bar bell unless the page was reloaded.",
     "plain_fix": "The bell now refreshes itself while the page is open, pauses when the browser tab is hidden, and catches up when you come back.",
-    "commits": ["6092573"]
+    "commits": [
+      "6092573"
+    ]
   },
   {
     "id": "2026-12-19-devlog-noindex-header-logged",
@@ -93,7 +107,9 @@
     "fix": "Added the Dec 19 headless QA, GitLab CI pipeline and keeper notification entries to data/devlog.json, regenerated docs/devlog-standalone.html, and set X-Robots-Tag: noindex, nofollow on the /devlog response in app.py. Updated regression checks to assert the header and standalone export stay in sync.",
     "plain_trigger": "Some of the day's work was missing from the Build Log, and the unlisted Build Log page needed a clear instruction telling search engines not to index it.",
     "plain_fix": "Added those entries to the Build Log and its standalone copy, and made /devlog tell search engines not to index or follow it.",
-    "commits": ["7d7a534"]
+    "commits": [
+      "7d7a534"
+    ]
   },
   {
     "id": "2026-12-19-headless-qa-and-caption-fix",
@@ -105,7 +121,9 @@
     "fix": "Ran 111 Puppeteer checks with headless Edge at 1440px and 390px in dark and light modes, including all 61 Build Log technical and plain-English faces. Changed .memory-photo-card .memory-photo-frame to stop clipping overflow and let the image keep its 16:9 and 200px constraints with height auto, renamed the migration entry to 2026-12-18-github-to-gitlab-migration, regenerated docs/devlog-standalone.html, and added regression checks for both fixes.",
     "plain_trigger": "A final browser pass was needed before sharing the latest work, and two things were off: a shared Build Log link opened no card, and the caption under memory card photos disappeared.",
     "plain_fix": "Tested the Build Log, memory pages, and profile menu in a real browser at desktop and phone widths. Fixed the missing link anchor and the hidden photo captions, then added tests so both stay fixed.",
-    "commits": ["aa38fd6"]
+    "commits": [
+      "aa38fd6"
+    ]
   },
   {
     "id": "2026-12-19-gitlab-ci-panchang-pipeline",
@@ -117,7 +135,9 @@
     "fix": "Added .gitlab-ci.yml on python:3.11-slim with pip caching and three quota-isolated jobs: push_regression_gate on pushes to main and merge requests, daily_tithi_and_live_check for a current panchang calculation plus live / and /calendar checks, and weekly_ephemeris_audit using pyswisseph 2.10.3.2. Verified the ephemeris audit locally across 35 days with 0 mismatches.",
     "plain_trigger": "Automated checks had to move off the locked GitHub account so the tests and calendar checks still run on schedule.",
     "plain_fix": "Set up a GitLab pipeline with three separate jobs: one runs the test suites on each push, one checks today's Srinagar tithi and live pages each day, and one compares ephemeris data each week. Confirmed the 35-day calendar check found no mismatches.",
-    "commits": ["1151ab3"]
+    "commits": [
+      "1151ab3"
+    ]
   },
   {
     "id": "2026-12-19-keeper-submission-notifications",
@@ -129,7 +149,9 @@
     "fix": "On successful contribution submission, insert /review bell notifications for KEEPER_NOTIFY_HANDLE and dispatch email to KEEPER_NOTIFY_EMAIL from a daemon thread wrapped in try/except so a slow or failing mail relay never blocks the visitor's submission. Added regression checks for bell creation, email dispatch, and failure tolerance.",
     "plain_trigger": "New story or memory submissions could sit unseen because nobody got a signal that a visitor had sent one.",
     "plain_fix": "The site now adds an alert to the keeper's bell and sends a background email when a visitor submits something. If email fails, the visitor's submission still succeeds.",
-    "commits": ["18628d4"]
+    "commits": [
+      "18628d4"
+    ]
   },
   {
     "id": "2026-12-19-devlog-61-entries-expand-all",
@@ -141,7 +163,9 @@
     "fix": "Expanded data/devlog.json to 61 dated entries with technical and plain-English faces, added an Expand all / Collapse all control that tracks visible filtered entries, regenerated docs/devlog-standalone.html through scripts/export_devlog.py, and added regression checks for the toggle and export parity.",
     "plain_trigger": "The Build Log skipped most of the day-to-day work, and opening every card by hand was slow.",
     "plain_fix": "Filled the Build Log with day-by-day entries and added one button to expand or collapse every visible entry at once.",
-    "commits": ["1eb3d3b"]
+    "commits": [
+      "1eb3d3b"
+    ]
   },
   {
     "id": "2026-12-18-memory-left-rail",
@@ -153,7 +177,9 @@
     "fix": "Reworked .memory-feature-grid into a 280px left rail plus minmax(0, 1fr) essay with grid-template-areas rail and main. Aligned the header and utility bar to the same 1020px reading width, moved the sticky rail top to 104px below the 76px navbar, and kept the mobile flex order as photo, essay, contributor card below 960px.",
     "plain_trigger": "Full memory pages put the writer card and photo on the right, while the rest of the site keeps reading sidebars on the left. The page felt out of step with the other reading pages.",
     "plain_fix": "Moved the writer card and photo to a sticky left sidebar on desktop. It stays clear of the top menu while scrolling, and phones and tablets still stack the page in a simple order.",
-    "commits": ["47cb400"]
+    "commits": [
+      "47cb400"
+    ]
   },
   {
     "id": "2026-12-18-handle-credit-popover-thumbnails",
@@ -165,7 +191,9 @@
     "fix": "Added contributor_visitor_id persistence and lookup fallback from visitor ID to handle to email, recomputed credit after profile resolution, and added an idempotent startup backfill for the approved Sehaj Dhar entry to handle sehaj_d. Replaced the navbar avatar link with a CSP-safe button popover, removed the drop cap and duplicate navigation rows, and constrained card photos to 16:9 with a 200px max height and object-fit cover.",
     "plain_trigger": "A writer who allowed their username still showed as a plain Member memory card. The profile picture took people away from the page instead of showing their username, and giant card photos made memory text look like a small caption.",
     "plain_fix": "Fixed username credit so linked profiles and avatars appear on memories. Added a profile quick-card under the top-bar avatar, made memory pages cleaner, and made card photos a smaller preview so titles and excerpts lead.",
-    "commits": ["8cd5f48"]
+    "commits": [
+      "8cd5f48"
+    ]
   },
   {
     "id": "2026-12-18-build-log-search-flip",
@@ -177,7 +205,10 @@
     "fix": "Added single-source data/devlog.json feeding /devlog and scripts/export_devlog.py output docs/devlog-standalone.html. Added live search and category filters, CSP-safe collapsible cards with #anchor auto-expand, auto-height 3D flip cards, and removed Build Log links from the footer and sitemap.",
     "plain_trigger": "The story of how the site was built was hidden in commit messages, and visitors needed a simple way to read it without digging through code.",
     "plain_fix": "Created a Build Log page with search, topic filters, collapsible entries, and a flip button that turns technical notes into plain English. Also made a standalone copy for sharing.",
-    "commits": ["24dabdd", "455f8e6"]
+    "commits": [
+      "24dabdd",
+      "455f8e6"
+    ]
   },
   {
     "id": "2026-12-18-memory-detail-editorial",
@@ -189,7 +220,9 @@
     "fix": "Built a two-column editorial feature with a reading-progress bar, human-formatted dates, reading time, A-/A/A+ controls, copy-link and print actions, a zoomable photo plate dialog, related archive fallback, and a linked opt-in contributor card.",
     "plain_trigger": "Opening a full memory felt bare, with raw dates, no reading tools, and no sign of who shared it.",
     "plain_fix": "Turned full memory pages into magazine-style reads with readable dates, reading-time and text-size controls, copy and print buttons, click-to-zoom photos, related entries, and a contributor card when the writer allowed credit.",
-    "commits": ["b394ef8"]
+    "commits": [
+      "b394ef8"
+    ]
   },
   {
     "id": "2026-12-18-lazy-image-deadlock-more-nav",
@@ -201,14 +234,16 @@
     "fix": "Kept photo frames visible unless an error fires, built public Supabase image URLs from SUPABASE_URL alone, added /memories/<id> with 404 guards for pending submissions, and unified desktop nav button and link box models.",
     "plain_trigger": "Memory cards did not open, and valid photos vanished because the browser waited for a hidden image to load before showing it.",
     "plain_fix": "Removed the hiding loop so photos appear, fixed public photo links, made every memory card open its full page, and lined up the More menu with the other top-bar links.",
-    "commits": ["94bfa61"]
+    "commits": [
+      "94bfa61"
+    ]
   },
   {
     "id": "2026-12-18-github-to-gitlab-migration",
     "date": "2026-12-18",
     "title": "Zero-downtime Render migration to GitLab and OAuth backup rescue",
     "category": "Infrastructure",
-    "tier": "moderate",
+    "tier": "major",
     "trigger": "Pushes failed with a sudden silent GitHub 403 lockout while Render and Supabase dashboards depended solely on GitHub OAuth.",
     "fix": "Mirrored local main to a private GitLab repository, switched the Render build source in place with zero downtime and no URL change, and added independent email and password logins on Render and Supabase.",
     "plain_trigger": "The GitHub account locked unexpectedly mid-update, threatening access to the code, hosting dashboard, and database dashboard.",
@@ -225,7 +260,9 @@
     "fix": "Removed the duplicate reader submission shelf and pill bar from /stories and added one quiet link to /memories.",
     "plain_trigger": "Reader memories appeared twice across two sections, making the Stories page noisy and confusing.",
     "plain_fix": "Kept curated stories on Stories, moved reader submissions to Member Memories, and added one quiet link between them.",
-    "commits": ["e62c509"]
+    "commits": [
+      "e62c509"
+    ]
   },
   {
     "id": "2026-12-18-memories-inpage-filters",
@@ -237,7 +274,9 @@
     "fix": "Switched category filtering to history.replaceState in-page updates, kept the desktop More caret on one line, and trimmed repeated homepage sections.",
     "plain_trigger": "Tapping a topic on the Memories page reloaded everything and jumped the filter row back to the start.",
     "plain_fix": "Category filters now update immediately without a reload, the top navigation stays tidy, and the homepage repeats less content.",
-    "commits": ["c5bfffd"]
+    "commits": [
+      "c5bfffd"
+    ]
   },
   {
     "id": "2026-12-17-community-mobile-rail",
@@ -249,7 +288,9 @@
     "fix": "Clamped the sidebar rail, turned people suggestions into a horizontal swipe strip, and clarified feed card borders.",
     "plain_trigger": "On phones the community side panel pushed off-screen and the people list stretched down the page.",
     "plain_fix": "Kept the community sidebar inside the screen, made people suggestions swipe sideways, and gave feed posts clearer card borders.",
-    "commits": ["8b4fb61"]
+    "commits": [
+      "8b4fb61"
+    ]
   },
   {
     "id": "2026-12-17-member-memories-launch",
@@ -261,7 +302,9 @@
     "fix": "Added /memories with category filter pills, photo_path and photo_caption columns in SQLite and Postgres, and keeper photo previews on /review.",
     "plain_trigger": "Shared memories had no proper home where readers could browse them by topic or see a photo attached.",
     "plain_fix": "Launched a Member Memories page with topic filters and optional photos that keepers can preview before approving.",
-    "commits": ["e781c31"]
+    "commits": [
+      "e781c31"
+    ]
   },
   {
     "id": "2026-12-17-drawer-details-to-buttons",
@@ -273,7 +316,10 @@
     "fix": "Rebuilt mobile navigation disclosure with CSP-safe buttons and aria-expanded controls, then fixed profile tab layout and tightened footer density.",
     "plain_trigger": "The mobile menu behaved inconsistently, and phone profile and footer areas felt cramped.",
     "plain_fix": "Rebuilt the mobile menu with reliable buttons and made profile tabs and footer spacing cleaner on small screens.",
-    "commits": ["9ac396e", "5d88b9d"]
+    "commits": [
+      "9ac396e",
+      "5d88b9d"
+    ]
   },
   {
     "id": "2026-12-17-private-cultural-fields",
@@ -285,7 +331,9 @@
     "fix": "Defaulted those fields off, returned minimal public profiles for private users, and replaced the topic select with accessible button choices.",
     "plain_trigger": "Personal cultural details appeared on public profiles without people choosing to share them.",
     "plain_fix": "Made cultural profile details private by default, hid them from public pages unless enabled, and replaced the topic dropdown with easy buttons.",
-    "commits": ["119874a"]
+    "commits": [
+      "119874a"
+    ]
   },
   {
     "id": "2026-12-17-mobile-account-strip-community-topics",
@@ -297,7 +345,11 @@
     "fix": "Removed the late cascade override, fixed mobile profile layout and privacy tabs, and added community topic filtering with mobile disclosure sections.",
     "plain_trigger": "Action buttons stretched off-screen on phones because a late CSS rule overrode their width.",
     "plain_fix": "Fixed the stretched mobile buttons and organized community topics with filters and collapsible sections.",
-    "commits": ["9f4594a", "c62ee70", "28cbf73"]
+    "commits": [
+      "9f4594a",
+      "c62ee70",
+      "28cbf73"
+    ]
   },
   {
     "id": "2026-12-17-standalone-flask-repo",
@@ -309,7 +361,9 @@
     "fix": "Consolidated the roughly 10,200-line Flask app, datasets, calendar engine, templates, CSP headers, and five automated suites into a standalone deploy repository.",
     "plain_trigger": "The live site shared a repo with an older frontend, making deployments and testing harder.",
     "plain_fix": "Moved the production Python site into its own clean repository so updates are simpler to test and deploy.",
-    "commits": ["63b60c4"]
+    "commits": [
+      "63b60c4"
+    ]
   },
   {
     "id": "2026-12-17-postgres-percent-webp-seo",
@@ -321,7 +375,13 @@
     "fix": "Handled percent signs in backfill SQL, cleared drafts after successful submission, replaced heavy water textures with WebP assets, and tightened festival metadata and related archive links.",
     "plain_trigger": "Some database updates failed on percentage symbols, old drafts stayed around after submitting, pages loaded heavy images, and festival details were incomplete.",
     "plain_fix": "Fixed the database escaping bug, cleared drafts after sending, switched to lighter WebP images, and improved festival details and related links.",
-    "commits": ["905eb5f", "48c54ce", "276bb8b", "50677ee", "243c7a9"]
+    "commits": [
+      "905eb5f",
+      "48c54ce",
+      "276bb8b",
+      "50677ee",
+      "243c7a9"
+    ]
   },
   {
     "id": "2026-12-16-rajatarangini-sidebar-dialog",
@@ -333,7 +393,10 @@
     "fix": "Moved self-hosted Rajatarangini plates out of the top reading flow into the sidebar with a native dialog zoom lightbox.",
     "plain_trigger": "Big historical pictures at the top pushed the story text far down the screen.",
     "plain_fix": "Moved the plates to the sidebar so readers can click to zoom while the story stays easy to reach.",
-    "commits": ["2d259e9", "37a4b59"]
+    "commits": [
+      "2d259e9",
+      "37a4b59"
+    ]
   },
   {
     "id": "2026-12-16-interviews-shelf-unification",
@@ -345,7 +408,9 @@
     "fix": "Removed competing interview shelves, unified interview access under /stories#interviews, and aligned memory breadcrumbs.",
     "plain_trigger": "Interviews were listed in two places, so it was unclear where to find them.",
     "plain_fix": "Kept interviews in one clear section under Stories and made breadcrumbs consistent.",
-    "commits": ["cac53b1"]
+    "commits": [
+      "cac53b1"
+    ]
   },
   {
     "id": "2026-12-16-contrast-qa-scroll-offsets",
@@ -357,7 +422,11 @@
     "fix": "Added 104px scroll offsets for anchor targets, fixed low-contrast borders and metadata, and added a toggle to hide or show the song rail.",
     "plain_trigger": "Jumping to a heading hid it behind the sticky header, and some borders were hard to see.",
     "plain_fix": "Links now stop below the top bar, low-contrast edges are clearer, and song readers can hide the sidebar when they want more width.",
-    "commits": ["62e9edc", "172ed32", "801dbbe"]
+    "commits": [
+      "62e9edc",
+      "172ed32",
+      "801dbbe"
+    ]
   },
   {
     "id": "2026-12-15-sticky-song-rail-print",
@@ -369,7 +438,10 @@
     "fix": "Added a sticky collapsible song reading rail, widened the print sheet, and added a dedicated Print button.",
     "plain_trigger": "Long hymns were hard to jump around, and printed pages squeezed the text.",
     "plain_fix": "Added a sticky song sidebar, a Print button, and a wider print layout.",
-    "commits": ["92bb414", "332a859"]
+    "commits": [
+      "92bb414",
+      "332a859"
+    ]
   },
   {
     "id": "2026-12-14-tulamulla-festival-links-printable-sheets",
@@ -381,7 +453,11 @@
     "fix": "Added the Tulamulla hymn, linked songs directly to 2026 observance days, added printable Devi and Ganga sheets, and expanded songbook tests.",
     "plain_trigger": "People reading about a festival day could not jump to its hymn, and two devotional songs lacked clean print sheets.",
     "plain_fix": "Connected hymns to festival days and added printable sheets for the Devi and Ganga songs.",
-    "commits": ["6120149", "36b8402", "1121d92"]
+    "commits": [
+      "6120149",
+      "36b8402",
+      "1121d92"
+    ]
   },
   {
     "id": "2026-12-14-grids-copy-share-polish",
@@ -393,7 +469,10 @@
     "fix": "Unified those grid layouts and improved copy and share live-region announcements.",
     "plain_trigger": "Similar listing pages looked uneven, and copy or share actions gave weak feedback.",
     "plain_fix": "Made those listing pages consistent and gave clearer confirmation when someone copies or shares.",
-    "commits": ["2ed7fb6", "b0011f0"]
+    "commits": [
+      "2ed7fb6",
+      "b0011f0"
+    ]
   },
   {
     "id": "2026-12-13-songs-archive-launch",
@@ -405,7 +484,14 @@
     "fix": "Published the first traditional hymns and folk songs on /songs with aligned verses, corrected texts, a home-page songbook feature, and folded folktales cleanly into /stories.",
     "plain_trigger": "Traditional Kashmiri hymns and folk songs had no proper home with aligned meanings and printable sheets.",
     "plain_fix": "Launched a Songbook with aligned Kashmiri and English verses, corrected texts, printable sheets, and a home-page feature.",
-    "commits": ["16d2092", "29fd5e9", "accb682", "9ead729", "de40bb8", "1341523"]
+    "commits": [
+      "16d2092",
+      "29fd5e9",
+      "accb682",
+      "9ead729",
+      "de40bb8",
+      "1341523"
+    ]
   },
   {
     "id": "2026-12-12-health-postgres-upload-inline",
@@ -417,7 +503,10 @@
     "fix": "Moved health checks to Postgres, removed story drop caps, and moved document upload inline into the contribution form.",
     "plain_trigger": "The status check could miss a broken database, large initial letters felt inconsistent, and uploading a document took extra clicks.",
     "plain_fix": "Made health checks test the real database, removed the oversized first letters, and made document upload part of the main form.",
-    "commits": ["4173b09", "cc290eb"]
+    "commits": [
+      "4173b09",
+      "cc290eb"
+    ]
   },
   {
     "id": "2026-12-12-glossary-recorded-corpus-expansion",
@@ -429,7 +518,13 @@
     "fix": "Added inline glossary marks and expanded the archive with 14 recorded stories and folktales, including the Mihirakula chronicle.",
     "plain_trigger": "Kashmiri words needed explanations inside stories, and there were too few recorded stories and folktales.",
     "plain_fix": "Added tap-to-understand glossary marks and added fourteen more recorded stories and folktales, including the Mihirakula chronicle.",
-    "commits": ["11ec2a2", "bed5b77", "b7c4109", "cd5eb94", "dcb6259"]
+    "commits": [
+      "11ec2a2",
+      "bed5b77",
+      "b7c4109",
+      "cd5eb94",
+      "dcb6259"
+    ]
   },
   {
     "id": "2026-12-11-postgres-latency",
@@ -441,7 +536,9 @@
     "fix": "Consolidated and removed unnecessary database round trips.",
     "plain_trigger": "Pages felt slow because the server asked the database for the same information several times.",
     "plain_fix": "Made pages load faster by cutting unnecessary database lookups.",
-    "commits": ["86c748d"]
+    "commits": [
+      "86c748d"
+    ]
   },
   {
     "id": "2026-12-10-document-upload-preview",
@@ -453,7 +550,11 @@
     "fix": "Added optional document uploads with 5-page PDF previews and fixed Postgres tour query syntax.",
     "plain_trigger": "People could not attach a PDF document, and keepers could not preview it before approving.",
     "plain_fix": "Added optional document uploads with a five-page preview, and fixed slow or failing archive tour lookups on the cloud database.",
-    "commits": ["eb9adb6", "d4d790b", "8cd14cb"]
+    "commits": [
+      "eb9adb6",
+      "d4d790b",
+      "8cd14cb"
+    ]
   },
   {
     "id": "2026-12-10-long-submissions-autopublish",
@@ -465,7 +566,16 @@
     "fix": "Raised text limits to 50,000 characters, wired keeper approval to auto-publish with attribution, added the History and Heritage category and contributor attribution, and fixed photo upload UI behavior.",
     "plain_trigger": "Long essays could not be submitted, approved stories had to be copied by hand to go live, and photo upload controls were unclear.",
     "plain_fix": "Let people write long essays, made approved submissions publish automatically with credit, added a History and Heritage topic, and simplified photo uploads.",
-    "commits": ["5f1923c", "6c84dba", "675aa7c", "107d33b", "ef4e134", "7c23cb3", "59fe38c", "05a99a3"]
+    "commits": [
+      "5f1923c",
+      "6c84dba",
+      "675aa7c",
+      "107d33b",
+      "ef4e134",
+      "7c23cb3",
+      "59fe38c",
+      "05a99a3"
+    ]
   },
   {
     "id": "2026-12-09-ephemeris-ci-wave1",
@@ -477,7 +587,13 @@
     "fix": "Added a weekly Swiss Ephemeris CI monitor and shipped Wave 1 story-first reading, balanced profile layout, and shareable calendar days.",
     "plain_trigger": "Festival calculations needed regular double-checking, and the reading and calendar pages needed a more balanced flow.",
     "plain_fix": "Added a weekly astronomical self-check and improved story reading, profiles, and sharing calendar days.",
-    "commits": ["e82afbc", "0af9215", "3c6ea15", "299a9e6", "ed92cad"]
+    "commits": [
+      "e82afbc",
+      "0af9215",
+      "3c6ea15",
+      "299a9e6",
+      "ed92cad"
+    ]
   },
   {
     "id": "2026-12-09-panchang-overhaul",
@@ -489,7 +605,19 @@
     "fix": "Rebuilt the panchang engine around Srinagar sunrise, added rule-based observances, Adhik Maas and night tithi handling, Zanthri UI, and engine-dated ritual timelines.",
     "plain_trigger": "Hand-typed festival dates could drift from the real lunar month, especially during leap months and night-time rules.",
     "plain_fix": "Replaced static dates with an astronomical engine anchored to Srinagar sunrise, handling leap months and night rules automatically.",
-    "commits": ["75f28a4", "7cb69ed", "80a4b7b", "ee4f31e", "5d2fb7e", "45b343d", "441e7d1", "7a47250", "76851a0", "9e13d8f", "0444833"]
+    "commits": [
+      "75f28a4",
+      "7cb69ed",
+      "80a4b7b",
+      "ee4f31e",
+      "5d2fb7e",
+      "45b343d",
+      "441e7d1",
+      "7a47250",
+      "76851a0",
+      "9e13d8f",
+      "0444833"
+    ]
   },
   {
     "id": "2026-12-09-kuldevi-instant-privacy",
@@ -501,7 +629,12 @@
     "fix": "Added Kuldevi fields, instant privacy-saving toggles, refreshed the tour copy, and added regression coverage.",
     "plain_trigger": "People could not list a family Kuldevi, and privacy switches required a full save each time.",
     "plain_fix": "Added Kuldevi details and made privacy switches save immediately, plus updated the site tour.",
-    "commits": ["8ee1e73", "d5bbc49", "9a7e686", "54d3863"]
+    "commits": [
+      "8ee1e73",
+      "d5bbc49",
+      "9a7e686",
+      "54d3863"
+    ]
   },
   {
     "id": "2026-12-08-quiet-interactions-readaloud-heritage",
@@ -513,7 +646,11 @@
     "fix": "Added a quiet story interaction bar, read-aloud reader, heritage profile fields, private member search controls, and tests.",
     "plain_trigger": "Story pages felt cluttered, older readers could not listen to articles, and member search showed too much personal data.",
     "plain_fix": "Quieted the story action bar, added a Listen button, added heritage profile fields, and kept member search private.",
-    "commits": ["f53026e", "a0c6ac1", "5e97ff1"]
+    "commits": [
+      "f53026e",
+      "a0c6ac1",
+      "5e97ff1"
+    ]
   },
   {
     "id": "2026-12-08-drafts-reader-controls-seo",
@@ -525,7 +662,12 @@
     "fix": "Saved contribution drafts on-device, added reader text-size and print controls, added canonical structured data and a crawl map, folded search, and regression tests.",
     "plain_trigger": "Closing the tab could lose a half-written memory, and reading pages were hard to adjust or print.",
     "plain_fix": "Draft text now survives on the device, readers can resize and print pages, and search engines get cleaner page details.",
-    "commits": ["321802b", "d383e17", "cc621d5", "2c9110a"]
+    "commits": [
+      "321802b",
+      "d383e17",
+      "cc621d5",
+      "2c9110a"
+    ]
   },
   {
     "id": "2026-12-08-launch-regression-error-cache",
@@ -537,7 +679,14 @@
     "fix": "Added the first 102-check launch regression suite, branded error pages, richer preview metadata, honest cache boundaries, and mobile drawer spacing fixes.",
     "plain_trigger": "Bugs could slip through before launch, error pages looked broken, and cached pages could behave unpredictably.",
     "plain_fix": "Built a 102-check safety net, added friendly branded error pages, and corrected caching so updates appear reliably.",
-    "commits": ["eeb90c5", "dd6b5be", "435f9ec", "3db04d2", "bab8ef2", "441edc6"]
+    "commits": [
+      "eeb90c5",
+      "dd6b5be",
+      "435f9ec",
+      "3db04d2",
+      "bab8ef2",
+      "441edc6"
+    ]
   },
   {
     "id": "2026-12-07-mobile-ia-cleanup",
@@ -549,7 +698,9 @@
     "fix": "Merged the mobile information architecture cleanup pull request #1.",
     "plain_trigger": "The phone menu had become cluttered and some sections were hard to find.",
     "plain_fix": "Cleaned up the phone layout and menu structure so key sections are easier to reach.",
-    "commits": ["0875966"]
+    "commits": [
+      "0875966"
+    ]
   },
   {
     "id": "2026-12-06-navreh-corrections-avatars",
@@ -561,7 +712,10 @@
     "fix": "Kept Navreh in Chaitra in the phone-first calendar, persisted reader corrections, shrank real uploaded avatars, and cleared every photo on deletion.",
     "plain_trigger": "The New Year date could land in the wrong lunar month, corrections did not stick, and profile photos stayed oversized.",
     "plain_fix": "Corrected the Navreh date, saved reader corrections, and fixed avatar sizing and photo cleanup.",
-    "commits": ["593ad99", "6e0eee6"]
+    "commits": [
+      "593ad99",
+      "6e0eee6"
+    ]
   },
   {
     "id": "2026-12-06-impact-about-og",
@@ -573,7 +727,12 @@
     "fix": "Added a real README and /about methodology page, live /impact counts from the database, member date charting, and complete social preview metadata.",
     "plain_trigger": "Visitors could not see how the archive works or how much it is used, and shared links had plain previews.",
     "plain_fix": "Added an About page, a live Impact page with real numbers, and rich link previews for sharing.",
-    "commits": ["cf17967", "7951a1e", "534b579", "6a8c489"]
+    "commits": [
+      "cf17967",
+      "7951a1e",
+      "534b579",
+      "6a8c489"
+    ]
   },
   {
     "id": "2026-12-05-avatars-analytics",
@@ -585,7 +744,11 @@
     "fix": "Added circular avatar crops, optional profile photo removal, and a Cloudflare Web Analytics beacon.",
     "plain_trigger": "Profile photos looked uneven, could not be removed, and the team lacked basic visit counts.",
     "plain_fix": "Profile photos now crop in a clean circle, can be removed, and the site uses lightweight privacy-friendly visit analytics.",
-    "commits": ["3496a9e", "b64448a", "82742fe"]
+    "commits": [
+      "3496a9e",
+      "b64448a",
+      "82742fe"
+    ]
   },
   {
     "id": "2026-12-05-image-decoding-multiphoto",
@@ -597,7 +760,13 @@
     "fix": "Fixed image decoding for uploads, added multiple contribution photos, clarified add-photos controls, and added interactive upload previews.",
     "plain_trigger": "Some photos failed to upload, and contributors could not attach more than one picture or preview them clearly.",
     "plain_fix": "Fixed photo decoding, allowed multiple photos per contribution, and added clear previews before submitting.",
-    "commits": ["a18f076", "762c0c7", "8a4fedb", "3f5b321", "588dbb4"]
+    "commits": [
+      "a18f076",
+      "762c0c7",
+      "8a4fedb",
+      "3f5b321",
+      "588dbb4"
+    ]
   },
   {
     "id": "2026-11-19-dead-controls-profile-polish",
@@ -609,7 +778,10 @@
     "fix": "Finished wiring dead controls and saved the member dashboard with caret and reply fixes.",
     "plain_trigger": "A few buttons looked active but did nothing, and the profile dashboard had awkward dropdown and reply behavior.",
     "plain_fix": "Made the remaining controls work and cleaned up profile dropdown and reply interactions.",
-    "commits": ["83befff", "8a0b2c8"]
+    "commits": [
+      "83befff",
+      "8a0b2c8"
+    ]
   },
   {
     "id": "2026-11-18-contribution-photos-button-audit",
@@ -621,7 +793,10 @@
     "fix": "Wired contribution photo uploads and the form submit path, then audited every control end-to-end with an automated button audit.",
     "plain_trigger": "Submitting a story with a photo could fail, and some buttons on the site did nothing.",
     "plain_fix": "Fixed photo submissions and checked every button and form across the site so they actually work.",
-    "commits": ["fdfb147", "3661c81"]
+    "commits": [
+      "fdfb147",
+      "3661c81"
+    ]
   },
   {
     "id": "2026-11-18-family-rooms-follow-lists",
@@ -633,7 +808,11 @@
     "fix": "Added private family rooms, follower and following lists, weekly dated edition blocks, publish notices, and home rendering fixes.",
     "plain_trigger": "Families wanted a private space, followers could not see who followed whom, and new weekly editions needed notice.",
     "plain_fix": "Added private family rooms, follower lists, weekly edition blocks, and publish notifications.",
-    "commits": ["6dd1e09", "eb8d1fa", "9bb5cb5"]
+    "commits": [
+      "6dd1e09",
+      "eb8d1fa",
+      "9bb5cb5"
+    ]
   },
   {
     "id": "2026-11-16-postgres-thread-connection",
@@ -645,7 +824,9 @@
     "fix": "Reused one Postgres connection per worker thread.",
     "plain_trigger": "Every page waited for a new database connection, making the site slow.",
     "plain_fix": "Kept database connections warm in each server worker so pages load faster.",
-    "commits": ["b7d0de8"]
+    "commits": [
+      "b7d0de8"
+    ]
   },
   {
     "id": "2026-11-16-calendar-feeds-health-export",
@@ -657,7 +838,14 @@
     "fix": "Fixed phone calendar padding, tithi and paksha rules, added ICS feeds, health alarms, and simplified provenance export and prompts.",
     "plain_trigger": "On phones the lunar day was cut off, and there was no calendar feed or automatic health warning.",
     "plain_fix": "Fixed the phone calendar labels, added subscribable calendar feeds, health alerts, and cleaner provenance export.",
-    "commits": ["fc9dbdf", "dc89959", "349de87", "6278129", "e54de3e", "0bd2af2"]
+    "commits": [
+      "fc9dbdf",
+      "dc89959",
+      "349de87",
+      "6278129",
+      "e54de3e",
+      "0bd2af2"
+    ]
   },
   {
     "id": "2026-11-16-mobile-menu-bell-tour-glossary",
@@ -669,7 +857,16 @@
     "fix": "Fixed mobile menu and bell panel readability, added a page-by-page guided tour, added a 35-word Kashmiri glossary, and polished light-mode hearth details.",
     "plain_trigger": "The phone menu did not work well, notifications were hard to read, and new visitors had no tour or glossary.",
     "plain_fix": "Fixed the mobile menu and notification panel, added a first-visit tour and a 35-word Kashmiri glossary.",
-    "commits": ["70813a8", "e614dc8", "7bd9784", "f69a42c", "17299d9", "0cfe4e6", "aa567f5", "5cc9121"]
+    "commits": [
+      "70813a8",
+      "e614dc8",
+      "7bd9784",
+      "f69a42c",
+      "17299d9",
+      "0cfe4e6",
+      "aa567f5",
+      "5cc9121"
+    ]
   },
   {
     "id": "2026-11-16-threaded-posts-follows-profile-preview",
@@ -681,7 +878,15 @@
     "fix": "Added post pages with reply likes, threads and delete, fixed follow actions and profile posts, added private-profile previews, and aligned the More nav baseline.",
     "plain_trigger": "Community posts could not open into full threads, follow buttons were unreliable, and private profiles needed safe previews.",
     "plain_fix": "Added full post threads with likes and replies, fixed follow buttons, added private profile previews, and lined up the More menu.",
-    "commits": ["ef766cd", "e2ca399", "04be350", "a057dea", "e1fb65d", "ae10921", "219eb0a"]
+    "commits": [
+      "ef766cd",
+      "e2ca399",
+      "04be350",
+      "a057dea",
+      "e1fb65d",
+      "ae10921",
+      "219eb0a"
+    ]
   },
   {
     "id": "2026-11-14-community-feed-notifications-search-vak",
@@ -693,7 +898,14 @@
     "fix": "Launched the community feed, people directory, heritage profile fields, notification bell for likes, replies and followers, header search with More menu, and corrected the Kashmiri verse without the VAK caption.",
     "plain_trigger": "Members had no way to post updates, get notified, search the whole archive, or see a corrected VAK verse.",
     "plain_fix": "Launched community posting and notifications, added site-wide search, and corrected the Kashmiri verse.",
-    "commits": ["691e5f1", "4583317", "82be5f6", "c477fb1", "7869c0b", "729b48f"]
+    "commits": [
+      "691e5f1",
+      "4583317",
+      "82be5f6",
+      "c477fb1",
+      "7869c0b",
+      "729b48f"
+    ]
   },
   {
     "id": "2026-11-14-postgres-storage-outage-fallback",
@@ -705,7 +917,12 @@
     "fix": "Moved persistence to private Postgres with password sign-in, added graceful SQLite fallback during Postgres outages, and fixed demo SQL tooling.",
     "plain_trigger": "Local database files could disappear when the server restarted.",
     "plain_fix": "Moved accounts and posts to a permanent cloud database and made sure the site stays online if the database briefly refuses a connection.",
-    "commits": ["67d69e9", "f7efe84", "b6da7ad", "4d47b4e"]
+    "commits": [
+      "67d69e9",
+      "f7efe84",
+      "b6da7ad",
+      "4d47b4e"
+    ]
   },
   {
     "id": "2026-11-13-story-collections-corrections",
@@ -717,7 +934,12 @@
     "fix": "Organized story collections, credited interview voices, added a seeded dataset with home and stories refresh and a correction queue, and matched home headline and verse typography.",
     "plain_trigger": "Stories were hard to browse by collection, interview voices needed credit, and readers had no clear way to suggest a correction.",
     "plain_fix": "Grouped stories into collections, credited interview voices, and added a reader correction queue plus a home-page typography refresh.",
-    "commits": ["e5afb11", "c739738", "5bb1173", "25deeb3"]
+    "commits": [
+      "e5afb11",
+      "c739738",
+      "5bb1173",
+      "25deeb3"
+    ]
   },
   {
     "id": "2026-11-11-elder-interview-memories",
@@ -729,7 +951,9 @@
     "fix": "Added anonymous Kashmiri elder interview memories to the stories archive.",
     "plain_trigger": "Stories and memories from Kashmiri elders were missing from the archive.",
     "plain_fix": "Added anonymous Kashmiri elder interview memories so those voices are part of the collection.",
-    "commits": ["bb74c13"]
+    "commits": [
+      "bb74c13"
+    ]
   },
   {
     "id": "2026-11-03-rajatarangini-recorded-stories",
@@ -741,7 +965,13 @@
     "fix": "Published Rajatarangini tales, restored recorded archive entries, refreshed archive reading style, added dedicated reading pages with profile favorites, and tightened empty states and archive topic links.",
     "plain_trigger": "Chronicles and recorded stories were flat and had no dedicated pages or bookmarks.",
     "plain_fix": "Gave chronicles and recorded stories proper reading pages with favorites and better archive links.",
-    "commits": ["2c0d562", "5af11db", "6cf1d9f", "eb8a6a1", "395b836"]
+    "commits": [
+      "2c0d562",
+      "5af11db",
+      "6cf1d9f",
+      "eb8a6a1",
+      "395b836"
+    ]
   },
   {
     "id": "2026-10-19-calendar-1900-2100-caching",
@@ -753,7 +983,10 @@
     "fix": "Enabled the 1900-2100 range with continuous tithi rebuild and Gregorian finder, then restored client-side reactivity with in-memory day caching.",
     "plain_trigger": "The calendar could not look far back or far ahead, and month browsing felt sluggish.",
     "plain_fix": "Extended the calendar from 1900 to 2100 and made month browsing instant with cached day data.",
-    "commits": ["32b7e22", "49454a7"]
+    "commits": [
+      "32b7e22",
+      "49454a7"
+    ]
   },
   {
     "id": "2026-10-18-design-tokens-theme-boot",
@@ -765,7 +998,9 @@
     "fix": "Completed the design-token overhaul, styled profile OTP flows, and added flash-free theme boot.",
     "plain_trigger": "The wrong color theme could flash briefly on load, and some profile screens looked inconsistent.",
     "plain_fix": "Smoother dark and light themes now load without a color flash, and profile screens match the site.",
-    "commits": ["f24c447"]
+    "commits": [
+      "f24c447"
+    ]
   },
   {
     "id": "2026-10-15-first-tithi-engine-dataset",
@@ -777,7 +1012,13 @@
     "fix": "Hooked in the first Kashmiri tithi engine, expanded the horizon to 90 days and a 2026-2030 dataset, added multi-year year pills, and enforced high-contrast light mode.",
     "plain_trigger": "People could only see a few weeks ahead, could not browse future years, and light mode text was hard to read.",
     "plain_fix": "Added a multi-year Kashmiri calendar browser through 2030 and improved light-mode contrast.",
-    "commits": ["525c489", "d53db5f", "71c51e4", "46c594d", "e937eb7"]
+    "commits": [
+      "525c489",
+      "d53db5f",
+      "71c51e4",
+      "46c594d",
+      "e937eb7"
+    ]
   },
   {
     "id": "2026-10-15-otp-csp-reminder-tests",
@@ -789,7 +1030,13 @@
     "fix": "Hashed OTP verification, enforced email OTP validation on new profiles, replaced inline confirmation dialogs with CSP-safe dialogs, added pending_verifications and a reminder bell, and verified 62 profile and OTP checks.",
     "plain_trigger": "Login codes needed stronger storage, popup confirmations could be blocked, and new accounts needed tighter email verification.",
     "plain_fix": "Secured sign-in codes, added safe confirmation dialogs and reminders, and added 62 automated account checks.",
-    "commits": ["dde939d", "efd0bd2", "8a2a17b", "e14f00b", "f00df56"]
+    "commits": [
+      "dde939d",
+      "efd0bd2",
+      "8a2a17b",
+      "e14f00b",
+      "f00df56"
+    ]
   },
   {
     "id": "2026-10-14-account-deletion-csrf-schema",
@@ -801,7 +1048,12 @@
     "fix": "Modernized profile controls with toggles and verified badges, isolated the danger zone, added permanent deletion with a CSRF token, and aligned profile_delete with device_bindings and owner_id fallbacks.",
     "plain_trigger": "Deleting an account could fail because the form and database schema did not line up.",
     "plain_fix": "Modernized profile switches and made permanent account deletion work safely with proper security checks.",
-    "commits": ["ba67a82", "13fef7e", "4e8960b", "f1f231d"]
+    "commits": [
+      "ba67a82",
+      "13fef7e",
+      "4e8960b",
+      "f1f231d"
+    ]
   },
   {
     "id": "2026-10-13-apps-script-relay-login",
@@ -813,7 +1065,17 @@
     "fix": "Handled 302 redirects with sanitization and redirect timeout fixes, fixed relay URL quote syntax, allowed ADMIN_KEY and KEEPERS_KEY environment overrides, added phone support and multi-identifier login resolution, and restricted sign-in codes to existing profiles.",
     "plain_trigger": "Verification emails failed because the email relay redirected and the link text had quoting errors, and sign-in needed to accept phone numbers and multiple identifiers.",
     "plain_fix": "Fixed the email relay redirects and syntax errors so sign-in codes arrive, allowed deployment keys through environment settings, and added phone and multi-identifier login.",
-    "commits": ["a406bbc", "476c1bc", "3e3f677", "4e414c1", "5497722", "1b34f60", "2dd6875", "64982e2", "74ef92d"]
+    "commits": [
+      "a406bbc",
+      "476c1bc",
+      "3e3f677",
+      "4e414c1",
+      "5497722",
+      "1b34f60",
+      "2dd6875",
+      "64982e2",
+      "74ef92d"
+    ]
   },
   {
     "id": "2026-10-12-email-relay-resend-apps-script",
@@ -825,7 +1087,10 @@
     "fix": "Added an HTTPS email route via the Resend API and a Google Apps Script HTTPS web app relay fallback.",
     "plain_trigger": "Standard email sending hit free-tier limits, so login codes could fail to send.",
     "plain_fix": "Added two HTTPS email relay paths so sign-in codes are delivered reliably.",
-    "commits": ["bdb160f", "d3da8c5"]
+    "commits": [
+      "bdb160f",
+      "d3da8c5"
+    ]
   },
   {
     "id": "2026-10-11-flask-suite-baseline",
@@ -837,7 +1102,9 @@
     "fix": "Configured ESLint ignores for python-app, cleaned gitignore, synced the Flask app suite, and added production and deploy docs.",
     "plain_trigger": "The Python server and its checks were out of sync with the project setup.",
     "plain_fix": "Brought the Python server, test suite, and deployment notes into the main project baseline.",
-    "commits": ["9ae3c1d"]
+    "commits": [
+      "9ae3c1d"
+    ]
   },
   {
     "id": "2026-10-05-satisar-archives-rebrand-flask",
@@ -849,7 +1116,10 @@
     "fix": "Renamed the project to Satisar Archives and introduced the companion Python Flask backend with a saved baseline version.",
     "plain_trigger": "The first prototype needed a real server and a new name to support accounts, submissions, and a live calendar.",
     "plain_fix": "Renamed the project Satisar Archives and added a Python server behind the scenes.",
-    "commits": ["3f49406", "6ade22d"]
+    "commits": [
+      "3f49406",
+      "6ade22d"
+    ]
   },
   {
     "id": "2026-09-25-firdous-archives-stories-folktales-places",
@@ -861,7 +1131,11 @@
     "fix": "Shipped the first Stories page, Kashmiri folktales explorer, culture hub, and places directory under the Firdous Archives name.",
     "plain_trigger": "At the start there was no library of stories, folktales, or Kashmiri places to browse.",
     "plain_fix": "Built the first versions of the stories library, folktales explorer, culture hub, and places guide.",
-    "commits": ["3eb5c9e", "3788cb5", "a5323c9"]
+    "commits": [
+      "3eb5c9e",
+      "3788cb5",
+      "a5323c9"
+    ]
   },
   {
     "id": "2026-09-24-firdous-archives-calendar-checklist",
@@ -873,6 +1147,9 @@
     "fix": "Corrected initial Srinagar lunar details and added the first contribution checklist.",
     "plain_trigger": "The first version needed a calendar and basic guidance for people who wanted to contribute.",
     "plain_fix": "Added the first Srinagar calendar entries and a simple contribution checklist.",
-    "commits": ["68c11db", "5ae7d1c"]
+    "commits": [
+      "68c11db",
+      "5ae7d1c"
+    ]
   }
 ]
