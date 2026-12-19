@@ -1,5 +1,38 @@
 [
   {
+    "id": "2026-12-19-headless-qa-and-caption-fix",
+    "date": "2026-12-19",
+    "title": "111-check headless browser QA pass and /memories caption clipping fix",
+    "category": "Frontend",
+    "trigger": "Tonight's shipped work had no end-to-end browser pass across /devlog, docs/devlog-standalone.html, /memories, /memories/<id>, and the navbar profile popover. The checklist anchor #2026-12-18-github-to-gitlab-migration did not exist, and /memories card captions were clipped because .memory-photo-frame limited height to 200px and hid overflow while the image filled the frame.",
+    "fix": "Ran 111 Puppeteer checks with headless Edge at 1440px and 390px in dark and light modes, including all 61 Build Log technical and plain-English faces. Changed .memory-photo-card .memory-photo-frame to stop clipping overflow and let the image keep its 16:9 and 200px constraints with height auto, renamed the migration entry to 2026-12-18-github-to-gitlab-migration, regenerated docs/devlog-standalone.html, and added regression checks for both fixes.",
+    "plain_trigger": "A final browser pass was needed before sharing the latest work, and two things were off: a shared Build Log link opened no card, and the caption under memory card photos disappeared.",
+    "plain_fix": "Tested the Build Log, memory pages, and profile menu in a real browser at desktop and phone widths. Fixed the missing link anchor and the hidden photo captions, then added tests so both stay fixed.",
+    "commits": ["aa38fd6"]
+  },
+  {
+    "id": "2026-12-19-gitlab-ci-panchang-pipeline",
+    "date": "2026-12-19",
+    "title": "Automated GitLab CI/CD pipeline for push tests, daily Srinagar tithi checks, and weekly Swiss Ephemeris audits",
+    "category": "Infrastructure",
+    "trigger": "The old GitHub Actions monitor was locked out after the GitLab migration, leaving push tests, daily tithi checks for Srinagar, and weekly ephemeris audits without a scheduled runner.",
+    "fix": "Added .gitlab-ci.yml on python:3.11-slim with pip caching and three quota-isolated jobs: push_regression_gate on pushes to main and merge requests, daily_tithi_and_live_check for a current panchang calculation plus live / and /calendar checks, and weekly_ephemeris_audit using pyswisseph 2.10.3.2. Verified the ephemeris audit locally across 35 days with 0 mismatches.",
+    "plain_trigger": "Automated checks had to move off the locked GitHub account so the tests and calendar checks still run on schedule.",
+    "plain_fix": "Set up a GitLab pipeline with three separate jobs: one runs the test suites on each push, one checks today's Srinagar tithi and live pages each day, and one compares ephemeris data each week. Confirmed the 35-day calendar check found no mismatches.",
+    "commits": ["1151ab3"]
+  },
+  {
+    "id": "2026-12-19-keeper-submission-notifications",
+    "date": "2026-12-19",
+    "title": "Non-blocking keeper notifications (in-app bell + background email) on /contribute",
+    "category": "Backend",
+    "trigger": "Keeper had to discover new /contribute submissions by checking /review manually; no in-app bell alert or email told them a visitor had submitted.",
+    "fix": "On successful contribution submission, insert /review bell notifications for KEEPER_NOTIFY_HANDLE and dispatch email to KEEPER_NOTIFY_EMAIL from a daemon thread wrapped in try/except so a slow or failing mail relay never blocks the visitor's submission. Added regression checks for bell creation, email dispatch, and failure tolerance.",
+    "plain_trigger": "New story or memory submissions could sit unseen because nobody got a signal that a visitor had sent one.",
+    "plain_fix": "The site now adds an alert to the keeper's bell and sends a background email when a visitor submits something. If email fails, the visitor's submission still succeeds.",
+    "commits": ["18628d4"]
+  },
+  {
     "id": "2026-12-18-memory-left-rail",
     "date": "2026-12-18",
     "title": "Moving the Member Memory sidebar rail to the left column on desktop",

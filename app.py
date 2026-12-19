@@ -51,8 +51,8 @@ from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
-from flask import (Flask, abort, g, has_request_context, jsonify, redirect,
-                   render_template, request, url_for)
+from flask import (Flask, abort, g, has_request_context, jsonify, make_response,
+                   redirect, render_template, request, url_for)
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import check_password_hash, generate_password_hash
 from rajatarangini_stories import STORIES as RAJATARANGINI_STORIES
@@ -8847,12 +8847,14 @@ def devlog_page():
     preferred = ["Infrastructure", "Frontend", "Backend", "Archive", "Architecture"]
     categories = [category for category in preferred if category in known]
     categories += [category for category in known if category not in categories]
-    return render_template(
+    response = make_response(render_template(
         "devlog.html",
         active_path="/devlog",
         entries=DEVLOG_ENTRIES,
         categories=categories,
-    )
+    ))
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 @app.route("/about")
