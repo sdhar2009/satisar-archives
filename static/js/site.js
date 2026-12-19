@@ -856,7 +856,7 @@ function setupTrinityFilters() {
       var sentEmail = "";
       var countdown = null;
       function startCountdown() {
-        var until = Date.now() + 60000;
+        var until = Date.now() + 20000;
         function tick() {
           var seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
           button.disabled = seconds > 0;
