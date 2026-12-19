@@ -3058,6 +3058,7 @@ def folktale_detail(slug):
         is_favorite=is_favorite,
         engagement=engagement,
         reading_minutes=_reading_minutes(tale.get("storyText", "")),
+        continue_reading=_folktale_continue_reading(slug),
     )
 
 
@@ -3495,8 +3496,122 @@ def _memory_record(row, with_contributor=False):
     }
 
 
-def _related_memories(exclude_id, limit=3):
-    """Up to three other approved memories, then curated archive fallbacks."""
+def _continue_reading_card(url, meta, title, excerpt):
+    """One small, public card for the Continue reading section."""
+    return {
+        "url": url,
+        "meta": meta,
+        "title": title,
+        "excerpt": _excerpt_of(str(excerpt or ""), limit=150),
+    }
+
+
+def _entry_theme_terms(item):
+    terms = set()
+    for key in ("category", "kind", "placeSlug"):
+        value = str(item.get(key) or "").strip().lower()
+        if value:
+            terms.add(value)
+    for key in ("tags", "themes"):
+        value = item.get(key)
+        if isinstance(value, (list, tuple)):
+            terms.update(str(part).strip().lower() for part in value if str(part).strip())
+        elif isinstance(value, str) and value.strip():
+            terms.add(value.strip().lower())
+    return terms
+
+
+def _folktale_continue_reading(slug, limit=2):
+    """Two other folktales: shared themes first, then adjacent order wrapping."""
+    index = next((i for i, tale in enumerate(FOLKTALES) if tale.get("slug") == slug), None)
+    if index is None or len(FOLKTALES) < 2:
+        return []
+    current_terms = _entry_theme_terms(FOLKTALES[index])
+    ranked = []
+    for offset in range(1, len(FOLKTALES)):
+        idx = (index + offset) % len(FOLKTALES)
+        if idx == index:
+            continue
+        tale = FOLKTALES[idx]
+        score = len(current_terms & _entry_theme_terms(tale))
+        ranked.append((score, offset, tale))
+    selected = [
+        tale for _score, _offset, tale in sorted(
+            (item for item in ranked if item[0] > 0),
+            key=lambda item: (-item[0], item[1]),
+        )
+    ][:limit]
+    chosen = {tale["slug"] for tale in selected}
+    if len(selected) < limit:
+        for _score, _offset, tale in ranked:
+            if len(selected) >= limit:
+                break
+            if tale["slug"] in chosen:
+                continue
+            selected.append(tale)
+            chosen.add(tale["slug"])
+    return [
+        _continue_reading_card(
+            f"/folktales/{tale['slug']}",
+            f"Folktale · {tale.get('category') or 'Story'}",
+            tale.get("title") or "",
+            tale.get("summary") or tale.get("subtitle") or "",
+        )
+        for tale in selected
+    ]
+
+
+def _rajatarangini_continue_reading(slug, limit=2):
+    """The other Rajatarangini chronicles, in collection order."""
+    index = next(
+        (i for i, item in enumerate(RAJATARANGINI_STORIES) if item.get("slug") == slug),
+        None,
+    )
+    if index is None:
+        return []
+    others = [item for i, item in enumerate(RAJATARANGINI_STORIES) if i != index]
+    return [
+        _continue_reading_card(
+            f"/stories/rajatarangini/{item['slug']}",
+            f"Rajatarangini · {item.get('period') or 'Chronicle'}",
+            item.get("title") or "",
+            item.get("summary") or item.get("subtitle") or "",
+        )
+        for item in others[:limit]
+    ]
+
+
+def _interview_continue_reading(slug, limit=2):
+    """The next two interviews in collection order, wrapping at the ends."""
+    index = next(
+        (i for i, item in enumerate(INTERVIEW_MEMORIES) if item.get("slug") == slug),
+        None,
+    )
+    if index is None or len(INTERVIEW_MEMORIES) < 2:
+        return []
+    selected = []
+    chosen = {slug}
+    for offset in range(1, len(INTERVIEW_MEMORIES)):
+        if len(selected) >= limit:
+            break
+        item = INTERVIEW_MEMORIES[(index + offset) % len(INTERVIEW_MEMORIES)]
+        if item.get("slug") in chosen:
+            continue
+        selected.append(item)
+        chosen.add(item.get("slug"))
+    return [
+        _continue_reading_card(
+            f"/memories/{item['slug']}",
+            "Memories of home",
+            item.get("title") or "",
+            item.get("excerpt") or item.get("subtitle") or "",
+        )
+        for item in selected
+    ]
+
+
+def _related_memories(exclude_id, limit=2, category=None):
+    """Up to two other approved memories: same category first, then newest."""
     related = []
     try:
         conn = _connect_contributions()
@@ -3504,48 +3619,22 @@ def _related_memories(exclude_id, limit=3):
             rows = conn.execute(
                 "select * from story_contributions"
                 " where status = 'approved' and publication_permission = 1 and id <> ?"
-                " order by created_at desc limit ?",
-                (exclude_id, int(limit)),
+                " order by case when category = ? then 0 else 1 end,"
+                " created_at desc, id asc limit ?",
+                (exclude_id, category or "", int(limit)),
             ).fetchall()
         finally:
             conn.close()
         for row in rows:
             item = _memory_record(row)
-            meta = item["category"]
-            if item["date_label"]:
-                meta = f"{meta} · {item['date_label']}"
-            related.append({
-                "title": item["title"],
-                "url": item["url"],
-                "meta": meta,
-                "excerpt": item["excerpt"],
-            })
+            related.append(_continue_reading_card(
+                item["url"],
+                item["category"] or "Member memory",
+                item["title"],
+                item["excerpt"],
+            ))
     except Exception:
         app.logger.warning("related memories lookup failed", exc_info=True)
-    if len(related) >= limit:
-        return related[:limit]
-    for song in SONGS:
-        if len(related) >= limit:
-            break
-        if not (_is_public_entry(song) and song.get("slug")):
-            continue
-        related.append({
-            "title": song.get("title") or "Song",
-            "url": f"/songs/{song['slug']}",
-            "meta": "Song · Archive",
-            "excerpt": (song.get("summary") or song.get("description") or "")[:150],
-        })
-    for story in RECORDED_ARCHIVE_STORIES:
-        if len(related) >= limit:
-            break
-        if story["id"] in ARCHIVE_FOLKTALE_REDIRECTS or not _is_public_entry(story):
-            continue
-        related.append({
-            "title": story["title"],
-            "url": _archive_story_href(story["id"]),
-            "meta": "Folktales",
-            "excerpt": (story.get("snippet") or "")[:150],
-        })
     return related[:limit]
 
 
@@ -3626,7 +3715,9 @@ def interview_memory_detail(slug):
             "memory_detail.html",
             active_path="/memories",
             memory=_memory_record(row, with_contributor=True),
-            related=_related_memories(row["id"]),
+            continue_reading=_related_memories(
+                row["id"], category=_row_get(row, "category") or ""
+            ),
         )
     conn = _connect_community()
     try:
@@ -3641,7 +3732,7 @@ def interview_memory_detail(slug):
         my_profile=profile,
         engagement=engagement,
         reading_minutes=_reading_minutes(" ".join(memory["paragraphs"])),
-        related=[item for item in INTERVIEW_MEMORIES if item["slug"] != slug][:3],
+        continue_reading=_interview_continue_reading(slug),
         related_links=INTERVIEW_RELATED_LINKS.get(slug, []),
     )
 
@@ -3719,6 +3810,7 @@ def rajatarangini_story_detail(slug):
         is_favorite=is_favorite,
         engagement=engagement,
         reading_minutes=_reading_minutes(" ".join(tale["paragraphs"])),
+        continue_reading=_rajatarangini_continue_reading(slug),
     )
 
 

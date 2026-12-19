@@ -89,13 +89,6 @@
 
     {% include "_story_interactions.html" %}
 
-    {% if related %}
-    <section class="interview-related" aria-labelledby="interview-related-title">
-      <div><p class="eyebrow">More voices from the collection</p><h2 id="interview-related-title">Other memories of home</h2></div>
-      <div class="interview-related-grid">{% for item in related %}<a href="/memories/{{ item.slug }}"><span>{{ item.place }}</span><strong>{{ item.title }}</strong><span class="interview-related-arrow" aria-hidden="true">{{ arrow_out(15) }}</span></a>{% endfor %}</div>
-    </section>
-    {% endif %}
-
     {% if related_links %}
     <section class="keep-reading-strip related-in-archive" aria-labelledby="related-in-archive-title">
       <p class="eyebrow" id="related-in-archive-title">Related in the archive</p>
@@ -124,6 +117,8 @@
       <a class="button button-primary" href="/contribute">Share your story <span aria-hidden="true">→</span></a>
       <a href="/stories#interviews" class="archive-return-link">Return to Memories of home</a>
     </section>
+
+    {% include "_continue_reading.html" %}
   </article>
 </main>
 {% endblock %}

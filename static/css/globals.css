@@ -11839,3 +11839,102 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
   .devlog-stage.is-flipped .devlog-face--tech { opacity: 0; visibility: hidden; }
   .devlog-stage.is-flipped .devlog-face--plain { opacity: 1; visibility: visible; }
 }
+
+/* ==========================================================================
+   CONTINUE READING — two restrained next-read cards on detail pages
+   ========================================================================== */
+.continue-reading {
+  min-width: 0;
+  margin: 44px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
+}
+.continue-reading-head { margin: 0 0 16px; }
+.continue-reading-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.continue-reading-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.continue-reading-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.continue-reading-card:hover,
+.continue-reading-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+  box-shadow: var(--shadow-lift, var(--shadow));
+  text-decoration: none;
+}
+.continue-reading-meta {
+  color: var(--subtle);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.continue-reading-card-title {
+  color: var(--ink);
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 18px;
+  font-weight: 580;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.continue-reading-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.continue-reading-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--clay);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.continue-reading-arrow {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+.continue-reading-card:hover .continue-reading-arrow,
+.continue-reading-card:focus-visible .continue-reading-arrow { transform: translateX(3px); }
+@media (max-width: 720px) {
+  .continue-reading { margin-top: 34px; }
+  .continue-reading-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .continue-reading-card,
+  .continue-reading-arrow { transition: none !important; }
+}
+@media print {
+  .continue-reading { display: none !important; }
+}

@@ -120,24 +120,7 @@
         </aside>
       </div>
 
-      {% if related %}
-      <section class="memory-more-strip" aria-labelledby="memory-more-title">
-        <div class="memory-more-head">
-          <p class="eyebrow">More from the archive</p>
-          <h2 id="memory-more-title">Continue reading</h2>
-        </div>
-        <div class="memory-more-grid">
-          {% for item in related %}
-          <a class="memory-more-card" href="{{ item.url }}">
-            <span class="memory-more-meta">{{ item.meta }}</span>
-            <strong>{{ item.title }}</strong>
-            {% if item.excerpt %}<span class="memory-more-excerpt">{{ item.excerpt }}</span>{% endif %}
-            <span class="memory-read-cue">Read entry <span aria-hidden="true">→</span></span>
-          </a>
-          {% endfor %}
-        </div>
-      </section>
-      {% endif %}
+      {% include "_continue_reading.html" %}
 
       <nav class="memory-more-links memory-bottom-nav" aria-label="Memory navigation">
         <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>

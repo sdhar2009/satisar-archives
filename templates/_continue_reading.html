@@ -1,0 +1,17 @@
+{% if continue_reading %}
+<section class="continue-reading" aria-labelledby="continue-reading-title">
+  <div class="continue-reading-head">
+    <p class="continue-reading-kicker" id="continue-reading-title">Continue reading</p>
+  </div>
+  <div class="continue-reading-grid">
+    {% for item in continue_reading %}
+    <a class="continue-reading-card" href="{{ item.url }}">
+      <span class="continue-reading-meta">{{ item.meta }}</span>
+      <strong class="continue-reading-card-title">{{ item.title }}</strong>
+      {% if item.excerpt %}<span class="continue-reading-excerpt">{{ item.excerpt }}</span>{% endif %}
+      <span class="continue-reading-cue">Read <span class="continue-reading-arrow" aria-hidden="true">→</span></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

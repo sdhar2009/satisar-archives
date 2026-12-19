@@ -658,8 +658,7 @@ def main():
                   and "memory-feature-prose" in detail_html
                   and "data-reading-progress" in detail_html
                   and "data-memory-share" in detail_html
-                  and "data-memory-print" in detail_html
-                  and "More from the archive" in detail_html)
+                  and "data-memory-print" in detail_html)
             check("the memory detail photo has a click-to-zoom dialog plate",
                   "data-plate-zoom" in detail_html
                   and "data-plate-dialog" in detail_html)
@@ -4048,6 +4047,171 @@ def main():
           "Archive Impact & Public Numbers · Satisar Archives" in impact_html)
     check("/community has the clearer title",
           "Community Notes & Memories · Satisar Archives" in community_html)
+
+    print("\nContinue reading related cards")
+    reading_guest = app_module.app.test_client()
+
+    def continue_block(html):
+        match = re.search(r'<section class="continue-reading".*?</section>', html, re.S)
+        return match.group(0) if match else ""
+
+    folktale = app_module.FOLKTALES[0]
+    folktale_page = reading_guest.get(f"/folktales/{folktale['slug']}")
+    folktale_html = folktale_page.get_data(as_text=True)
+    folktale_block = continue_block(folktale_html)
+    folktale_links = re.findall(r'href="([^"]+)"', folktale_block)
+    folktale_slugs = {tale["slug"] for tale in app_module.FOLKTALES}
+    check("/folktales detail shows Continue reading with two other folktales",
+          folktale_page.status_code == 200
+          and "continue reading" in folktale_block.lower()
+          and len(folktale_links) == 2
+          and len(set(folktale_links)) == 2
+          and all(link.startswith("/folktales/")
+                  and link.split("/")[-1] in folktale_slugs
+                  and link != f"/folktales/{folktale['slug']}"
+                  for link in folktale_links),
+          folktale_links)
+
+    chronicle = app_module.RAJATARANGINI_STORIES[0]
+    rajatarangini_html = reading_guest.get(
+        f"/stories/rajatarangini/{chronicle['slug']}"
+    ).get_data(as_text=True)
+    rajatarangini_block = continue_block(rajatarangini_html)
+    rajatarangini_links = re.findall(r'href="([^"]+)"', rajatarangini_block)
+    expected_rajatarangini = [
+        f"/stories/rajatarangini/{item['slug']}"
+        for item in app_module.RAJATARANGINI_STORIES[1:3]
+    ]
+    check("/stories/rajatarangini detail shows the other two chronicles in order",
+          "continue reading" in rajatarangini_block.lower()
+          and len(rajatarangini_links) == 2
+          and rajatarangini_links == expected_rajatarangini
+          and f"/stories/rajatarangini/{chronicle['slug']}" not in rajatarangini_links,
+          rajatarangini_links)
+
+    interview = app_module.INTERVIEW_MEMORIES[0]
+    interview_html = reading_guest.get(
+        f"/memories/{interview['slug']}"
+    ).get_data(as_text=True)
+    interview_block = continue_block(interview_html)
+    interview_links = re.findall(r'href="([^"]+)"', interview_block)
+    interview_urls = {f"/memories/{item['slug']}" for item in app_module.INTERVIEW_MEMORIES}
+    expected_interviews = [
+        f"/memories/{app_module.INTERVIEW_MEMORIES[index]['slug']}"
+        for index in (1, 2)
+    ]
+    check("/memories interview detail shows the next two interviews in Continue reading",
+          "continue reading" in interview_block.lower()
+          and len(interview_links) == 2
+          and len(set(interview_links)) == 2
+          and all(link in interview_urls
+                  and link != f"/memories/{interview['slug']}"
+                  for link in interview_links)
+          and interview_links == expected_interviews,
+          interview_links)
+
+    for rate_key in [k for k in list(app_module._rate_log)
+                     if str(k).startswith("contribution:")]:
+        app_module._rate_log.pop(rate_key, None)
+    created_memory_ids = []
+    approved_memory_ids = []
+    memory_specs = [
+        ("Continue reading current memory", "Food & festivals", "approved"),
+        ("Continue reading same category one", "Food & festivals", "approved"),
+        ("Continue reading same category two", "Food & festivals", "approved"),
+        ("Pending memory hidden from continue reading", "Food & festivals", "submitted"),
+        ("Archived memory hidden from continue reading", "Food & festivals", "archived"),
+    ]
+    try:
+        for title, category, status in memory_specs:
+            response = member.post(
+                "/api/contributions",
+                json={
+                    "contributorName": "Wave One",
+                    "storyTitle": title,
+                    "category": category,
+                    "storyText": "A public memory used to check the Continue reading cards.",
+                    "submissionConsent": True,
+                    "publicationPermission": True,
+                },
+                headers={"X-CSRF-Token": CSRF},
+            )
+            saved = rows(
+                "select * from story_contributions where story_title = ?",
+                (title,), db="contributions",
+            )
+            if response.status_code == 201 and saved:
+                item_id = saved[0]["id"]
+                created_memory_ids.append(item_id)
+                if status == "approved":
+                    keeper.post(
+                        f"/review/{item_id}/status",
+                        data={"csrf_token": CSRF, "status": "approved"},
+                    )
+                    approved_memory_ids.append(item_id)
+                elif status == "archived":
+                    keeper.post(
+                        f"/review/{item_id}/status",
+                        data={"csrf_token": CSRF, "status": "archived"},
+                    )
+        check("Continue reading test memories were created and approved",
+              len(created_memory_ids) == 5 and len(approved_memory_ids) == 3,
+              (len(created_memory_ids), len(approved_memory_ids)))
+        if len(created_memory_ids) == 5 and len(approved_memory_ids) == 3:
+            current_id = approved_memory_ids[0]
+            memory_page = reading_guest.get(f"/memories/{current_id}")
+            memory_html = memory_page.get_data(as_text=True)
+            memory_block = continue_block(memory_html)
+            memory_links = re.findall(r'href="([^"]+)"', memory_block)
+            valid_links = []
+            for link in memory_links:
+                match = re.fullmatch(r"/memories/([a-z0-9-]+)", link)
+                if match and rows(
+                    "select 1 from story_contributions"
+                    " where id = ? and status = 'approved' and publication_permission = 1",
+                    (match.group(1),), db="contributions",
+                ):
+                    valid_links.append(link)
+            pending_id, archived_id = created_memory_ids[3], created_memory_ids[4]
+            check("/memories detail shows Continue reading with up to two approved memories",
+                  memory_page.status_code == 200
+                  and "continue reading" in memory_block.lower()
+                  and len(memory_links) == 2
+                  and len(set(memory_links)) == 2
+                  and valid_links == memory_links
+                  and f"/memories/{current_id}" not in memory_links,
+                  memory_links)
+            check("Continue reading prioritizes same-category approved memories",
+                  set(memory_links) == {
+                      f"/memories/{approved_memory_ids[1]}",
+                      f"/memories/{approved_memory_ids[2]}",
+                  },
+                  memory_links)
+            check("Continue reading never surfaces pending or archived memories",
+                  f"/memories/{pending_id}" not in memory_block
+                  and f"/memories/{archived_id}" not in memory_block
+                  and "Pending memory hidden from continue reading" not in memory_block
+                  and "Archived memory hidden from continue reading" not in memory_block
+                  and f"/memories/{pending_id}" not in memory_html
+                  and f"/memories/{archived_id}" not in memory_html)
+            check("Continue reading cards use the shared archival markup",
+                  memory_html.count('class="continue-reading-card"') == 2
+                  and "continue-reading-excerpt" in memory_html
+                  and 'Read <span class="continue-reading-arrow"' in memory_block)
+    finally:
+        for item_id in created_memory_ids:
+            keeper.post(f"/review/{item_id}/delete", data={"csrf_token": CSRF})
+        for rate_key in [k for k in list(app_module._rate_log)
+                         if str(k).startswith("contribution:")]:
+            app_module._rate_log.pop(rate_key, None)
+
+    continue_css = (Path(__file__).resolve().parent / "static/css/globals.css").read_text(encoding="utf-8")
+    check("Continue reading uses a two-column grid that stacks below 720px",
+          ".continue-reading-grid" in continue_css
+          and "grid-template-columns: repeat(2, minmax(0, 1fr))" in continue_css
+          and "grid-template-columns: 1fr" in continue_css
+          and "@media (max-width: 720px)" in continue_css
+          and "-webkit-line-clamp: 2" in continue_css)
 
     print("\nPanchang health endpoint")
     panchang_guest = app_module.app.test_client()
