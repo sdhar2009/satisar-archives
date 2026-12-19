@@ -11372,13 +11372,17 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
 .devlog-meta { margin: 0; color: var(--subtle); font-size: 12px; font-weight: 600; }
 .devlog-meta strong { color: var(--ink); }
 .devlog-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px 18px;
   margin: 0 0 16px;
 }
-.devlog-search-wrap { flex: 1 1 320px; max-width: 520px; }
+.devlog-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  min-width: 0;
+  max-width: 100%;
+}
+.devlog-search-wrap { flex: 1 1 320px; min-width: 0; max-width: 520px; }
 .devlog-search-label {
   display: block;
   margin: 0 0 6px;
@@ -11389,6 +11393,7 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
   text-transform: uppercase;
 }
 .devlog-search {
+  display: block;
   width: 100%;
   min-height: 42px;
   padding: 0 14px;
@@ -11406,15 +11411,25 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .devlog-count {
-  margin: 0 0 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  margin: 0;
   color: var(--subtle);
   font-size: 12px;
   font-weight: 600;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .devlog-expand-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
   min-height: 42px;
   padding: 0 16px;
+  line-height: 1;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -11795,8 +11810,8 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
 .devlog-reset:hover { border-color: var(--accent); }
 @media (max-width: 768px) {
   .devlog-page { padding: 14px 0 40px; }
-  .devlog-tools { gap: 8px; }
-  .devlog-search-wrap { max-width: none; }
+  .devlog-toolbar-row { gap: 8px 12px; }
+  .devlog-search-wrap { flex: 1 1 100%; max-width: none; }
   .devlog-weight-row { gap: 8px; }
   .devlog-tier-filter { min-height: 34px; }
   .devlog-filters {

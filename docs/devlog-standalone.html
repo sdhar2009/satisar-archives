@@ -57,15 +57,16 @@
     .meta strong { color: var(--ink); }
     .theme { flex: none; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
     .theme:hover { border-color: var(--accent); }
-    .expand-all { flex: none; min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .expand-all { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; }
     .expand-all:hover { border-color: var(--accent); color: var(--accent); }
-    .tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; margin: 0 0 16px; }
-    .search-wrap { flex: 1 1 320px; max-width: 520px; }
+    .tools { margin: 0 0 16px; }
+    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; min-width: 0; max-width: 100%; }
+    .search-wrap { flex: 1 1 320px; min-width: 0; max-width: 520px; }
     .search-label { display: block; margin: 0 0 6px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
-    .search { width: 100%; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; }
+    .search { display: block; width: 100%; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; }
     .search::placeholder { color: var(--subtle); }
     .search:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-    .count { margin: 0 0 4px; color: var(--subtle); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .count { display: inline-flex; align-items: center; min-height: 42px; margin: 0; color: var(--subtle); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .devlog-filter-panel { margin: 0 0 26px; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
     .devlog-filter { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
@@ -135,8 +136,8 @@
     @media (max-width: 640px) {
       .wrap { width: min(100% - 28px, 920px); padding: 24px 0 44px; }
       .top { gap: 12px; }
-      .tools { gap: 8px; }
-      .search-wrap { max-width: none; }
+      .toolbar-row { gap: 8px 12px; }
+      .search-wrap { flex: 1 1 100%; max-width: none; }
       .devlog-weight-row { gap: 8px; }
       .devlog-tier-filter { min-height: 34px; }
       .filters { flex-wrap: nowrap; overflow-x: auto; padding: 2px 16px 4px 1px; scrollbar-width: none; }
@@ -169,14 +170,16 @@
     </div>
 
     <div class="tools">
-      <div class="search-wrap">
-        <label class="search-label" for="devlog-search">Search the build log</label>
-        <input id="devlog-search" class="search" type="search" data-devlog-search
-               placeholder="Search by date, title, bug, or plain English..."
-               autocomplete="off" spellcheck="false" />
+      <label class="search-label" for="devlog-search">Search the build log</label>
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <input id="devlog-search" class="search" type="search" data-devlog-search
+                 placeholder="Search by date, title, bug, or plain English..."
+                 autocomplete="off" spellcheck="false" />
+        </div>
+        <p class="count" data-devlog-count aria-live="polite">Showing 64 of 64 entries</p>
+        <button type="button" class="expand-all" data-devlog-expand-all aria-pressed="false">Expand all</button>
       </div>
-      <p class="count" data-devlog-count aria-live="polite">Showing 64 of 64 entries</p>
-      <button type="button" class="expand-all" data-devlog-expand-all aria-pressed="false">Expand all</button>
     </div>
 
     <div class="devlog-filter-panel">

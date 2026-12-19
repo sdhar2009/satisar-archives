@@ -49,6 +49,15 @@ def check(label, condition, detail=""):
     print(f"  ok  {label}")
 
 
+def css_rule(css_text, selector):
+    match = re.search(
+        r"(?:^|[\r\n])\s*" + re.escape(selector) + r"\s*\{([^}]*)\}",
+        css_text,
+        re.S,
+    )
+    return match.group(1) if match else ""
+
+
 def code_for(email):
     for to, _subject, body, _kind in reversed(SENT):
         if to == email:
@@ -4040,6 +4049,55 @@ def main():
     check("/community has the clearer title",
           "Community Notes & Memories · Satisar Archives" in community_html)
 
+    print("\nPanchang health endpoint")
+    panchang_guest = app_module.app.test_client()
+    panchang_response = panchang_guest.get("/api/health/panchang")
+    panchang_data = panchang_response.get_json(silent=True) or {}
+    check("/api/health/panchang is public, 200 and no-store",
+          panchang_response.status_code == 200
+          and panchang_response.headers.get("Cache-Control") == "no-store"
+          and panchang_data.get("status") == "ok"
+          and panchang_data.get("db") == "ok",
+          (panchang_response.status_code, panchang_response.headers.get("Cache-Control"),
+           panchang_data))
+    check("/api/health/panchang returns today's Srinagar panchang fields",
+          panchang_data.get("date_ist") == app_module._ist_now().date().isoformat()
+          and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(panchang_data.get("date_ist", ""))))
+          and all(isinstance(panchang_data.get(key), str) and panchang_data.get(key).strip()
+                  for key in ("tithi", "paksha", "lunar_month")),
+          panchang_data)
+    original_engine_day = app_module._engine_day
+    def _broken_engine_day(_day):
+        raise RuntimeError("postgresql://secret-user:secret-pass@example.invalid/db")
+    try:
+        app_module._engine_day = _broken_engine_day
+        failed_panchang = panchang_guest.get("/api/health/panchang")
+    finally:
+        app_module._engine_day = original_engine_day
+    failed_panchang_data = failed_panchang.get_json(silent=True) or {}
+    failed_panchang_text = failed_panchang.get_data(as_text=True)
+    check("/api/health/panchang returns a safe 503 when panchang fails",
+          failed_panchang.status_code == 503
+          and failed_panchang_data.get("status") == "error"
+          and failed_panchang_data.get("error") == "panchang_unavailable"
+          and failed_panchang.headers.get("Cache-Control") == "no-store"
+          and "secret" not in failed_panchang_text
+          and "Traceback" not in failed_panchang_text,
+          failed_panchang_data)
+    original_db_liveness = app_module._health_db_liveness
+    try:
+        app_module._health_db_liveness = lambda: False
+        failed_db = panchang_guest.get("/api/health/panchang")
+    finally:
+        app_module._health_db_liveness = original_db_liveness
+    failed_db_data = failed_db.get_json(silent=True) or {}
+    check("/api/health/panchang returns a safe 503 when the database check fails",
+          failed_db.status_code == 503
+          and failed_db_data.get("status") == "error"
+          and failed_db_data.get("error") == "db_unavailable"
+          and failed_db.headers.get("Cache-Control") == "no-store",
+          failed_db_data)
+
     print("\nBuild Log page and portable export")
     devlog_page = guest.get("/devlog")
     devlog_html = devlog_page.get_data(as_text=True)
@@ -4249,6 +4307,44 @@ def main():
           and ".devlog-tier-dot.is-standard" in standalone_text
           and "activeTier" in standalone_text
           and "tierMatch" in standalone_text)
+    devlog_toolbar_match = re.search(
+        r'<div class="devlog-tools">\s*<label class="devlog-search-label" for="devlog-search">Search the build log</label>\s*'
+        r'<div class="devlog-toolbar-row">\s*<div class="devlog-search-wrap">\s*'
+        r'<input id="devlog-search"[^>]*data-devlog-search.*?</div>\s*'
+        r'<p class="devlog-count"[^>]*data-devlog-count.*?</p>\s*'
+        r'<button[^>]*data-devlog-expand-all.*?</button>\s*</div>\s*</div>',
+        devlog_html, re.S)
+    standalone_toolbar_match = re.search(
+        r'<div class="tools">\s*<label class="search-label" for="devlog-search">Search the build log</label>\s*'
+        r'<div class="toolbar-row">\s*<div class="search-wrap">\s*'
+        r'<input id="devlog-search"[^>]*data-devlog-search.*?</div>\s*'
+        r'<p class="count"[^>]*data-devlog-count.*?</p>\s*'
+        r'<button[^>]*data-devlog-expand-all.*?</button>\s*</div>\s*</div>',
+        standalone_text, re.S)
+    devlog_toolbar_css = css_rule(devlog_css, ".devlog-toolbar-row")
+    devlog_count_css = css_rule(devlog_css, ".devlog-count")
+    devlog_expand_css = css_rule(devlog_css, ".devlog-expand-all")
+    standalone_toolbar_css = css_rule(standalone_text, ".toolbar-row")
+    standalone_count_css = css_rule(standalone_text, ".count")
+    standalone_expand_css = css_rule(standalone_text, ".expand-all")
+    check("/devlog toolbar counter is vertically centered with the search input and Expand all",
+          devlog_toolbar_match is not None
+          and "align-items: center" in devlog_toolbar_css
+          and "display: inline-flex" in devlog_count_css
+          and "align-items: center" in devlog_count_css
+          and "line-height: 1" in devlog_count_css
+          and "margin: 0;" in devlog_count_css
+          and "display: inline-flex" in devlog_expand_css
+          and "align-items: center" in devlog_expand_css)
+    check("the standalone devlog export mirrors the centered toolbar counter markup and CSS",
+          standalone_toolbar_match is not None
+          and "align-items: center" in standalone_toolbar_css
+          and "display: inline-flex" in standalone_count_css
+          and "align-items: center" in standalone_count_css
+          and "line-height: 1" in standalone_count_css
+          and "margin: 0;" in standalone_count_css
+          and "display: inline-flex" in standalone_expand_css
+          and "align-items: center" in standalone_expand_css)
 
     print("\nProfile quick-card popover, memory cards and handle backfill")
     signed_in_html = member.get("/").get_data(as_text=True)

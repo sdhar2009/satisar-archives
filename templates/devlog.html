@@ -17,14 +17,16 @@
       </header>
 
       <div class="devlog-tools">
-        <div class="devlog-search-wrap">
-          <label class="devlog-search-label" for="devlog-search">Search the build log</label>
-          <input id="devlog-search" class="devlog-search" type="search" data-devlog-search
-                 placeholder="Search by date, title, bug, or plain English..."
-                 autocomplete="off" spellcheck="false" />
+        <label class="devlog-search-label" for="devlog-search">Search the build log</label>
+        <div class="devlog-toolbar-row">
+          <div class="devlog-search-wrap">
+            <input id="devlog-search" class="devlog-search" type="search" data-devlog-search
+                   placeholder="Search by date, title, bug, or plain English..."
+                   autocomplete="off" spellcheck="false" />
+          </div>
+          <p class="devlog-count" data-devlog-count aria-live="polite">Showing {{ entries|length }} of {{ entries|length }} entries</p>
+          <button type="button" class="devlog-expand-all" data-devlog-expand-all aria-pressed="false">Expand all</button>
         </div>
-        <p class="devlog-count" data-devlog-count aria-live="polite">Showing {{ entries|length }} of {{ entries|length }} entries</p>
-        <button type="button" class="devlog-expand-all" data-devlog-expand-all aria-pressed="false">Expand all</button>
       </div>
 
       <div class="devlog-filter-panel">

@@ -110,7 +110,7 @@ ARCHIVE_FOLKTALE_REDIRECTS = {
     for story in RECORDED_ARCHIVE_STORIES
     if story.get("full_slug")
 }
-COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml")
+COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/api/health/panchang")
 
 
 def _archive_story_href(story_id):
@@ -538,6 +538,7 @@ CSRF_HEADER = "X-CSRF-Token"
 CSRF_SAFE_METHODS = ("GET", "HEAD", "OPTIONS", "TRACE")
 # Health probes are machine-readable GETs: no cookies, no HTML, no side effects.
 HEALTH_PATH = "/healthz"
+PANCHANG_HEALTH_PATH = "/api/health/panchang"
 
 # Responses that answer to one person (or carry a CSRF token) are never stored
 # by a proxy, a shared browser, or a phone's back-forward cache.
@@ -2409,7 +2410,7 @@ def _trending(limit=3):
 @app.before_request
 def _remember_visitor():
     g.new_visitor = None
-    if request.path == HEALTH_PATH:
+    if request.path in (HEALTH_PATH, PANCHANG_HEALTH_PATH):
         return
     # Static files need no cookie. Signing one for every css/js/image request
     # was pure waste on an already slow page load.
@@ -2748,6 +2749,85 @@ def healthz():
     return jsonify({"status": "ok" if healthy else "degraded", "checks": checks}), (
         200 if healthy else 503
     )
+
+
+def _health_db_liveness():
+    """Run one minimal SELECT 1 against the configured store."""
+    if DATABASE_URL:
+        if not _postgres_allowed():
+            return False
+        conn = None
+        try:
+            conn = _postgres_connect()
+            conn.execute("select 1").fetchone()
+            return True
+        except Exception:
+            app.logger.error("Panchang health database check failed")
+            return False
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+    for opener in (_connect_community, _connect_contributions):
+        conn = None
+        try:
+            conn = opener()
+            conn.execute("select 1").fetchone()
+        except Exception:
+            app.logger.error("Panchang health database check failed")
+            return False
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+    return True
+
+
+@app.get(PANCHANG_HEALTH_PATH)
+def health_panchang():
+    """Public read-only probe with today's Srinagar panchang."""
+    db_ok = False
+    try:
+        db_ok = _health_db_liveness()
+    except Exception:
+        app.logger.error("Panchang health database check failed")
+    if not db_ok:
+        response = jsonify({"status": "error", "db": "error", "error": "db_unavailable"})
+        response.status_code = 503
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    try:
+        day = _ist_now().date()
+        engine = _engine_day(day)
+        date_ist = day.isoformat()
+        tithi = engine.get("tithi")
+        paksha = engine.get("paksha")
+        lunar_month = engine.get("lunarMonth")
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (tithi, paksha, lunar_month)
+        ):
+            raise ValueError("incomplete panchang fields")
+    except Exception:
+        app.logger.error("Panchang health calculation failed")
+        response = jsonify({"status": "error", "db": "ok", "error": "panchang_unavailable"})
+        response.status_code = 503
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    response = jsonify({
+        "status": "ok",
+        "db": "ok",
+        "date_ist": date_ist,
+        "tithi": tithi.strip(),
+        "paksha": paksha.strip(),
+        "lunar_month": lunar_month.strip(),
+    })
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 VISITOR_COOKIE_SALT = "satisar-visitor-cookie-v1"
