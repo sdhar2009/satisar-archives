@@ -5090,13 +5090,13 @@ def notifications_api():
             return jsonify({"ok": True, "unread": 0, "items": []})
         rows = conn.execute(
             f"select * from notifications where recipient_key = ?"
-            f" and {_actor_is_public('actor_key')}"
+            f" and (kind = 'review' or {_actor_is_public('actor_key')})"
             " order by created_at desc limit 15",
             (owner,),
         ).fetchall()
         unread = conn.execute(
             f"select count(*) n from notifications where recipient_key = ? and read_at is null"
-            f" and {_actor_is_public('actor_key')}",
+            f" and (kind = 'review' or {_actor_is_public('actor_key')})",
             (owner,),
         ).fetchone()["n"]
         profiles = {
@@ -5108,8 +5108,21 @@ def notifications_api():
 
     items = []
     for row in rows:
-        actor = profiles.get(row["actor_key"])
         kind = row["kind"]
+        if kind == "review":
+            items.append({
+                "id": row["id"],
+                "kind": kind,
+                "line": row["excerpt"] or "New submission for review",
+                "excerpt": "",
+                "actor_name": "Submission",
+                "actor_handle": None,
+                "url": "/review",
+                "when": timeago(row["created_at"]),
+                "read": bool(row["read_at"]),
+            })
+            continue
+        actor = profiles.get(row["actor_key"])
         if row["post_id"]:
             target = f"/community#post-{row['post_id']}"
         elif actor is not None:
@@ -8255,6 +8268,147 @@ def _as_bool(value):
     return str(value or "").strip().lower() in ("1", "true", "yes", "on")
 
 
+KEEPER_NOTIFY_HANDLE_DEFAULT = "sehaj_d"
+_DEFAULT_SEND_EMAIL = _send_email
+
+
+def _keeper_notify_handle():
+    raw = (os.environ.get("KEEPER_NOTIFY_HANDLE") or "").strip().lstrip("@").lower()
+    return raw or KEEPER_NOTIFY_HANDLE_DEFAULT
+
+
+def _keeper_notify_email():
+    return (os.environ.get("KEEPER_NOTIFY_EMAIL") or "").strip()
+
+
+def _notify_keeper_review_bell(title, category, contributor_visitor_id=None):
+    """Put one review-desk line in the keeper's bell. Never raises."""
+    line = f'New submission for review: "{title}" ({category})'
+    try:
+        conn = _connect_community()
+        try:
+            keeper = conn.execute(
+                "select visitor_id from profiles where lower(handle) = ? limit 1",
+                (_keeper_notify_handle(),),
+            ).fetchone()
+            if not keeper:
+                return False
+            conn.execute(
+                "insert into notifications"
+                " (id, recipient_key, actor_key, kind, post_id, excerpt, created_at)"
+                " values (?,?,?,?,?,?,?)",
+                (
+                    uuid.uuid4().hex,
+                    keeper["visitor_id"],
+                    contributor_visitor_id or "submission",
+                    "review",
+                    None,
+                    line,
+                    _iso_now(),
+                ),
+            )
+            conn.commit()
+            return True
+        finally:
+            conn.close()
+    except Exception:
+        app.logger.warning("keeper review bell notification failed", exc_info=True)
+        return False
+
+
+def _keeper_review_link():
+    base = (os.environ.get("BASE_URL") or "").strip().rstrip("/")
+    if not base:
+        try:
+            base = request.url_root.rstrip("/")
+        except RuntimeError:
+            base = _base_url().rstrip("/")
+    return f"{base}/review"
+
+
+def _keeper_review_email(title, category, contributor_name, story_text,
+                         photo_attached, document_attached, review_link):
+    credit = (contributor_name or "").strip() or "Anonymous"
+    excerpt = re.sub(r"\s+", " ", story_text or "").strip()
+    if len(excerpt) > 240:
+        excerpt = excerpt[:239].rstrip() + "…"
+    subject = f"[Satisar Archives] New submission for review: {title}"
+    body = "\n".join([
+        "A new contribution is waiting at the review desk.",
+        "",
+        f"Title: {title}",
+        f"Category: {category}",
+        f"Contributor: {credit}",
+        f"Photo attached: {'Yes' if photo_attached else 'No'}",
+        f"Document attached: {'Yes' if document_attached else 'No'}",
+        "",
+        "Excerpt:",
+        excerpt or "(no text supplied)",
+        "",
+        f"Review it: {review_link}",
+        "",
+        "Satisar Archives",
+    ])
+    return subject, body
+
+
+def _keeper_review_email_worker(to_email, subject, body):
+    try:
+        _send_email(to_email, subject, body, kind="keeper submission alert")
+    except Exception:
+        app.logger.warning("keeper review email failed", exc_info=True)
+
+
+def _dispatch_keeper_review_email(to_email, subject, body):
+    """Send the alert in a daemon thread so a slow relay never blocks submit."""
+    if not to_email:
+        return False
+    try:
+        if (
+            app.config.get("TESTING")
+            and _send_email is _DEFAULT_SEND_EMAIL
+            and not _env_flag("KEEPER_NOTIFY_ALLOW_TEST", False)
+        ):
+            app.logger.info("keeper review email skipped while TESTING")
+            return False
+        thread = threading.Thread(
+            target=_keeper_review_email_worker,
+            args=(to_email, subject, body),
+            daemon=True,
+            name="satisar-keeper-notify",
+        )
+        thread.start()
+        return True
+    except Exception:
+        app.logger.warning("keeper review email could not start", exc_info=True)
+        return False
+
+
+def _notify_keeper_new_submission(values, photo_attached=False, document_attached=False):
+    """Keeper bell + email alert for a newly saved pending submission. Never raises."""
+    try:
+        title = values.get("storyTitle") or ""
+        category = values.get("category") or ""
+        _notify_keeper_review_bell(
+            title, category, values.get("contributor_visitor_id")
+        )
+        to_email = _keeper_notify_email()
+        if not to_email:
+            return
+        subject, body = _keeper_review_email(
+            title,
+            category,
+            values.get("contributorName") or "",
+            values.get("storyText") or "",
+            photo_attached,
+            document_attached,
+            _keeper_review_link(),
+        )
+        _dispatch_keeper_review_email(to_email, subject, body)
+    except Exception:
+        app.logger.warning("keeper submission notification failed", exc_info=True)
+
+
 @app.route("/api/contributions", methods=["POST"])
 def contributions_api():
     multipart = "multipart/form-data" in (request.content_type or "").lower()
@@ -8541,6 +8695,15 @@ def contributions_api():
             _storage_delete(new_photo_path)
         app.logger.exception("Failed to store contribution")
         return jsonify({"error": "We couldn't save this contribution. Please try again later."}), 502
+
+    try:
+        _notify_keeper_new_submission(
+            values,
+            photo_attached=bool(values.get("photo_path") or values.get("image_paths")),
+            document_attached=bool(document_bytes or values.get("source_doc_url")),
+        )
+    except Exception:
+        app.logger.warning("keeper submission notification failed", exc_info=True)
 
     return jsonify({"ok": True}), 201
 

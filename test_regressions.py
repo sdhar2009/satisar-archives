@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.parse
 from io import BytesIO
 from pathlib import Path
@@ -4139,6 +4140,139 @@ def main():
           and "memory-contributor-avatar" in sehaj_html,
           sehaj_detail.status_code)
     keeper.post("/review/sehaj-backfill-26/delete", data={"csrf_token": CSRF})
+
+    print("\nKeeper notifications for new submissions")
+    for rate_key in [k for k in list(app_module._rate_log)
+                     if str(k).startswith("contribution:")]:
+        app_module._rate_log.pop(rate_key, None)
+    previous_keeper_email = os.environ.get("KEEPER_NOTIFY_EMAIL")
+    previous_keeper_handle = os.environ.get("KEEPER_NOTIFY_HANDLE")
+    os.environ["KEEPER_NOTIFY_EMAIL"] = "keeper@example.com"
+    os.environ.pop("KEEPER_NOTIFY_HANDLE", None)
+    keeper_category = app_module.CONTRIBUTION_CATEGORIES[1]
+    keeper_title = "A keeper alert for the new memory"
+    try:
+        submitted = member.post(
+            "/api/contributions",
+            json={
+                "contributorName": "Wave One",
+                "storyTitle": keeper_title,
+                "category": keeper_category,
+                "storyText": (
+                    "A family memory about winter mornings in Srinagar, long enough "
+                    "to pass the minimum length for a contribution."
+                ),
+                "submissionConsent": True,
+            },
+            headers={"X-CSRF-Token": CSRF},
+        )
+        check("a submission with keeper alerts still saves",
+              submitted.status_code == 201,
+              submitted.get_data(as_text=True)[:200])
+        expected_line = f'New submission for review: "{keeper_title}" ({keeper_category})'
+        keeper_vid = rows(
+            "select visitor_id from profiles where lower(handle) = ?",
+            ("sehaj_d",),
+        )[0]["visitor_id"]
+        bell_rows = rows("select * from notifications where kind = 'review'")
+        matched_bell = [row for row in bell_rows if row["excerpt"] == expected_line]
+        check("the keeper receives an in-app review notification",
+              len(matched_bell) == 1
+              and matched_bell[0]["recipient_key"] == keeper_vid
+              and all(row["recipient_key"] == keeper_vid for row in bell_rows),
+              bell_rows)
+        keeper_bell = app_module.app.test_client()
+        keeper_bell.set_cookie("satisar_vid", app_module._sign_visitor_id(keeper_vid))
+        keeper_payload = keeper_bell.get("/api/notifications").get_json()
+        check("the keeper bell links directly to /review",
+              any(item.get("kind") == "review"
+                  and item.get("url") == "/review"
+                  and item.get("line") == expected_line
+                  for item in keeper_payload.get("items", [])),
+              keeper_payload)
+        check("a regular member receives no keeper review notification",
+              not rows(
+                  "select 1 from notifications where recipient_key = ? and kind = 'review'",
+                  ("vid-wave-0001",),
+              )
+              and not any(item.get("kind") == "review"
+                          for item in member.get("/api/notifications").get_json().get("items", [])))
+        deadline = time.time() + 3
+        alerts = []
+        while time.time() < deadline:
+            alerts = [
+                sent for sent in SENT
+                if sent[0] == "keeper@example.com"
+                and sent[1] == f"[Satisar Archives] New submission for review: {keeper_title}"
+            ]
+            if alerts:
+                break
+            time.sleep(0.02)
+        check("the keeper email alert carries title, category, contributor and /review link",
+              len(alerts) == 1
+              and keeper_title in alerts[0][2]
+              and keeper_category in alerts[0][2]
+              and "Contributor: Wave One" in alerts[0][2]
+              and "Photo attached: No" in alerts[0][2]
+              and "Document attached: No" in alerts[0][2]
+              and "http://localhost/review" in alerts[0][2],
+              alerts)
+        check("the keeper review email is not sent to the contributor",
+              not any(sent[0] == "wave@example.com"
+                      and "New submission for review" in sent[1]
+                      for sent in SENT))
+
+        boom = []
+        original_send = app_module._send_email
+
+        def _boom_email(to_email, subject, body_text, kind="general"):
+            boom.append((to_email, subject))
+            raise RuntimeError("email relay is down")
+
+        app_module._send_email = _boom_email
+        try:
+            failing_title = "Submission survives a failing keeper email"
+            failed_mail = member.post(
+                "/api/contributions",
+                json={
+                    "contributorName": "Wave One",
+                    "storyTitle": failing_title,
+                    "category": keeper_category,
+                    "storyText": (
+                        "A saved memory must stay saved even when the keeper "
+                        "alert email sender raises an exception."
+                    ),
+                    "submissionConsent": True,
+                },
+                headers={"X-CSRF-Token": CSRF},
+            )
+            check("a submission still succeeds when the keeper email sender raises",
+                  failed_mail.status_code == 201,
+                  failed_mail.get_data(as_text=True)[:200])
+            saved = rows(
+                "select * from story_contributions where story_title = ?",
+                (failing_title,), db="contributions",
+            )
+            check("the pending submission is saved despite the email failure",
+                  len(saved) == 1 and saved[0]["status"] == "submitted", saved)
+            deadline = time.time() + 2
+            while time.time() < deadline and not boom:
+                time.sleep(0.02)
+            check("the keeper email was tried in the background", bool(boom), boom)
+        finally:
+            app_module._send_email = original_send
+    finally:
+        if previous_keeper_email is None:
+            os.environ.pop("KEEPER_NOTIFY_EMAIL", None)
+        else:
+            os.environ["KEEPER_NOTIFY_EMAIL"] = previous_keeper_email
+        if previous_keeper_handle is None:
+            os.environ.pop("KEEPER_NOTIFY_HANDLE", None)
+        else:
+            os.environ["KEEPER_NOTIFY_HANDLE"] = previous_keeper_handle
+        for rate_key in [k for k in list(app_module._rate_log)
+                         if str(k).startswith("contribution:")]:
+            app_module._rate_log.pop(rate_key, None)
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0
