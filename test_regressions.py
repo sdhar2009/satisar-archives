@@ -1466,6 +1466,43 @@ def main():
     check("the post's author still hears that someone replied to the post",
           any(item["line"] == "replied to your post"
               for item in author.get("/api/notifications").get_json()["items"]))
+    read_response = replier.post("/api/notifications/read",
+                                 headers={"X-CSRF-Token": CSRF})
+    after_read = replier.get("/api/notifications").get_json()
+    author.post(
+        f"/community/{post_id}/comment",
+        data={"csrf_token": CSRF, "body": "One more reply for the live bell.",
+              "parent_id": parent_comment},
+        headers={"Accept": "application/json"},
+    )
+    refreshed = replier.get("/api/notifications").get_json()
+    check("/api/notifications returns fresh unread counts for signed-in users",
+          read_response.status_code == 200
+          and after_read.get("ok") is True
+          and after_read.get("unread") == 0
+          and after_read.get("items", [])[0].get("read") is True
+          and refreshed.get("ok") is True
+          and refreshed.get("unread") == 1
+          and refreshed.get("items", [])[0].get("read") is False
+          and refreshed.get("items", [])[0].get("actor_name") == "Bell Asha",
+          (after_read.get("unread"), refreshed.get("unread"), refreshed.get("items", [])[:1]))
+    live_site_js = (Path(__file__).resolve().parent / "static" / "js" / "site.js").read_text(encoding="utf-8")
+    live_contribute_js = (Path(__file__).resolve().parent / "static" / "js" / "contribute.js").read_text(encoding="utf-8")
+    guest_html = guest.get("/").get_data(as_text=True)
+    signed_html = replier.get("/").get_data(as_text=True)
+    check("only signed-in pages mark the notification bell for live polling",
+          "data-bell-signed-in" in signed_html
+          and "data-bell-signed-in" not in guest_html)
+    check("site.js live-polls the bell with visibility pause, backoff and scroll preservation",
+          all(token in live_site_js for token in (
+              "visibilitychange", "document.hidden", "POLL_MS = 45000",
+              "MAX_BACKOFF_MS = 300000", "RESUME_COOLDOWN_MS = 5000",
+              "Math.min(delay * 2, MAX_BACKOFF_MS)", "inFlight", "pendingRefresh",
+              "data-bell-signed-in", "body.scrollTop", "cache: 'no-store'",
+              "satisar:contribution-submitted", "setTimeout", "clearTimeout",
+          )))
+    check("contribute.js announces a successful submission for an immediate bell refresh",
+          "new CustomEvent('satisar:contribution-submitted')" in live_contribute_js)
 
     print("\n15. Kuldevi, instant privacy switches and the refreshed walkthrough")
     heritage = member.post("/profile", data={

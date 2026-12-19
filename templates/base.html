@@ -131,7 +131,7 @@
           <span aria-hidden="true">←</span><span class="back-label">Back</span>
         </button>
         {% endif %}
-        <div class="bell-wrap" data-bell-wrap>
+        <div class="bell-wrap" data-bell-wrap{% if current_profile %} data-bell-signed-in{% endif %}>
           <button type="button" class="bell-button" data-bell-button aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>

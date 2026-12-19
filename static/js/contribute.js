@@ -636,6 +636,7 @@
       clearDraft();
       say(photoStatus, '');
       say(status, 'Received. The archive desk will read it — thank you.');
+      document.dispatchEvent(new CustomEvent('satisar:contribution-submitted'));
     } catch (error) {
       say(status, error.message || 'That did not go through. Please try again.', true);
     } finally {

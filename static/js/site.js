@@ -959,19 +959,38 @@ function setupNotifications() {
   const dot = document.querySelector('[data-bell-dot]');
   const bellBtn = document.querySelector('[data-bell-button]');
   if (!body) return;
+  // The bell markup is shared, but only signed-in pages opt in to polling.
+  if (!body.closest('[data-bell-signed-in]')) return;
 
   const meta = document.querySelector('meta[name="csrf-token"]');
   const token = meta ? meta.getAttribute('content') : '';
+  const POLL_MS = 45000;
+  const MAX_BACKOFF_MS = 300000;
+  const RESUME_COOLDOWN_MS = 5000;
+  let timer = null;
+  let inFlight = false;
+  let pendingRefresh = false;
+  let delay = POLL_MS;
+  let lastVisibleRefresh = 0;
 
   const paint = (data) => {
-    const items = (data && data.items) || [];
-    if (dot) dot.hidden = !(data && data.unread);
+    const items = Array.isArray(data && data.items) ? data.items : [];
+    const unread = data && Number(data.unread) > 0 ? Number(data.unread) : 0;
+    const menu = body.closest('[data-bell-menu]');
+    const bodyScroll = body.scrollTop;
+    const menuScroll = menu ? menu.scrollTop : 0;
+    if (dot) dot.hidden = unread === 0;
+    if (bellBtn) {
+      bellBtn.setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' unread' : 'Notifications');
+    }
     body.textContent = '';
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'bell-empty';
       empty.textContent = 'Nothing yet.';
       body.appendChild(empty);
+      body.scrollTop = bodyScroll;
+      if (menu) menu.scrollTop = menuScroll;
       return;
     }
     items.forEach((item) => {
@@ -996,29 +1015,113 @@ function setupNotifications() {
 
       body.appendChild(link);
     });
+    body.scrollTop = bodyScroll;
+    if (menu) menu.scrollTop = menuScroll;
   };
 
-  const load = () => {
-    fetch('/api/notifications', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (data) paint(data); })
-      .catch(() => {});
+  const clearTimer = () => {
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+  };
+
+  const schedule = (wait) => {
+    clearTimer();
+    if (document.hidden) return;
+    timer = window.setTimeout(() => {
+      timer = null;
+      refresh();
+    }, wait);
+  };
+
+  const refresh = () => {
+    if (document.hidden) return;
+    if (inFlight) {
+      pendingRefresh = true;
+      return;
+    }
+    clearTimer();
+    inFlight = true;
+    fetch('/api/notifications', {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Notification request failed');
+        return res.json();
+      })
+      .then((data) => {
+        if (!data || data.ok === false) throw new Error('Notification payload failed');
+        paint(data);
+        delay = POLL_MS;
+      })
+      .catch(() => {
+        delay = Math.min(delay * 2, MAX_BACKOFF_MS);
+      })
+      .finally(() => {
+        inFlight = false;
+        if (pendingRefresh) {
+          pendingRefresh = false;
+          if (!document.hidden) {
+            refresh();
+            return;
+          }
+        }
+        schedule(delay);
+      });
+  };
+
+  const refreshNow = () => {
+    if (document.hidden) return;
+    if (inFlight) {
+      pendingRefresh = true;
+      return;
+    }
+    refresh();
   };
 
   const markRead = () => {
-    if (dot && dot.hidden) return;
-    fetch('/api/notifications/read', {
+    if (dot && dot.hidden) return Promise.resolve();
+    return fetch('/api/notifications/read', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'X-CSRF-Token': token, Accept: 'application/json' },
-    }).then(() => {
+    }).then((res) => {
+      if (!res.ok) return;
       if (dot) dot.hidden = true;
       body.querySelectorAll('.bell-item.is-unread').forEach((el) => el.classList.remove('is-unread'));
     }).catch(() => {});
   };
 
-  if (bellBtn) bellBtn.addEventListener('click', markRead);
-  load();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimer();
+      return;
+    }
+    const now = Date.now();
+    if (now - lastVisibleRefresh < RESUME_COOLDOWN_MS) {
+      delay = POLL_MS;
+      if (!inFlight) schedule(POLL_MS);
+      return;
+    }
+    lastVisibleRefresh = now;
+    delay = POLL_MS;
+    refreshNow();
+  });
+
+  document.addEventListener('satisar:contribution-submitted', refreshNow);
+
+  if (bellBtn) {
+    bellBtn.addEventListener('click', () => {
+      const menu = body.closest('[data-bell-menu]');
+      const opening = menu && !menu.hasAttribute('hidden');
+      const read = markRead();
+      if (opening) read.then(refreshNow);
+    });
+  }
+  refreshNow();
 }
 
 if (document.readyState === 'loading') {
