@@ -3927,8 +3927,26 @@ def main():
     devlog_page = guest.get("/devlog")
     devlog_html = devlog_page.get_data(as_text=True)
     check("/devlog returns 200", devlog_page.status_code == 200, devlog_page.status_code)
-    check("/devlog holds all 19 verified milestones", len(app_module.DEVLOG_ENTRIES) == 19,
+    check("/devlog holds all 61 verified milestones", len(app_module.DEVLOG_ENTRIES) == 61,
           len(app_module.DEVLOG_ENTRIES))
+    required_devlog_keys = {
+        "id", "date", "title", "category", "trigger", "fix",
+        "plain_trigger", "plain_fix", "commits",
+    }
+    valid_devlog_categories = {"Infrastructure", "Frontend", "Backend", "Archive", "Architecture"}
+    devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
+    devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
+    check("/devlog entries have the exact schema, unique slugs and valid categories",
+          len(set(devlog_ids)) == 61
+          and all(re.fullmatch(r"[a-z0-9-]+", entry_id) for entry_id in devlog_ids)
+          and all(set(entry) == required_devlog_keys for entry in app_module.DEVLOG_ENTRIES)
+          and all(entry["category"] in valid_devlog_categories
+                  for entry in app_module.DEVLOG_ENTRIES)
+          and all(isinstance(entry["commits"], list)
+                  for entry in app_module.DEVLOG_ENTRIES)
+          and devlog_dates == sorted(devlog_dates, reverse=True)
+          and devlog_dates[0] == "2026-12-18"
+          and devlog_dates[-1] == "2026-09-24")
     check("/devlog has the Build Log header and entry count",
           "Build Log" in devlog_html
           and "Challenges and decisions behind Satisar Archives" in devlog_html
@@ -3958,8 +3976,15 @@ def main():
     check("/devlog has the live search input and match counter",
           'type="search"' in devlog_html
           and "data-devlog-search" in devlog_html
-          and "Showing 19 of 19 entries" in devlog_html
+          and "Showing 61 of 61 entries" in devlog_html
           and "data-devlog-count" in devlog_html)
+    devlog_js = (Path(__file__).resolve().parent / "static/js/site.js").read_text(encoding="utf-8")
+    check("/devlog has an Expand all and Collapse all toggle with CSP-safe wiring",
+          'data-devlog-expand-all' in devlog_html
+          and ">Expand all<" in devlog_html
+          and 'data-devlog-expand-all' in devlog_js
+          and "Collapse all" in devlog_js
+          and "syncExpandAll" in devlog_js)
     search_values = [html_lib.unescape(value) for value in re.findall(r'data-search="([^"]*)"', devlog_html)]
     expected_searches = [
         " ".join([entry["date"], entry["title"], entry["category"],
@@ -4013,12 +4038,17 @@ def main():
                   for entry in app_module.DEVLOG_ENTRIES)
           and "data-devlog-search" in standalone_text
           and "data-devlog-toggle" in standalone_text
+          and "data-devlog-expand-all" in standalone_text
           and "data-devlog-flip" in standalone_text
           and "devlog-face--plain" in standalone_text)
+    check("the standalone devlog export has the Expand all and Collapse all toggle",
+          ">Expand all<" in standalone_text
+          and "Collapse all" in standalone_text
+          and "syncExpandAll" in standalone_text)
     check("the standalone devlog export collapses all but the latest entry",
-          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 19
+          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 61
           and standalone_text.count('aria-expanded="true"') == 1
-          and standalone_text.count('aria-expanded="false"') >= 18)
+          and standalone_text.count('aria-expanded="false"') >= 60)
 
     print("\nProfile quick-card popover, memory cards and handle backfill")
     signed_in_html = member.get("/").get_data(as_text=True)

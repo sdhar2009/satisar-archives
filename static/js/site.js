@@ -2204,6 +2204,7 @@ document.addEventListener("click", function (event) {
   const count = page.querySelector('[data-devlog-count]');
   const empty = page.querySelector('[data-devlog-empty]');
   const reset = page.querySelector('[data-devlog-reset]');
+  const expandAll = page.querySelector('[data-devlog-expand-all]');
   const buttons = Array.from(page.querySelectorAll('[data-devlog-filter]'));
   const entries = Array.from(page.querySelectorAll('[data-devlog-entry]'));
   let activeCategory = 'all';
@@ -2227,6 +2228,7 @@ document.addEventListener("click", function (event) {
     });
     if (count) count.textContent = 'Showing ' + visible + ' of ' + entries.length + ' entries';
     if (empty) empty.hidden = visible > 0;
+    syncExpandAll();
     if (updateUrl) {
       const base = window.location.pathname;
       const next = activeCategory === 'all' ? base : base + '?category=' + encodeURIComponent(activeCategory);
@@ -2244,6 +2246,25 @@ document.addEventListener("click", function (event) {
     body.hidden = !expanded;
   }
 
+  function visibleEntries() {
+    return entries.filter(function (entry) { return !entry.hidden; });
+  }
+
+  function allVisibleExpanded() {
+    const visible = visibleEntries();
+    return visible.length > 0 && visible.every(function (entry) {
+      const toggle = entry.querySelector('[data-devlog-toggle]');
+      return toggle && toggle.getAttribute('aria-expanded') === 'true';
+    });
+  }
+
+  function syncExpandAll() {
+    if (!expandAll) return;
+    const expanded = allVisibleExpanded();
+    expandAll.textContent = expanded ? 'Collapse all' : 'Expand all';
+    expandAll.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+  }
+
   function expandFromHash() {
     const hash = (window.location.hash || '').replace(/^#/, '');
     if (!hash) return false;
@@ -2255,6 +2276,7 @@ document.addEventListener("click", function (event) {
     applyFilters(false);
     target.hidden = false;
     setExpanded(target, true);
+    syncExpandAll();
     window.requestAnimationFrame(function () {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -2274,11 +2296,18 @@ document.addEventListener("click", function (event) {
       applyFilters(true);
       return;
     }
+    if (expandAll && event.target.closest('[data-devlog-expand-all]')) {
+      const open = !allVisibleExpanded();
+      visibleEntries().forEach(function (entry) { setExpanded(entry, open); });
+      syncExpandAll();
+      return;
+    }
     const toggle = event.target.closest('[data-devlog-toggle]');
     if (toggle) {
       const entry = toggle.closest('[data-devlog-entry]');
       if (!entry) return;
       setExpanded(entry, toggle.getAttribute('aria-expanded') !== 'true');
+      syncExpandAll();
       return;
     }
     const flip = event.target.closest('[data-devlog-flip]');
@@ -2303,6 +2332,7 @@ document.addEventListener("click", function (event) {
       const entry = id ? document.getElementById(id) : null;
       if (entry && entry.hasAttribute('data-devlog-entry')) {
         setExpanded(entry, true);
+        syncExpandAll();
       }
     }
   });

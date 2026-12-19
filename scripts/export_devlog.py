@@ -196,6 +196,8 @@ PAGE = """<!DOCTYPE html>
     .meta strong { color: var(--ink); }
     .theme { flex: none; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
     .theme:hover { border-color: var(--accent); }
+    .expand-all { flex: none; min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .expand-all:hover { border-color: var(--accent); color: var(--accent); }
     .tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; margin: 0 0 16px; }
     .search-wrap { flex: 1 1 320px; max-width: 520px; }
     .search-label { display: block; margin: 0 0 6px; color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
@@ -289,6 +291,7 @@ PAGE = """<!DOCTYPE html>
                autocomplete="off" spellcheck="false" />
       </div>
       <p class="count" data-devlog-count aria-live="polite">Showing __COUNT__ of __COUNT__ entries</p>
+      <button type="button" class="expand-all" data-devlog-expand-all aria-pressed="false">Expand all</button>
     </div>
 
     <nav class="filters" aria-label="Filter build log entries">
@@ -334,6 +337,7 @@ PAGE = """<!DOCTYPE html>
       var count = page.querySelector("[data-devlog-count]");
       var empty = page.querySelector("[data-devlog-empty]");
       var reset = page.querySelector("[data-devlog-reset]");
+      var expandAll = page.querySelector("[data-devlog-expand-all]");
       var buttons = Array.prototype.slice.call(page.querySelectorAll("[data-devlog-filter]"));
       var entries = Array.prototype.slice.call(page.querySelectorAll("[data-devlog-entry]"));
       var activeCategory = "all";
@@ -357,6 +361,7 @@ PAGE = """<!DOCTYPE html>
         });
         if (count) count.textContent = "Showing " + visible + " of " + entries.length + " entries";
         if (empty) empty.hidden = visible > 0;
+        syncExpandAll();
         if (updateUrl) {
           var base = window.location.pathname;
           var next = activeCategory === "all" ? base : base + "?category=" + encodeURIComponent(activeCategory);
@@ -374,6 +379,25 @@ PAGE = """<!DOCTYPE html>
         body.hidden = !expanded;
       }
 
+      function visibleEntries() {
+        return entries.filter(function (entry) { return !entry.hidden; });
+      }
+
+      function allVisibleExpanded() {
+        var visible = visibleEntries();
+        return visible.length > 0 && visible.every(function (entry) {
+          var button = entry.querySelector("[data-devlog-toggle]");
+          return button && button.getAttribute("aria-expanded") === "true";
+        });
+      }
+
+      function syncExpandAll() {
+        if (!expandAll) return;
+        var expanded = allVisibleExpanded();
+        expandAll.textContent = expanded ? "Collapse all" : "Expand all";
+        expandAll.setAttribute("aria-pressed", expanded ? "true" : "false");
+      }
+
       function expandFromHash() {
         var hash = (window.location.hash || "").replace(/^#/, "");
         if (!hash) return false;
@@ -385,6 +409,7 @@ PAGE = """<!DOCTYPE html>
         applyFilters(false);
         target.hidden = false;
         setExpanded(target, true);
+        syncExpandAll();
         window.requestAnimationFrame(function () {
           target.scrollIntoView({ behavior: "smooth", block: "start" });
         });
@@ -404,11 +429,18 @@ PAGE = """<!DOCTYPE html>
           applyFilters(true);
           return;
         }
+        if (expandAll && event.target.closest("[data-devlog-expand-all]")) {
+          var open = !allVisibleExpanded();
+          visibleEntries().forEach(function (entry) { setExpanded(entry, open); });
+          syncExpandAll();
+          return;
+        }
         var expandButton = event.target.closest("[data-devlog-toggle]");
         if (expandButton) {
           var entry = expandButton.closest("[data-devlog-entry]");
           if (!entry) return;
           setExpanded(entry, expandButton.getAttribute("aria-expanded") !== "true");
+          syncExpandAll();
           return;
         }
         var flip = event.target.closest("[data-devlog-flip]");
@@ -433,6 +465,7 @@ PAGE = """<!DOCTYPE html>
           var anchorEntry = id ? document.getElementById(id) : null;
           if (anchorEntry && anchorEntry.hasAttribute("data-devlog-entry")) {
             setExpanded(anchorEntry, true);
+            syncExpandAll();
           }
         }
       });
