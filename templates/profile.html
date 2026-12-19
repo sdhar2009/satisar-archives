@@ -6,7 +6,7 @@
 
 {% block body %}
 <div class="site-page profile-emerald">
-  <main class="profile-main">
+  <main class="profile-main{% if not profile %} profile-guest-main{% endif %}">
 
     <a class="tour-invite" href="/tour" data-tour-invite>
       <span class="tour-invite-glyph" aria-hidden="true">◎</span>
@@ -117,10 +117,6 @@
         <span class="auth-tab-glider" aria-hidden="true" data-tab-glider></span>
       </div>
 
-      {% if error %}
-      <p class="form-banner is-error" role="alert">{{ error }}</p>
-      {% endif %}
-
       {# ---- Tab 1: Create Profile (OTP verified before the row exists) ---- #}
       <div class="auth-panel" id="panel-create" role="tabpanel" aria-labelledby="tab-create" data-auth-panel="create">
         <form method="post" action="/profile" class="profile-form guest-form" data-register-form>
@@ -161,14 +157,12 @@
               </span>
             </div>
 
-            <label class="form-field code-field" data-code-field hidden>
-              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit confirmation key</span>
-              <input name="verification_code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
-                     placeholder="••••••" autocomplete="one-time-code" class="code-input" data-verify-code />
-              <small data-code-hint>We emailed a key to this address. It is good for {{ verify_ttl_minutes }} minutes and is checked against the server before your profile is created.</small>
-            </label>
-
             <p class="field-status" role="status" aria-live="polite" data-verify-status></p>
+            <label class="form-field code-field" data-code-field hidden>
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit verification code</span>
+              <input id="registration-code" name="verification_code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
+                     placeholder="123456" autocomplete="one-time-code" class="code-input" data-verify-code />
+            </label>
           </div>
 
           <label class="form-field">
@@ -176,19 +170,20 @@
             <textarea name="bio" rows="2" maxlength="400" placeholder="Family from Habba Kadal; collecting wedding songs."></textarea>
           </label>
 
+          <p class="form-banner is-error" role="alert" data-register-status{% if not error %} hidden{% endif %}>{{ error or '' }}</p>
           <button class="button button-primary button-block" type="submit" data-register-submit>
             <span data-register-label>Create my profile</span>
           </button>
           <p class="form-fineprint">
             <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            No calendar tools, reminders or privacy switches until that key checks out — the form will not save without it.
+            Your profile saves once you enter the 6-digit code sent to your email.
           </p>
         </form>
       </div>
 
       {# ---- Tab 2: Sign In (existing member, binds this device) ---- #}
       <div class="auth-panel" id="panel-signin" role="tabpanel" aria-labelledby="tab-signin" data-auth-panel="signin" hidden>
-          <p class="auth-panel-note">Enter your username, email or phone. We send a 6-digit key and this browser is bound to your profile — dates, follows and privacy choices come with it.</p>
+          <p class="auth-panel-note">Enter your username, email or phone. We send a 6-digit code and this browser is bound to your profile — dates, follows and privacy choices come with it.</p>
 
           <form class="signin-form" data-password-login-form>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -222,9 +217,9 @@
           <div class="signin-step" data-auth-step="code" hidden>
             <p class="rail-note" data-auth-note></p>
             <label class="form-field">
-              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit key</span>
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit verification code</span>
               <input name="code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" required
-                     placeholder="••••••" autocomplete="one-time-code" class="code-input" />
+                     placeholder="123456" autocomplete="one-time-code" class="code-input" />
             </label>
             <button class="button button-primary button-block" type="submit">
               <span data-auth-verify-label>Bind this device</span>
@@ -251,7 +246,7 @@
           <h1 class="page-title">{{ profile.display_name }}</h1>
           <p class="dashboard-meta">
             <span class="handle-chip">@{{ profile.handle }}</span>
-            {% if profile.is_bound_here %}<span class="meta-note">Bound to this browser with your email key</span>{% endif %}
+            {% if profile.is_bound_here %}<span class="meta-note">Bound to this browser with your email code</span>{% endif %}
           </p>
           <div class="dashboard-preview">
             <a class="button button-soft button-small" href="/u/{{ profile.handle }}" target="_blank" rel="noopener">See my public page <span aria-hidden="true">↗</span></a>
@@ -512,14 +507,14 @@
                       <span data-send-label>Send Verification Code</span>
                     </button>
                   </span>
-                  <small>{{ 'Confirmed — the key is only needed if you change this address.' if profile.email and profile.email_verified else 'Changing or adding an address needs a fresh 6-digit key.' }}</small>
+                  <small>{{ 'Confirmed. A code is only needed if you change this address.' if profile.email and profile.email_verified else 'Changing or adding an address needs a fresh 6-digit code.' }}</small>
                 </div>
 
                 <label class="form-field code-field" data-code-field hidden>
-                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit confirmation key</span>
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit verification code</span>
                   <input name="verification_code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
-                         placeholder="••••••" autocomplete="one-time-code" class="code-input" data-verify-code />
-                  <small data-code-hint>Enter the key we emailed you to confirm the change.</small>
+                         placeholder="123456" autocomplete="one-time-code" class="code-input" data-verify-code />
+                  <small data-code-hint>Enter the code we emailed you to confirm the change.</small>
                 </label>
                 <p class="field-status" role="status" aria-live="polite" data-verify-status></p>
               </div>

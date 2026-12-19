@@ -2251,7 +2251,7 @@ a.public-stat:hover strong, .follow-stats a:hover strong { text-decoration: unde
   padding: 0 16px;
   border: 1px solid color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
   border-radius: var(--radius-md);
-  background: var(--accent-primary-soft);
+  background: transparent;
   color: var(--accent-primary);
   font-size: 12.5px;
   font-weight: 700;
@@ -2264,8 +2264,8 @@ a.public-stat:hover strong, .follow-stats a:hover strong { text-decoration: unde
 }
 .button-verify:hover {
   border-color: var(--accent-primary);
-  background: var(--accent-primary);
-  color: var(--accent-primary-contrast);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
   transform: translateY(-1px);
 }
 .button-verify:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
@@ -3701,6 +3701,13 @@ html:is(.theme-switching).theme-switching *::after {
   .auth-split-layout {
     grid-template-columns: 1.15fr 0.85fr;
   }
+}
+
+@media (max-width: 979px) {
+  .profile-guest-main { display: flex; flex-direction: column; }
+  .profile-guest-main > .auth-split-layout { order: 0; }
+  .profile-guest-main > .tour-invite { order: 1; width: 100%; margin: 16px 0 0; }
+  .auth-split-layout > .auth-form-column { order: -1; min-width: 0; }
 }
 
 .auth-heritage-panel {

@@ -828,24 +828,98 @@ function setupTrinityFilters() {
   });
 
   document.querySelectorAll("[data-register-form]").forEach(function (form) {
+    var errorNote = form.querySelector("[data-register-status]");
+    function registrationError(message) {
+      if (!errorNote) return;
+      status(errorNote, message, true);
+      errorNote.hidden = !message;
+      if (message && window.matchMedia("(max-width: 979px)").matches) {
+        window.requestAnimationFrame(function () {
+          errorNote.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
+    }
+    if (errorNote && !errorNote.hidden && errorNote.textContent.trim()) {
+      registrationError(errorNote.textContent.trim());
+    }
+    form.addEventListener("invalid", function (event) {
+      registrationError(event.target.validationMessage || "Check the highlighted field.");
+    }, true);
+
     form.querySelectorAll("[data-send-code]").forEach(function (button) {
+      var label = button.querySelector("[data-send-label]");
+      var email = form.querySelector("[data-verify-email]");
+      var block = button.closest("[data-verify-block]");
+      var note = block && block.querySelector("[data-verify-status]");
+      var codeField = block && block.querySelector("[data-code-field]");
+      var codeInput = block && block.querySelector("[data-verify-code]");
+      var sentEmail = "";
+      var countdown = null;
+      function startCountdown() {
+        var until = Date.now() + 60000;
+        function tick() {
+          var seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+          button.disabled = seconds > 0;
+          if (label) label.textContent = seconds ? "Resend code in " + seconds + "s" : "Resend code";
+          if (!seconds && countdown !== null) {
+            window.clearInterval(countdown);
+            countdown = null;
+          }
+        }
+        if (countdown !== null) window.clearInterval(countdown);
+        tick();
+        countdown = window.setInterval(tick, 1000);
+      }
+      if (email) email.addEventListener("input", function () {
+        registrationError("");
+        if (sentEmail && email.value.trim().toLowerCase() !== sentEmail.toLowerCase()) {
+          if (codeField) codeField.hidden = true;
+          if (codeInput) codeInput.value = "";
+          status(note, "", false);
+          sentEmail = "";
+        }
+      });
       button.addEventListener("click", function () {
-        var email = form.querySelector("[data-verify-email]");
-        var block = button.closest("[data-verify-block]");
-        var note = block && block.querySelector("[data-verify-status]");
-        postJson("/auth/send-code", { email: email ? email.value : "", action: "register" }, csrfFor(form))
+        registrationError("");
+        if (!email || !email.reportValidity()) return;
+        var address = email.value.trim();
+        button.disabled = true;
+        if (label) label.textContent = "Sending code…";
+        postJson("/auth/send-code", { email: address, action: "register" }, csrfFor(form))
           .then(function (result) {
             if (!result.ok) throw new Error(result.payload.error || "Could not send a code. Check the email and try again.");
-            var codeField = block.querySelector("[data-code-field]");
+            sentEmail = address;
+            startCountdown();
+            if (email.value.trim().toLowerCase() !== address.toLowerCase()) return;
             if (codeField) codeField.hidden = false;
-            status(note, "We sent a code to your email. Enter it below to confirm the address.", false);
+            if (codeInput) codeInput.value = "";
+            status(note, "Code sent to " + address + ". Check your inbox (and spam/junk) and enter the 6-digit code below.", false);
+            if (codeInput) codeInput.focus();
           })
-          .catch(function (error) { status(note, error.message, true); });
+          .catch(function (error) {
+            button.disabled = false;
+            if (label) label.textContent = sentEmail ? "Resend code" : "Send Verification Code";
+            registrationError(error.message || "Could not send the code. Please try again.");
+          });
+      });
+
+      form.addEventListener("submit", function (event) {
+        if (!codeInput || !codeField || codeField.hidden || !/^\d{6}$/.test(codeInput.value.trim())) {
+          event.preventDefault();
+          registrationError("Enter the 6-digit verification code sent to your email.");
+          if (codeField && !codeField.hidden && codeInput) codeInput.focus();
+          return;
+        }
+        var submit = form.querySelector("[data-register-submit]");
+        var submitLabel = form.querySelector("[data-register-label]");
+        if (submit) submit.disabled = true;
+        if (submitLabel) submitLabel.textContent = "Creating profile…";
       });
     });
 
     form.querySelectorAll("[data-verify-code]").forEach(function (input) {
       input.addEventListener("input", function () {
+        registrationError("");
         var code = input.value.trim();
         if (!/^\d{6}$/.test(code)) return;
         var block = input.closest("[data-verify-block]");
@@ -853,10 +927,10 @@ function setupTrinityFilters() {
         var note = block && block.querySelector("[data-verify-status]");
         postJson("/auth/verify-code", { email: email ? email.value : "", code: code }, csrfFor(form))
           .then(function (result) {
-            if (!result.ok) throw new Error(result.payload.error || "That code did not match. Check it and try again.");
+            if (!result.ok) throw new Error(result.payload.error || "The code did not match. Check it and try again.");
             status(note, "Email confirmed. You can create your profile now.", false);
           })
-          .catch(function (error) { status(note, error.message, true); });
+          .catch(function (error) { registrationError(error.message || "Could not verify the code."); });
       });
     });
   });
