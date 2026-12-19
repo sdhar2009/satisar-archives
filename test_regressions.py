@@ -4341,8 +4341,10 @@ def main():
     devlog_page = guest.get("/devlog")
     devlog_html = devlog_page.get_data(as_text=True)
     check("/devlog returns 200", devlog_page.status_code == 200, devlog_page.status_code)
-    check("/devlog sends X-Robots-Tag noindex", "noindex" in devlog_page.headers.get("X-Robots-Tag", ""), devlog_page.headers.get("X-Robots-Tag"))
-    check("/devlog holds all 64 verified milestones", len(app_module.DEVLOG_ENTRIES) == 64,
+    check("/devlog sends X-Robots-Tag noindex, nofollow",
+          devlog_page.headers.get("X-Robots-Tag") == "noindex, nofollow",
+          devlog_page.headers.get("X-Robots-Tag"))
+    check("/devlog holds all 73 verified milestones", len(app_module.DEVLOG_ENTRIES) == 73,
           len(app_module.DEVLOG_ENTRIES))
     required_devlog_keys = {
         "id", "date", "title", "category", "tier", "trigger", "fix",
@@ -4353,7 +4355,7 @@ def main():
     devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
     devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
     check("/devlog entries have the exact schema, unique slugs and valid categories",
-          len(set(devlog_ids)) == 64
+          len(set(devlog_ids)) == 73
           and all(re.fullmatch(r"[a-z0-9-]+", entry_id) for entry_id in devlog_ids)
           and all(set(entry) == required_devlog_keys for entry in app_module.DEVLOG_ENTRIES)
           and all(entry["category"] in valid_devlog_categories
@@ -4400,10 +4402,19 @@ def main():
           all(commit in devlog_html
               for entry in app_module.DEVLOG_ENTRIES
               for commit in entry.get("commits", [])))
+    dec19_commits = {
+        "1eb3d3b", "7d7a534", "6092573", "bd8594f", "744b52f", "1e2c999",
+        "6b34297", "7c931db", "e847ace", "aa38fd6", "1151ab3", "18628d4",
+    }
+    logged_commits = {
+        commit for entry in app_module.DEVLOG_ENTRIES for commit in entry.get("commits", [])
+    }
+    check("/devlog records every Dec 19 ship commit through HEAD",
+          dec19_commits <= logged_commits, sorted(dec19_commits - logged_commits))
     check("/devlog has the live search input and match counter",
           'type="search"' in devlog_html
           and "data-devlog-search" in devlog_html
-          and "Showing 64 of 64 entries" in devlog_html
+          and "Showing 73 of 73 entries" in devlog_html
           and "data-devlog-count" in devlog_html)
     devlog_js = (Path(__file__).resolve().parent / "static/js/site.js").read_text(encoding="utf-8")
     check("/devlog has an Expand all and Collapse all toggle with CSP-safe wiring",
@@ -4519,9 +4530,9 @@ def main():
           'id="2026-12-18-github-to-gitlab-migration"' in standalone_text
           and "expandFromHash" in standalone_text)
     check("the standalone devlog export collapses all but the latest entry",
-          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 64
+          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 73
           and standalone_text.count('aria-expanded="true"') == 1
-          and standalone_text.count('aria-expanded="false"') >= 63)
+          and standalone_text.count('aria-expanded="false"') >= 72)
     standalone_article_tiers = re.findall(
         r'<article class="devlog-entry"[^>]*data-tier="(standard|moderate|major)"',
         standalone_text)

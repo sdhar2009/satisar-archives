@@ -1,5 +1,101 @@
 [
   {
+    "id": "2026-12-19-opengraph-share-previews",
+    "date": "2026-12-19",
+    "title": "OpenGraph, Twitter and canonical share previews across every route",
+    "category": "Frontend",
+    "tier": "moderate",
+    "trigger": "Shared Satisar Archives links relied on one static JPG and generic or signed-in metadata; hub and detail routes did not consistently expose absolute og:image URLs, image dimensions and alt text, Twitter large-card tags, or page-specific titles and descriptions, and Render proxy headers were not reflected in generated URLs.",
+    "fix": "Added a 1200x630 archival static/img/og-card.png, centralized escaped Open Graph and Twitter tags with absolute base URLs, SITE_URL fallback and ProxyFix for Render, and tailored titles and descriptions on primary routes. Wired Rajatarangini archival plates and approved HTTPS community photos as detail-page og:image with default-card fallback, kept /devlog noindex, and added regression checks for core routes, distinct titles and the default image response.",
+    "plain_trigger": "When someone shared a link on LinkedIn, WhatsApp or X, the preview card was not always sharp, absolute or specific to the page.",
+    "plain_fix": "Created a dedicated share card image and polished the preview title, description and image tags for every main page and detail page. Pages without a verified image use the default card.",
+    "commits": ["e847ace"]
+  },
+  {
+    "id": "2026-12-19-continue-reading-cards",
+    "date": "2026-12-19",
+    "title": "Adding up to two Continue reading related cards to story and memory detail pages",
+    "category": "Frontend",
+    "tier": "standard",
+    "trigger": "Story and memory detail pages ended without a consistent next-read path; related archive links were uneven or missing, so readers had to return to an index to find another piece.",
+    "fix": "Added server-side selectors that return up to two valid non-self related items for folktales, Rajatarangini chronicles, archive stories, interviews and member memories, rendered through a shared _continue_reading.html partial with a two-column grid on desktop and one column below 720px. Added regression checks for valid non-self cards and the responsive CSS.",
+    "plain_trigger": "At the end of a story or memory, readers had no simple way to continue to another related piece.",
+    "plain_fix": "Added a Continue reading section with up to two related cards. It shows two columns on desktop and one column on phones, and never links back to the page already open.",
+    "commits": ["7c931db"]
+  },
+  {
+    "id": "2026-12-19-panchang-health-endpoint-toolbar",
+    "date": "2026-12-19",
+    "title": "Adding /api/health/panchang and aligning the Build Log toolbar counter",
+    "category": "Backend",
+    "tier": "moderate",
+    "trigger": "Monitoring needed a cheap public JSON probe of the Srinagar panchang engine and database health, and the Build Log Showing X of Y entries counter sat visually off-centre beside the search input and Expand all button.",
+    "fix": "Added GET /api/health/panchang returning no-store JSON with status ok, db ok, date_ist, tithi, paksha and lunar_month, with safe 503 responses for db_unavailable and panchang_unavailable. Aligned .devlog-count with equal min-height and centred flex alignment, and updated both /devlog and the standalone export so the search input, counter and Expand all share one vertical midpoint.",
+    "plain_trigger": "We needed an automated way to confirm the calendar engine and database were healthy, and the Build Log entry counter looked slightly misaligned beside its controls.",
+    "plain_fix": "Added a small health endpoint that reports today's panchang values or a safe error, and centred the Build Log counter with the search box and Expand all button.",
+    "commits": ["6b34297"]
+  },
+  {
+    "id": "2026-12-19-devlog-impact-tier-grading",
+    "date": "2026-12-19",
+    "title": "Color-grading Build Log entries by impact and adding tier filter pills",
+    "category": "Frontend",
+    "tier": "moderate",
+    "trigger": "The Build Log had dozens of entries with no visual signal of engineering weight, so a major architecture change looked the same as routine polish and readers could not filter by significance.",
+    "fix": "Assigned every entry a standard, moderate or major tier, added restrained left-edge accents, hover tints and compact major/moderate pills in both themes, and added All impact / Major / Moderate / Standard filter pills with live counts that compose with category and search filters. Synced the standalone export and added schema, tier and filter regression checks while keeping major selective.",
+    "plain_trigger": "A large foundational change looked the same as a small polish fix in the Build Log.",
+    "plain_fix": "Gave each entry an impact label with a subtle colour accent and added impact filters, so readers can spot the bigger changes or filter down to them.",
+    "commits": ["1e2c999"]
+  },
+  {
+    "id": "2026-12-19-folktales-rename-interview-sidebar",
+    "date": "2026-12-19",
+    "title": "Renaming Recorded Archive to Folktales and polishing the interview sidebar card",
+    "category": "Frontend",
+    "tier": "moderate",
+    "trigger": "The site used Recorded Archive in navigation, story tabs, search and metadata, which confused readers and clashed with the Folktales naming. The interview detail sidebar was too plain and did not clearly present credits, themes and a glossary path.",
+    "fix": "Renamed the label to Folktales across /stories tabs, archive detail metadata and breadcrumbs, search, songs data, README and app copy. Rebuilt the interview sidebar as a boxed sticky card with credits, place, themes and an Explore the glossary link, with a static stacked layout below 959px and 104px desktop clearance below the navbar.",
+    "plain_trigger": "One part of the archive was still called Recorded Archive, and interview pages had a weak sidebar that hid useful context.",
+    "plain_fix": "Renamed that section to Folktales everywhere, updated the story wording to match, and turned the interview sidebar into a clear boxed card with credits, themes and a glossary link.",
+    "commits": ["744b52f"]
+  },
+  {
+    "id": "2026-12-19-memories-banner-cards",
+    "date": "2026-12-19",
+    "title": "Unifying /memories into full-width horizontal banner cards",
+    "category": "Frontend",
+    "tier": "moderate",
+    "trigger": "Approved member memories used inconsistent card layouts: photo and text-only entries did not share one rhythm, captions could clip, and the page lacked a single scannable horizontal stack.",
+    "fix": "Replaced split card styles with one .memory-banner-card layout: full-width banners with an optional 16:9 photo column beside the body, lighter no-photo banners, stacked media above text below 768px, and unclipped captions. Updated /memories rendering and in-page category filtering so pills filter without a page reload or scroll jump.",
+    "plain_trigger": "Photo memories and text-only memories looked different, and captions could be cut off on the page.",
+    "plain_fix": "Put every approved memory in one consistent full-width horizontal card. Photo captions show in full, text-only memories keep the same rhythm, and category pills filter in place without jumping the page.",
+    "commits": ["bd8594f"]
+  },
+  {
+    "id": "2026-12-19-live-notification-bell",
+    "date": "2026-12-19",
+    "title": "Live-polling the navbar notification bell with visibility-aware refresh",
+    "category": "Frontend",
+    "tier": "moderate",
+    "trigger": "The navbar bell only updated on page load, so a keeper or member could miss a new notification while the page stayed open. Polling also needed to stop when the tab was hidden and resume cleanly with fresh state.",
+    "fix": "Added visibility-aware polling to site.js to refresh the notification bell in place, paused when the document is hidden, resumed on visibilitychange, and shared the refresh path with contribute.js. Added regression checks for the polling interval, overlap guard and hidden-tab pause.",
+    "plain_trigger": "New notifications did not appear in the top-bar bell unless the page was reloaded.",
+    "plain_fix": "The bell now refreshes itself while the page is open, pauses when the browser tab is hidden, and catches up when you come back.",
+    "commits": ["6092573"]
+  },
+  {
+    "id": "2026-12-19-devlog-noindex-header-logged",
+    "date": "2026-12-19",
+    "title": "Logging Dec 19 CI, keeper alerts and QA in Build Log and enforcing noindex on /devlog",
+    "category": "Backend",
+    "tier": "standard",
+    "trigger": "Three shipped Dec 19 changes had not been recorded in the Build Log, and /devlog needed an explicit noindex, nofollow response header so unlisted crawler access stays out of search indexes even when shared directly.",
+    "fix": "Added the Dec 19 headless QA, GitLab CI pipeline and keeper notification entries to data/devlog.json, regenerated docs/devlog-standalone.html, and set X-Robots-Tag: noindex, nofollow on the /devlog response in app.py. Updated regression checks to assert the header and standalone export stay in sync.",
+    "plain_trigger": "Some of the day's work was missing from the Build Log, and the unlisted Build Log page needed a clear instruction telling search engines not to index it.",
+    "plain_fix": "Added those entries to the Build Log and its standalone copy, and made /devlog tell search engines not to index or follow it.",
+    "commits": ["7d7a534"]
+  },
+  {
     "id": "2026-12-19-headless-qa-and-caption-fix",
     "date": "2026-12-19",
     "title": "111-check headless browser QA pass and /memories caption clipping fix",
@@ -34,6 +130,18 @@
     "plain_trigger": "New story or memory submissions could sit unseen because nobody got a signal that a visitor had sent one.",
     "plain_fix": "The site now adds an alert to the keeper's bell and sends a background email when a visitor submits something. If email fails, the visitor's submission still succeeds.",
     "commits": ["18628d4"]
+  },
+  {
+    "id": "2026-12-19-devlog-61-entries-expand-all",
+    "date": "2026-12-19",
+    "title": "Expanding the Build Log to day-by-day milestones with Expand all and Collapse all",
+    "category": "Frontend",
+    "tier": "standard",
+    "trigger": "The Build Log covered only a handful of major moments, so day-to-day decisions and fixes were invisible, and reading every entry required opening cards one by one.",
+    "fix": "Expanded data/devlog.json to 61 dated entries with technical and plain-English faces, added an Expand all / Collapse all control that tracks visible filtered entries, regenerated docs/devlog-standalone.html through scripts/export_devlog.py, and added regression checks for the toggle and export parity.",
+    "plain_trigger": "The Build Log skipped most of the day-to-day work, and opening every card by hand was slow.",
+    "plain_fix": "Filled the Build Log with day-by-day entries and added one button to expand or collapse every visible entry at once.",
+    "commits": ["1eb3d3b"]
   },
   {
     "id": "2026-12-18-memory-left-rail",
