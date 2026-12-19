@@ -55,7 +55,7 @@
     "commits": ["94bfa61"]
   },
   {
-    "id": "2026-12-18-gitlab-migration-oauth-rescue",
+    "id": "2026-12-18-github-to-gitlab-migration",
     "date": "2026-12-18",
     "title": "Zero-downtime Render migration to GitLab and OAuth backup rescue",
     "category": "Infrastructure",

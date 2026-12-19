@@ -3986,6 +3986,10 @@ def main():
           and 'data-devlog-expand-all' in devlog_js
           and "Collapse all" in devlog_js
           and "syncExpandAll" in devlog_js)
+    check("/devlog keeps the GitLab migration anchor for #hash auto-expand",
+          "2026-12-18-github-to-gitlab-migration" in devlog_ids
+          and 'id="2026-12-18-github-to-gitlab-migration"' in devlog_html
+          and "expandFromHash" in devlog_js)
     search_values = [html_lib.unescape(value) for value in re.findall(r'data-search="([^"]*)"', devlog_html)]
     expected_searches = [
         " ".join([entry["date"], entry["title"], entry["category"],
@@ -4046,6 +4050,9 @@ def main():
           ">Expand all<" in standalone_text
           and "Collapse all" in standalone_text
           and "syncExpandAll" in standalone_text)
+    check("the standalone devlog export keeps the GitLab migration anchor",
+          'id="2026-12-18-github-to-gitlab-migration"' in standalone_text
+          and "expandFromHash" in standalone_text)
     check("the standalone devlog export collapses all but the latest entry",
           len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 61
           and standalone_text.count('aria-expanded="true"') == 1
@@ -4075,11 +4082,22 @@ def main():
           and "data-profile-wrap" in site_js
           and "Escape" in site_js)
     globals_css = (Path(__file__).resolve().parent / "static/css/globals.css").read_text(encoding="utf-8")
+    card_frame_match = re.search(r"\.memory-photo-card \.memory-photo-frame \{([^}]*)\}", globals_css)
+    card_frame_css = card_frame_match.group(1) if card_frame_match else ""
+    card_img_match = re.search(r"\.memory-photo-card \.memory-photo-frame img \{([^}]*)\}", globals_css)
+    card_img_css = card_img_match.group(1) if card_img_match else ""
     check("memory card photos are constrained to 16:9 and 200px",
           ".memory-photo-card .memory-photo-frame" in globals_css
           and "max-height: 200px" in globals_css
           and "aspect-ratio: 16 / 9" in globals_css
-          and "object-fit: cover" in globals_css)
+          and "object-fit: cover" in globals_css
+          and "max-height: 200px" in card_img_css
+          and "aspect-ratio: 16 / 9" in globals_css.split(".memory-photo-card .memory-photo-frame img,")[1][:220]
+          and "object-fit: cover" in globals_css.split(".memory-photo-card .memory-photo-frame img,")[1][:220])
+    check("memory card photo frames leave room for captions",
+          "overflow: hidden" not in card_frame_css
+          and "max-height" not in card_frame_css
+          and "height: auto" in card_img_css)
     check("memory detail drop-cap styling is removed",
           ".memory-opening::first-letter" not in globals_css)
     check("memory detail places the sticky rail in the left desktop column",

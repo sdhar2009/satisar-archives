@@ -10416,9 +10416,6 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
 .memory-photo-frame { margin: 0; }
 .memory-photo-card .memory-photo-frame {
   width: 100%;
-  max-height: 200px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
 }
 .memory-photo-card .memory-photo-frame img,
 .memory-photo-frame img {
@@ -10430,7 +10427,7 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   background: var(--surface-soft);
 }
 .memory-photo-card .memory-photo-frame img {
-  height: 100%;
+  height: auto;
   max-height: 200px;
 }
 .memory-photo-frame figcaption {
