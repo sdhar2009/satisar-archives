@@ -622,10 +622,14 @@ def main():
                   and "The old lane near our house, 1974" in memories_html
                   and (photo_paths[0] if photo_paths else "photo-missing") in memories_html
                   and 'loading="lazy"' in memories_html)
-            check("/memories photo card links to its full memory page",
+            check("/memories photo banner links to its full memory page",
                   f'href="/memories/{photo_id}"' in memories_html
                   and "Read memory" in memories_html
-                  and "memory-card-link" in memories_html)
+                  and "memory-card-link" in memories_html
+                  and "memory-banner-card has-photo" in memories_html
+                  and "memory-banner-body" in memories_html
+                  and "memories-photo-grid" not in memories_html
+                  and "memories-rows" not in memories_html)
             detail_page = memories_guest.get(f"/memories/{photo_id}")
             detail_html = detail_page.get_data(as_text=True)
             check("an approved memory detail page returns 200",
@@ -691,12 +695,17 @@ def main():
                 data={"csrf_token": CSRF, "status": "approved"},
             )
             text_memories_html = memories_guest.get("/memories").get_data(as_text=True)
-            check("/memories renders a text-only approved memory as a row",
+            check("/memories renders a text-only approved memory as the same banner card",
                   no_photo_title in text_memories_html
-                  and "memory-row" in text_memories_html)
+                  and "memory-banner-card" in text_memories_html
+                  and "memory-banner-body" in text_memories_html
+                  and "memory-row" not in text_memories_html
+                  and "memories-photo-grid" not in text_memories_html
+                  and "memories-rows" not in text_memories_html)
             text_id = no_photo_rows[0]["id"]
-            check("/memories text row links to its full memory page",
-                  f'href="/memories/{text_id}"' in text_memories_html)
+            check("/memories text banner links to its full memory page",
+                  f'href="/memories/{text_id}"' in text_memories_html
+                  and "memory-banner-card" in text_memories_html)
             text_detail = memories_guest.get(f"/memories/{text_id}")
             text_detail_html = text_detail.get_data(as_text=True)
             check("a text-only memory detail page returns 200 with its full text",
@@ -4120,22 +4129,51 @@ def main():
           and "data-profile-wrap" in site_js
           and "Escape" in site_js)
     globals_css = (Path(__file__).resolve().parent / "static/css/globals.css").read_text(encoding="utf-8")
-    card_frame_match = re.search(r"\.memory-photo-card \.memory-photo-frame \{([^}]*)\}", globals_css)
-    card_frame_css = card_frame_match.group(1) if card_frame_match else ""
-    card_img_match = re.search(r"\.memory-photo-card \.memory-photo-frame img \{([^}]*)\}", globals_css)
-    card_img_css = card_img_match.group(1) if card_img_match else ""
-    check("memory card photos are constrained to 16:9 and 200px",
-          ".memory-photo-card .memory-photo-frame" in globals_css
-          and "max-height: 200px" in globals_css
-          and "aspect-ratio: 16 / 9" in globals_css
-          and "object-fit: cover" in globals_css
-          and "max-height: 200px" in card_img_css
-          and "aspect-ratio: 16 / 9" in globals_css.split(".memory-photo-card .memory-photo-frame img,")[1][:220]
-          and "object-fit: cover" in globals_css.split(".memory-photo-card .memory-photo-frame img,")[1][:220])
-    check("memory card photo frames leave room for captions",
-          "overflow: hidden" not in card_frame_css
-          and "max-height" not in card_frame_css
-          and "height: auto" in card_img_css)
+    memories_template = (Path(__file__).resolve().parent / "templates" / "memories.html").read_text(encoding="utf-8")
+    check("memories template renders one chronological banner list with no split sections",
+          "memories-list" in memories_template
+          and memories_template.count("data-memory-item") == 1
+          and "memory-banner-card" in memories_template
+          and "memory-banner-body" in memories_template
+          and "memories-photo-grid" not in memories_template
+          and "memories-photo-section" not in memories_template
+          and "memories-rows-section" not in memories_template
+          and "memory-row" not in memories_template)
+    banner_frame_match = re.search(r"\.memory-banner-card \.memory-photo-frame \{([^}]*)\}", globals_css)
+    banner_frame_css = banner_frame_match.group(1) if banner_frame_match else ""
+    banner_img_match = re.search(r"\.memory-banner-card \.memory-photo-frame img \{([^}]*)\}", globals_css)
+    banner_img_css = banner_img_match.group(1) if banner_img_match else ""
+    check("memory banner card photos are constrained to 16:9 and 200px",
+          ".memory-banner-card .memory-photo-frame" in globals_css
+          and "max-height: 200px" in banner_img_css
+          and "aspect-ratio: 16 / 9" in banner_img_css
+          and "object-fit: cover" in banner_img_css
+          and "height: auto" in banner_img_css
+          and "border-radius" in banner_img_css)
+    check("memory banner card photo frames leave room for captions",
+          "overflow: hidden" not in banner_frame_css
+          and "max-height" not in banner_frame_css
+          and "overflow: visible" in banner_frame_css)
+    check("memory banner cards share one full-width horizontal layout with a 260-300px photo column",
+          ".memory-banner-card.has-photo" in globals_css
+          and "grid-template-columns: minmax(0, 1fr) 280px" in globals_css
+          and 'grid-template-areas: "body media"' in globals_css
+          and ".memory-photo-card" not in globals_css
+          and ".memories-photo-grid" not in globals_css
+          and ".memory-row" not in globals_css)
+    check("memory banner cards stack the photo above text below 768px",
+          "@media (max-width: 767px)" in globals_css
+          and ".memory-banner-card .memory-photo-frame { max-width: none; }" in globals_css)
+    check("broken memory photos hide only the frame and degrade the banner to text",
+          "frame.hidden = true" in site_js
+          and "classList.add('is-broken')" in site_js
+          and "card.classList.remove('has-photo')" in site_js
+          and ".memory-photo-frame.is-broken { display: none !important; }" in globals_css)
+    check("memory category filtering stays in page with replaceState and scroll preservation",
+          "history.replaceState" in site_js
+          and "filtersBar.scrollLeft = scrollLeft" in site_js
+          and "empty.hidden = visibleCount > 0" in site_js
+          and "data-memory-category" in site_js)
     check("memory detail drop-cap styling is removed",
           ".memory-opening::first-letter" not in globals_css)
     check("memory detail places the sticky rail in the left desktop column",

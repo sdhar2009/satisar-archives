@@ -3514,10 +3514,9 @@ def memories_index():
         item = _memory_record(row)
         item["matches"] = active_filter in item["filter_keys"]
         memories.append(item)
-    # Every approved memory is rendered so the pills can filter in place; the
-    # active server-side filter hides the rest as a no-JS fallback.
-    photo_memories = [m for m in memories if m["photo_url"]]
-    text_memories = [m for m in memories if not m["photo_url"]]
+    # Every approved memory is rendered in chronological order so the pills
+    # can filter in place; the active server-side filter hides the rest as a
+    # no-JS fallback.
     matched_memories = [m for m in memories if m["matches"]]
     filters = [{
         "key": key,
@@ -3530,10 +3529,7 @@ def memories_index():
         active_path="/memories",
         filters=filters,
         active_filter=active_filter,
-        photo_memories=photo_memories,
-        text_memories=text_memories,
-        photo_visible_count=sum(1 for m in photo_memories if m["matches"]),
-        text_visible_count=sum(1 for m in text_memories if m["matches"]),
+        memories=memories,
         total_approved=total_approved,
         memories_count=len(matched_memories),
     )

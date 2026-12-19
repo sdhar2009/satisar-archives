@@ -27,38 +27,24 @@
         </div>
       </nav>
 
-      {% if photo_memories %}
-      <section class="memories-photo-section" data-memory-section aria-label="Memories with photos"{% if photo_visible_count == 0 %} hidden{% endif %}>
-        <div class="memories-photo-grid">
-          {% for memory in photo_memories %}
-          <article class="memory-photo-card" data-memory-item data-memory-category="{{ memory.filter_keys|join(' ') }}"{% if not memory.matches %} hidden{% endif %}>
-            <figure class="memory-photo-frame">
+      {% if memories %}
+      <section class="memories-list-section" data-memory-section aria-label="Approved member memories"{% if memories_count == 0 %} hidden{% endif %}>
+        <div class="memories-list">
+          {% for memory in memories %}
+          <article class="memory-banner-card{% if memory.photo_url %} has-photo{% endif %}" data-memory-item data-memory-card data-memory-category="{{ memory.filter_keys|join(' ') }}"{% if not memory.matches %} hidden{% endif %}>
+            {% if memory.photo_url %}
+            <figure class="memory-banner-media memory-photo-frame">
               <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" loading="lazy" decoding="async" data-memory-photo />
               {% if memory.photo_caption %}<figcaption>{{ memory.photo_caption }}</figcaption>{% endif %}
             </figure>
-            <div class="memory-photo-body">
+            {% endif %}
+            <div class="memory-banner-body">
               <p class="memory-meta">{{ memory.category }}{% if memory.location %} · {{ memory.location }}{% endif %}{% if memory.time_period %} · {{ memory.time_period }}{% endif %}</p>
               <h2><a class="memory-card-link" href="{{ memory.url }}">{{ memory.title }}</a></h2>
               <p class="memory-excerpt">{{ memory.excerpt }}</p>
               <p class="memory-credit">{{ memory.credit }}</p>
               <p class="memory-read-cue">Read memory <span aria-hidden="true">→</span></p>
             </div>
-          </article>
-          {% endfor %}
-        </div>
-      </section>
-      {% endif %}
-
-      {% if text_memories %}
-      <section class="memories-rows-section" data-memory-section aria-label="Written memories"{% if text_visible_count == 0 %} hidden{% endif %}>
-        <div class="memories-rows">
-          {% for memory in text_memories %}
-          <article class="memory-row" data-memory-item data-memory-category="{{ memory.filter_keys|join(' ') }}"{% if not memory.matches %} hidden{% endif %}>
-            <p class="memory-meta">{{ memory.category }}{% if memory.location %} · {{ memory.location }}{% endif %}{% if memory.time_period %} · {{ memory.time_period }}{% endif %}</p>
-            <h2><a class="memory-card-link" href="{{ memory.url }}">{{ memory.title }}</a></h2>
-            <p class="memory-excerpt">{{ memory.excerpt }}</p>
-            <p class="memory-credit">{{ memory.credit }}</p>
-            <p class="memory-read-cue">Read memory <span aria-hidden="true">→</span></p>
           </article>
           {% endfor %}
         </div>

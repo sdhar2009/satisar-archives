@@ -2290,6 +2290,11 @@ document.addEventListener("click", function (event) {
     function hide() {
       frame.hidden = true;
       frame.classList.add('is-broken');
+      const card = frame.closest('[data-memory-card]');
+      if (card) {
+        card.classList.remove('has-photo');
+        card.classList.add('is-photo-broken');
+      }
     }
     img.addEventListener('error', hide);
     if (img.complete && img.naturalWidth === 0) hide();
