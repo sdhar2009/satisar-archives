@@ -5,6 +5,10 @@
 {% block meta_description %}{{ (memory.excerpt or memory.title or '')[:152] }}{% endblock %}
 {% block og_title %}{{ memory.title }} · Satisar Archives{% endblock %}
 {% block og_description %}{{ (memory.excerpt or memory.title or '')[:200] }}{% endblock %}
+{% block og_image %}{{ og_image_url or (base_url ~ '/static/img/og-card.png') }}{% endblock %}
+{% block og_image_width %}{{ og_image_width or 1200 }}{% endblock %}
+{% block og_image_height %}{{ og_image_height or 630 }}{% endblock %}
+{% block og_image_alt %}{{ og_image_alt or (memory.title ~ ' — Satisar Archives') }}{% endblock %}
 {% block og_type %}article{% endblock %}
 
 {% block body %}

@@ -54,6 +54,7 @@ from pathlib import Path
 from flask import (Flask, abort, g, has_request_context, jsonify, make_response,
                    redirect, render_template, request, url_for)
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 from rajatarangini_stories import STORIES as RAJATARANGINI_STORIES
 from interview_memories import MEMORIES as INTERVIEW_MEMORIES
@@ -359,7 +360,7 @@ def _base_url():
     so production links never silently point at 127.0.0.1.
     """
     global _base_url_warned, _base_url_scheme_warned
-    configured = (os.environ.get("BASE_URL") or "").strip().rstrip("/")
+    configured = (os.environ.get("BASE_URL") or os.environ.get("SITE_URL") or "").strip().rstrip("/")
     if configured:
         if not FLASK_DEBUG and not configured.startswith("https://") and not _base_url_scheme_warned:
             _base_url_scheme_warned = True
@@ -367,6 +368,13 @@ def _base_url():
                 "BASE_URL is set to %s without HTTPS; secure cookies stay off.", configured
             )
         return configured
+    if has_request_context():
+        try:
+            root = (request.url_root or "").strip().rstrip("/")
+        except Exception:
+            root = ""
+        if root and not root.startswith(("http://127.0.0.1", "http://localhost")):
+            return root
     if not FLASK_DEBUG and not _base_url_warned:
         _base_url_warned = True
         app.logger.warning(
@@ -502,6 +510,9 @@ def _configure_logging_and_app():
 
 
 _configure_logging_and_app()
+
+if _env_flag("TRUST_PROXY", False) or os.environ.get("RENDER", "").strip().lower() == "true":
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 
 def _client_ip():
@@ -3711,13 +3722,21 @@ def interview_memory_detail(slug):
         row = _approved_contribution_row(slug)
         if row is None:
             return render_template("404.html", active_path=""), 404
+        record = _memory_record(row, with_contributor=True)
+        photo_url = str(record.get("photo_url") or "").strip()
+        og_image_url = photo_url if photo_url.startswith("https://") else ""
+        og_image_alt = record.get("photo_caption") or f"{record['title']} — Satisar Archives"
         return render_template(
             "memory_detail.html",
             active_path="/memories",
-            memory=_memory_record(row, with_contributor=True),
+            memory=record,
             continue_reading=_related_memories(
                 row["id"], category=_row_get(row, "category") or ""
             ),
+            og_image_url=og_image_url,
+            og_image_width=1200,
+            og_image_height=630,
+            og_image_alt=og_image_alt,
         )
     conn = _connect_community()
     try:
@@ -3797,6 +3816,7 @@ def rajatarangini_story_detail(slug):
         engagement = _story_engagement(conn, "rajatarangini", slug, profile)
     finally:
         conn.close()
+    local_og_image = _static_og_image_info(tale.get("image"))
     return render_template(
         "archive_story_detail.html",
         active_path="/stories",
@@ -3811,6 +3831,10 @@ def rajatarangini_story_detail(slug):
         engagement=engagement,
         reading_minutes=_reading_minutes(" ".join(tale["paragraphs"])),
         continue_reading=_rajatarangini_continue_reading(slug),
+        og_image_url=local_og_image[0] if local_og_image else "",
+        og_image_width=local_og_image[1] if local_og_image else 1200,
+        og_image_height=local_og_image[2] if local_og_image else 630,
+        og_image_alt=tale.get("image_alt") or f"{tale.get('title') or 'Rajatarangini chronicle'} — Satisar Archives",
     )
 
 
@@ -9804,6 +9828,24 @@ _OG_FONTS = (
     "C:/Windows/Fonts/georgia.ttf",
     "C:/Windows/Fonts/times.ttf",
 )
+
+
+def _static_og_image_info(path):
+    """Absolute URL and pixel size for a verified local static image."""
+    if not isinstance(path, str) or not path.startswith("/static/"):
+        return None
+    relative = path[len("/static/"):].replace("/", os.sep)
+    full_path = os.path.join(app.static_folder, relative)
+    if not os.path.isfile(full_path):
+        return None
+    width, height = 1200, 630
+    try:
+        from PIL import Image
+        with Image.open(full_path) as image:
+            width, height = image.size
+    except Exception:
+        pass
+    return f"{_base_url()}{path}", width, height
 
 
 def _og_font(size):

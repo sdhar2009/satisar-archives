@@ -4,7 +4,7 @@
 {% block title %}{% if share_title %}{{ share_title }}{% else %}Calendar · Kashmiri observances & lunar dates · Satisar Archives{% endif %}{% endblock %}
 {% block meta_description %}{{ share_description or 'The traditional Kashmiri calendar with lunar month, tithi, festivals and observances for Srinagar, plus personal dates and a calendar feed.' }}{% endblock %}
 {% block og_title %}{% if share_title %}{{ share_title }}{% else %}Calendar · Kashmiri observances & lunar dates · Satisar Archives{% endif %}{% endblock %}
-{% block og_type %}article{% endblock %}
+{% block og_description %}{{ share_description or 'The traditional Kashmiri calendar with lunar month, tithi, festivals and observances for Srinagar, plus personal dates and a calendar feed.' }}{% endblock %}
 {# The shared link previews and opens that one day, but the canonical page is
    the calendar itself: the day is a selection on it, not a separate page. #}
 {% block canonical %}{{ base_url }}/calendar{% endblock %}

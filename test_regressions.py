@@ -111,13 +111,30 @@ def og_tags(html):
         match = re.search(
             r'<meta property="%s" content="([^"]*)"' % re.escape(prop), html
         )
-        return match.group(1).strip() if match else ""
+        return html_lib.unescape(match.group(1)).strip() if match else ""
+
+    def named(name):
+        match = re.search(
+            r'<meta name="%s" content="([^"]*)"' % re.escape(name), html
+        )
+        return html_lib.unescape(match.group(1)).strip() if match else ""
+
+    canonical = re.search(r'<link rel="canonical" href="([^"]*)"', html)
     return {
         "title": content("og:title"),
         "description": content("og:description"),
         "image": content("og:image"),
+        "image_width": content("og:image:width"),
+        "image_height": content("og:image:height"),
+        "image_alt": content("og:image:alt"),
         "url": content("og:url"),
         "type": content("og:type"),
+        "site_name": content("og:site_name"),
+        "twitter_card": named("twitter:card"),
+        "twitter_title": named("twitter:title"),
+        "twitter_description": named("twitter:description"),
+        "twitter_image": named("twitter:image"),
+        "canonical": html_lib.unescape(canonical.group(1)).strip() if canonical else "",
     }
 
 
@@ -932,6 +949,60 @@ def main():
           tags["image"])
     check("twitter card is declared",
           'name="twitter:card" content="summary_large_image"' in page.get_data(as_text=True))
+
+    og_core_paths = [
+        "/", "/stories", "/memories", "/calendar", "/devlog",
+        f"/folktales/{app_module.FOLKTALES[0]['slug']}",
+        f"/stories/rajatarangini/{app_module.RAJATARANGINI_STORIES[0]['slug']}",
+        f"/memories/{app_module.INTERVIEW_MEMORIES[0]['slug']}",
+    ]
+    og_titles = {}
+    for path in og_core_paths:
+        og_page = member.get(path)
+        og_html = og_page.get_data(as_text=True)
+        tags = og_tags(og_html)
+        og_titles[path] = tags["title"]
+        check(f"{path} has complete Open Graph and Twitter metadata",
+              og_page.status_code == 200
+              and bool(tags["title"])
+              and bool(tags["description"])
+              and tags["twitter_card"] == "summary_large_image"
+              and tags["image"].startswith(("http://", "https://"))
+              and tags["twitter_image"] == tags["image"]
+              and tags["twitter_title"] == tags["title"]
+              and tags["image_width"].isdigit()
+              and tags["image_height"].isdigit()
+              and bool(tags["image_alt"])
+              and tags["site_name"] == "Satisar Archives"
+              and tags["url"].startswith(("http://", "https://"))
+              and tags["canonical"].startswith(("http://", "https://"))
+              and "<" not in tags["description"]
+              and ">" not in tags["description"],
+              tags)
+    primary_og_paths = ("/", "/stories", "/memories", "/calendar", "/devlog")
+    check("primary pages have distinct og:title values",
+          len({og_titles[path] for path in primary_og_paths}) == 5,
+          {path: og_titles.get(path) for path in primary_og_paths})
+    check("primary pages have concise plain-text og:description values",
+          all(80 <= len(og_tags(member.get(path).get_data(as_text=True))["description"]) <= 165
+              for path in primary_og_paths))
+    check("hub pages are website type and detail pages are article type",
+          all(og_tags(member.get(path).get_data(as_text=True))["type"] == "website"
+              for path in primary_og_paths)
+          and all(og_tags(member.get(path).get_data(as_text=True))["type"] == "article"
+                  for path in og_core_paths[5:]))
+    default_og_image = og_tags(member.get("/").get_data(as_text=True))["image"]
+    default_og_path = urllib.parse.urlsplit(default_og_image).path
+    default_og_asset = member.get(default_og_path)
+    check("the default OG card is the 1200x630 PNG and answers as an image",
+          default_og_image.endswith("/static/img/og-card.png")
+          and default_og_asset.status_code == 200
+          and default_og_asset.headers.get("Content-Type", "").startswith("image/"),
+          (default_og_image, default_og_asset.status_code,
+           default_og_asset.headers.get("Content-Type")))
+    check("Rajatarangini detail uses its verified archival plate as og:image",
+          og_tags(member.get(og_core_paths[6]).get_data(as_text=True))["image"].endswith(
+              "/static/img/rajatarangini/queen-didda.jpg"))
 
     missing = member.get("/this-address-does-not-exist")
     body = missing.get_data(as_text=True)
@@ -2190,7 +2261,7 @@ def main():
           "Nakshatra:" in shared_og["description"], shared_og["description"])
     check("the shared day og:image is an absolute URL",
           shared_og["image"].startswith(("http://", "https://"))
-          and ".jpg" in shared_og["image"],
+          and shared_og["image"].endswith("/static/img/og-card.png"),
           shared_og["image"])
     check("the shared day og:url names the date",
           shared_og["url"].startswith(("http://", "https://"))
@@ -3805,11 +3876,11 @@ def main():
               bool(canonical) and canonical.group(1) == expected_canonical,
               (canonical.group(1) if canonical else None, expected_canonical))
         check(f"{path} uses the dark 1200x630 archive share image",
-              f'property="og:image" content="http://localhost/static/images/og-image.jpg"' in body
+              f'property="og:image" content="http://localhost/static/img/og-card.png"' in body
               and 'name="twitter:card" content="summary_large_image"' in body)
 
     from PIL import Image as SEOImage
-    og_path = Path(__file__).resolve().parent / "static" / "images" / "og-image.jpg"
+    og_path = Path(__file__).resolve().parent / "static" / "img" / "og-card.png"
     with SEOImage.open(og_path) as og_image:
         check("the share image is 1200x630", og_image.size == (1200, 630), og_image.size)
 
@@ -3844,21 +3915,25 @@ def main():
 
     archive_story = first_plain_archive()
     archive_html = guest.get(f"/stories/archive/{archive_story['id']}").get_data(as_text=True)
-    check("an archive story has its own canonical and share card",
+    check("an archive story has its own canonical and default share card",
           f'<link rel="canonical" href="http://localhost/stories/archive/{archive_story["id"]}"' in archive_html
-          and f'property="og:image" content="http://localhost/og/archive/{archive_story["id"]}.png"' in archive_html
+          and 'property="og:image" content="http://localhost/static/img/og-card.png"' in archive_html
           and '"@type": "Article"' in archive_html)
     chronicle = app_module.RAJATARANGINI_STORIES[0]
     chronicle_html = guest.get(f"/stories/rajatarangini/{chronicle['slug']}").get_data(as_text=True)
-    check("a chronicle story has its own canonical and share card",
+    expected_chronicle_image = (
+        f"http://localhost{chronicle['image']}"
+        if chronicle.get("image") else "http://localhost/static/img/og-card.png"
+    )
+    check("a chronicle story has its own canonical and archival share image",
           f'<link rel="canonical" href="http://localhost/stories/rajatarangini/{chronicle["slug"]}"' in chronicle_html
-          and f'property="og:image" content="http://localhost/og/chronicle/{chronicle["slug"]}.png"' in chronicle_html
+          and f'property="og:image" content="{expected_chronicle_image}"' in chronicle_html
           and '"articleSection": "Rajatarangini"' in chronicle_html)
     interview = app_module.INTERVIEW_MEMORIES[0]
     interview_html = guest.get(f"/memories/{interview['slug']}").get_data(as_text=True)
     check("an interview has its own canonical, share card and interviewer JSON-LD",
           f'<link rel="canonical" href="http://localhost/memories/{interview["slug"]}"' in interview_html
-          and f'property="og:image" content="http://localhost/og/interview/{interview["slug"]}.png"' in interview_html
+          and 'property="og:image" content="http://localhost/static/img/og-card.png"' in interview_html
           and '"@type": "Article"' in interview_html
           and interview.get("interviewer", "") in interview_html)
 

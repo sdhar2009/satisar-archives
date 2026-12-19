@@ -8,20 +8,28 @@
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <meta name="description" content="{% block meta_description %}A living archive of Kashmiri memory: folktales, sacred places, interviews, a full Kashmiri calendar, and the family stories that would otherwise be lost.{% endblock %}" />
   {% block robots %}{% endblock %}
+  {% set og_title_block %}{% block og_title %}{{ self.title() | striptags | trim }}{% endblock %}{% endset %}
+  {% set og_description_block %}{% block og_description %}{{ self.meta_description() | striptags | trim }}{% endblock %}{% endset %}
+  {% set og_title_text = og_title_block | striptags | trim %}
+  {% set og_description_text = og_description_block | striptags | trim | truncate(158, true, '…', 0) %}
   <link rel="canonical" href="{% block canonical %}{{ base_url }}{{ request.path }}{% endblock %}" />
   <link rel="icon" href="/static/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/static/images/logo-180.png" />
   <link rel="manifest" href="/static/site.webmanifest" />
-  <meta property="og:title" content="{% block og_title %}{{ self.title() | striptags | trim }}{% endblock %}" />
-  <meta property="og:description" content="{% block og_description %}{{ self.meta_description() | striptags | trim }}{% endblock %}" />
-  <meta property="og:image" content="{% block og_image %}{{ base_url }}/static/images/og-image.jpg{% endblock %}" />
+  <meta property="og:title" content="{{ og_title_text }}" />
+  <meta property="og:description" content="{{ og_description_text }}" />
+  <meta property="og:image" content="{% block og_image %}{{ base_url }}/static/img/og-card.png{% endblock %}" />
+  <meta property="og:image:width" content="{% block og_image_width %}1200{% endblock %}" />
+  <meta property="og:image:height" content="{% block og_image_height %}630{% endblock %}" />
+  <meta property="og:image:alt" content="{% block og_image_alt %}Satisar Archives — Kashmiri folktales, oral histories and lunar calendar{% endblock %}" />
   <meta property="og:url" content="{% block og_url %}{{ self.canonical() | trim }}{% endblock %}" />
   <meta property="og:type" content="{% block og_type %}website{% endblock %}" />
   <meta property="og:site_name" content="Satisar Archives" />
   <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}" />
-  <meta name="twitter:title" content="{% block twitter_title %}{{ self.og_title() | striptags | trim }}{% endblock %}" />
-  <meta name="twitter:description" content="{% block twitter_description %}{{ self.meta_description() | striptags | trim }}{% endblock %}" />
-  <meta name="twitter:image" content="{{ self.og_image() | trim }}" />
+  <meta name="twitter:title" content="{% block twitter_title %}{{ og_title_text }}{% endblock %}" />
+  <meta name="twitter:description" content="{% block twitter_description %}{{ og_description_text }}{% endblock %}" />
+  <meta name="twitter:image" content="{{ self.og_image() | striptags | trim }}" />
+  <meta name="twitter:image:alt" content="{{ self.og_image_alt() | striptags | trim }}" />
   {% block jsonld %}{% endblock %}
   <meta name="theme-color" content="#315d49" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

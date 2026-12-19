@@ -3,9 +3,10 @@
 
 {% block title %}{{ memory.title | truncate(44, true, '…') }} · Memories of home{% endblock %}
 {% block meta_description %}{{ (memory.excerpt or memory.title or '')[:152] }}{% endblock %}
+{% block og_title %}{{ memory.title }} · Memories of home · Satisar Archives{% endblock %}
 {% block og_description %}{{ (memory.excerpt or memory.title or '')[:200] }}{% endblock %}
+{% block og_image_alt %}{{ memory.title }} — oral history from Memories of home{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_image %}{{ base_url }}/og/interview/{{ memory.slug }}.png{% endblock %}
 
 {% block jsonld %}
 {% set interviewer = memory.interviewer or memory.recorded_by %}

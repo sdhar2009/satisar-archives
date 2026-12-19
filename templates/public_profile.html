@@ -7,7 +7,7 @@
    fields are never copied into a description. #}
 {% block meta_description %}{% if profile.is_public %}{{ profile.display_name }} (@{{ profile.handle }}) is a member of Satisar Archives.{% if profile.bio %} {{ profile.bio }}{% endif %}{% else %}A living archive of Kashmiri memory: folktales, sacred places, interviews and a full Kashmiri calendar.{% endif %}{% endblock %}
 {% block og_title %}{% if profile.is_public %}{{ profile.display_name }} · Satisar Archives{% else %}Satisar Archives{% endif %}{% endblock %}
-{% block og_image %}{{ base_url }}/static/images/og-image.jpg{% endblock %}
+{% block og_image %}{{ base_url }}/static/img/og-card.png{% endblock %}
 
 {% block body %}
 <div class="site-page">
