@@ -49,20 +49,28 @@
             <p class="song-rail-heading">Reading</p>
             <button type="button" class="song-rail-hide" data-song-rail-hide aria-label="Hide reading sidebar" aria-expanded="true" aria-controls="song-rail">Hide</button>
           </div>
+          <button type="button" class="song-mobile-tools-toggle" data-song-mobile-tools
+                  aria-expanded="false" aria-controls="song-rail-more" aria-label="Reading tools">
+            <span class="song-mobile-tools-label" aria-hidden="true">Aa</span>
+            <span>Reading tools</span>
+            <span class="song-mobile-tools-chevron" aria-hidden="true">⌄</span>
+          </button>
           <div class="song-view-toggle" role="group" aria-label="Reading view">
             <button type="button" data-song-view="side" aria-pressed="true">Side by side</button>
             <button type="button" data-song-view="verse" aria-pressed="false">Verse only</button>
           </div>
-          <div class="text-size-toggle" role="group" aria-label="Reading text size">
-            <button type="button" data-reading-size="sm" aria-pressed="false" title="Smaller text" aria-label="Smaller reading text">A−</button>
-            <button type="button" data-reading-size="md" aria-pressed="true" title="Default text" aria-label="Default reading text">A</button>
-            <button type="button" data-reading-size="lg" aria-pressed="false" title="Larger text" aria-label="Larger reading text">A+</button>
+          <div class="song-rail-more" id="song-rail-more">
+            <div class="text-size-toggle" role="group" aria-label="Reading text size">
+              <button type="button" data-reading-size="sm" aria-pressed="false" title="Smaller text" aria-label="Smaller reading text">A−</button>
+              <button type="button" data-reading-size="md" aria-pressed="true" title="Default text" aria-label="Default reading text">A</button>
+              <button type="button" data-reading-size="lg" aria-pressed="false" title="Larger text" aria-label="Larger reading text">A+</button>
+            </div>
+            <div class="song-rail-actions">
+              <button type="button" class="song-copy-button" data-song-copy>Copy verses</button>
+              <button type="button" class="song-copy-button" data-song-print>Print</button>
+            </div>
+            <span class="visually-hidden" role="status" aria-live="polite" data-song-copy-status></span>
           </div>
-          <div class="song-rail-actions">
-            <button type="button" class="song-copy-button" data-song-copy>Copy verses</button>
-            <button type="button" class="song-copy-button" data-song-print>Print</button>
-          </div>
-          <span class="visually-hidden" role="status" aria-live="polite" data-song-copy-status></span>
         </section>
 
         <details class="song-rail-jump" data-song-jump open>

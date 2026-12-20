@@ -18,9 +18,9 @@
           <p class="stories-header-lead">Folktales, chronicle tales and first-hand memories — every entry keeps its teller, place and source close.</p>
           <p class="stories-intro-note"><a class="glossary-inline-link" href="/glossary">Some words need a gloss — explore the glossary <span aria-hidden="true">→</span></a></p>
           <ul class="stories-counts" aria-label="The archive at a glance">
-            <li><strong>{{ recorded_stories|length }}</strong> folktales</li>
-            <li><strong>{{ interview_memories|length }}</strong> interviews</li>
-            <li><strong>{{ rajatarangini_stories|length }}</strong> chronicle tales</li>
+            {% if recorded_stories %}<li><strong>{{ recorded_stories|length }}</strong> folktales</li>{% endif %}
+            {% if interview_memories %}<li><strong>{{ interview_memories|length }}</strong> interviews</li>{% endif %}
+            {% if rajatarangini_stories %}<li><strong>{{ rajatarangini_stories|length }}</strong> chronicle tales</li>{% endif %}
           </ul>
         </div>
 
@@ -59,7 +59,7 @@
       <section class="story-editorial-section story-shelf-panel" id="interviews" role="tabpanel" aria-labelledby="tab-interviews" data-story-panel>
         <header class="stories-section-heading">
           <div><p class="stories-section-kicker">01 / Living memories</p><h2 id="interviews-title">Real interviews</h2></div>
-          <span class="stories-section-count">{{ interview_memories|length }} <small>interviews</small></span>
+          {% if interview_memories %}<span class="stories-section-count">{{ interview_memories|length }} <small>interviews</small></span>{% endif %}
         </header>
         <p class="story-editorial-intro">Personal recollections of everyday life, family traditions and the journeys that reshaped home, recorded with permission and edited with care. Each account is one person’s memory; customs differ across Kashmir.</p>
         <div class="story-editorial-grid">
@@ -89,7 +89,7 @@
             <p class="stories-section-kicker">02 / From the chronicle</p>
             <h2 id="rajatarangini-heading">History, memory &amp; legend</h2>
           </div>
-          <span class="stories-section-count">{{ rajatarangini_stories|length }} <small>tales</small></span>
+          {% if rajatarangini_stories %}<span class="stories-section-count">{{ rajatarangini_stories|length }} <small>tales</small></span>{% endif %}
         </header>
         <p class="story-editorial-intro">
           Adapted from Kalhana’s chronicle through M. A. Stein’s 1900 translation. Open each tale for the full reading and its source reference.
@@ -116,6 +116,7 @@
             <p class="story-card-subtitle">{{ tale.subtitle }}</p>
             <p class="story-card-excerpt">{{ tale.summary }}</p>
             <div class="story-card-footer">
+              <p class="story-card-source">Adapted from Kalhana’s Rajatarangini</p>
               <p class="story-card-meta">{{ tale.source }}</p>
               <a class="story-card-action" href="/stories/rajatarangini/{{ tale.slug }}">Read story <span aria-hidden="true">↗</span></a>
             </div>
@@ -131,7 +132,7 @@
             <p class="stories-section-kicker">03 / FOLKTALES</p>
             <h2 id="recorded-archive-heading">Voices carried forward</h2>
           </div>
-          <span class="stories-section-count">{{ recorded_stories|length }} <small>folktales</small></span>
+          {% if recorded_stories %}<span class="stories-section-count">{{ recorded_stories|length }} <small>folktales</small></span>{% endif %}
         </header>
         <p class="story-editorial-intro">
           Folktales, sacred narratives and family memories from across Kashmir. Every entry keeps its teller, place and themes close to the story.
@@ -161,7 +162,7 @@
       <section class="story-editorial-section" id="folktales" aria-labelledby="folktales-heading">
         <header class="stories-section-heading">
           <div><p class="stories-section-kicker">05 / Folktales</p><h2 id="folktales-heading">Tales carried by the valley</h2></div>
-          <span class="stories-section-count">{{ folktales|length }} <small>tales</small></span>
+          {% if folktales %}<span class="stories-section-count">{{ folktales|length }} <small>tales</small></span>{% endif %}
         </header>
         <p class="story-editorial-intro">Complete folktales, not summaries. Each one carries a source card, because a legend, an interview and a family memory are not the same kind of evidence.</p>
         <div class="story-editorial-grid">

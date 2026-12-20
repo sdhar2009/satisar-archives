@@ -118,66 +118,102 @@
       </div>
 
       {# ---- Tab 1: Create Profile (OTP verified before the row exists) ---- #}
+      {% set reg_name = request.form.get('display_name', '') if error else '' %}
+      {% set reg_handle = request.form.get('handle', '') if error else '' %}
+      {% set reg_email = request.form.get('email', '') if error else prefill_email %}
+      {% set reg_bio = request.form.get('bio', '') if error else '' %}
       <div class="auth-panel" id="panel-create" role="tabpanel" aria-labelledby="tab-create" data-auth-panel="create">
-        <form method="post" action="/profile" class="profile-form guest-form" data-register-form>
+        <form method="post" action="/profile" class="profile-form guest-form reg-form" data-register-form data-register-step="{{ '2' if error else '1' }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
           {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}" />{% endif %}
 
-          <label class="form-field">
-            <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Display name</span>
-            <input name="display_name" type="text" maxlength="60" required
-                   placeholder="How your name should appear" autocomplete="name" data-name-preview />
-          </label>
+          <p class="form-banner is-error" role="alert" data-register-status{% if not error %} hidden{% endif %}>{{ error or '' }}</p>
 
-          <label class="form-field">
-            <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>Username</span>
-            <input name="handle" type="text" maxlength="24" required
-                   placeholder="e.g. Meera Kaul" autocomplete="username" />
-            <small>Your username: the name you sign back in with, and the one the site shows publicly at /u/meera_kaul. Any name works — spaces and capitals are fine.</small>
-          </label>
+          {# Step 1 keeps the first screen calm: name, email, one clear CTA. #}
+          <div class="reg-step reg-step-1" data-register-step-1{% if error %} hidden{% endif %}>
+            <label class="form-field">
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Your name</span>
+              <input id="reg-display-name" name="display_name" type="text" maxlength="60" required
+                     placeholder="How your name should appear" autocomplete="name"
+                     value="{{ reg_name }}" data-name-preview data-register-name />
+            </label>
 
-          <label class="form-field">
-            <span>Password</span>
-            <input name="password" type="password" minlength="12" maxlength="128" required
-                   autocomplete="new-password" />
-            <small>Use at least 12 characters. We save a protected version, not the password itself.</small>
-          </label>
-
-          <div class="verify-block" data-verify-block>
-            <div class="form-field">
-              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email address</span>
-              <span class="input-action-row">
-                <input name="email" type="email" maxlength="254" required
-                       placeholder="you@example.com" autocomplete="email"
-                       aria-label="Email address"
-                       value="{{ prefill_email }}" data-verify-email />
-                <button type="button" class="button button-verify" data-send-code>
-                  <span data-send-label>Send Verification Code</span>
-                </button>
-              </span>
+            <div class="reg-handle-block">
+              <button type="button" class="reg-handle-preview" data-handle-preview
+                      aria-expanded="false" aria-controls="reg-handle-editor">
+                Your link: <span data-handle-preview-path>/u/{{ reg_handle or 'yourname' }}</span>
+                <span class="reg-handle-edit">· Edit</span>
+              </button>
+              <div class="reg-handle-editor" id="reg-handle-editor" data-handle-editor hidden>
+                <label class="form-field" for="reg-handle">
+                  <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>Username</span>
+                  <input id="reg-handle" name="handle" type="text" maxlength="24"
+                         placeholder="meera_kaul" autocomplete="username"
+                         value="{{ reg_handle }}" data-handle-input{% if reg_handle %} data-handle-manual="true"{% endif %} />
+                  <small>Shown on your public page. You can also sign in with it.</small>
+                </label>
+              </div>
             </div>
 
-            <p class="field-status" role="status" aria-live="polite" data-verify-status></p>
-            <label class="form-field code-field" data-code-field hidden>
+            <label class="form-field">
+              <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email address</span>
+              <input name="email" type="email" maxlength="254" required
+                     placeholder="you@example.com" autocomplete="email"
+                     aria-label="Email address"
+                     value="{{ reg_email }}" data-verify-email />
+            </label>
+            <p class="reg-privacy">Used only for verification and reminders you turn on — never shared.</p>
+            <button type="button" class="button button-primary button-block reg-continue" data-send-code>
+              <span data-send-label>Send Verification Code</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          {# Step 2 appears after the code is sent or a server error returns. #}
+          <div class="reg-step reg-step-2" data-register-step-2 data-verify-block{% if not error %} hidden{% endif %}>
+            <button type="button" class="reg-back" data-register-back>← Edit email</button>
+            <div class="reg-confirm" role="status" aria-live="polite">
+              <strong>Check your inbox.</strong>
+              <span>We sent a 6-digit code to <span data-register-email-echo>{{ reg_email or 'your email' }}</span>. It can take a minute — check spam or junk too.</span>
+            </div>
+
+            <label class="form-field code-field" data-code-field>
               <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>6-digit verification code</span>
               <input id="registration-code" name="verification_code" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
                      placeholder="123456" autocomplete="one-time-code" class="code-input" data-verify-code />
             </label>
+            <p class="field-status" role="status" aria-live="polite" data-verify-status></p>
+            <button type="button" class="reg-resend" data-resend-code><span data-send-label>Resend code</span></button>
+
+            <div class="form-field password-field">
+              <span id="reg-password-label">Password</span>
+              <div class="password-input-wrap">
+                <input id="reg-password" name="password" type="password" minlength="12" maxlength="128" required
+                       autocomplete="new-password" aria-labelledby="reg-password-label" data-password-input />
+                <button type="button" class="password-toggle" data-password-toggle
+                        aria-label="Show password" aria-pressed="false" aria-controls="reg-password">Show</button>
+              </div>
+              <small>Use at least 12 characters. We save a protected version, not the password itself.</small>
+            </div>
+
+            <details class="more-details reg-bio-details">
+              <summary>Add a line about you <small>optional</small></summary>
+              <div class="more-details-body">
+                <label class="form-field">
+                  <span>A line about you</span>
+                  <textarea name="bio" rows="2" maxlength="400" placeholder="Family from Habba Kadal; collecting wedding songs.">{{ reg_bio }}</textarea>
+                </label>
+              </div>
+            </details>
+
+            <button class="button button-primary button-block" type="submit" data-register-submit>
+              <span data-register-label>Create my profile</span>
+            </button>
+            <p class="form-fineprint">
+              <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Your profile saves once you enter the 6-digit code sent to your email.
+            </p>
           </div>
-
-          <label class="form-field">
-            <span><svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>A line about you <small>optional</small></span>
-            <textarea name="bio" rows="2" maxlength="400" placeholder="Family from Habba Kadal; collecting wedding songs."></textarea>
-          </label>
-
-          <p class="form-banner is-error" role="alert" data-register-status{% if not error %} hidden{% endif %}>{{ error or '' }}</p>
-          <button class="button button-primary button-block" type="submit" data-register-submit>
-            <span data-register-label>Create my profile</span>
-          </button>
-          <p class="form-fineprint">
-            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Your profile saves once you enter the 6-digit code sent to your email.
-          </p>
         </form>
       </div>
 
@@ -190,12 +226,17 @@
             <label class="form-field">
               <span>Username</span>
               <input name="handle" type="text" maxlength="24" required autocomplete="username"
-                     placeholder="Your username, such as meera_kaul" />
+                     placeholder="Your username" />
             </label>
-            <label class="form-field">
-              <span>Password</span>
-              <input name="password" type="password" maxlength="128" required autocomplete="current-password" />
-            </label>
+            <div class="form-field password-field">
+              <span id="signin-password-label">Password</span>
+              <div class="password-input-wrap">
+                <input id="signin-password" name="password" type="password" maxlength="128" required
+                       autocomplete="current-password" aria-labelledby="signin-password-label" data-password-input />
+                <button type="button" class="password-toggle" data-password-toggle
+                        aria-label="Show password" aria-pressed="false" aria-controls="signin-password">Show</button>
+              </div>
+            </div>
             <button class="button button-primary button-block" type="submit">Sign in</button>
             <p class="form-status" role="status" aria-live="polite" data-password-login-status></p>
           </form>

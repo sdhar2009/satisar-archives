@@ -154,6 +154,19 @@
   if (desktop.addEventListener) desktop.addEventListener("change", syncJump);
   else if (desktop.addListener) desktop.addListener(syncJump);
 
+  // ------------------------------------------ mobile reading tools disclosure
+  // On a phone the size, copy/print and jump controls stay folded behind one
+  // quiet toolbar button so the verses begin near the top of the screen.
+  var mobileToolsToggle = document.querySelector("[data-song-mobile-tools]");
+  if (layout && mobileToolsToggle) {
+    mobileToolsToggle.addEventListener("click", function () {
+      var open = !layout.classList.contains("is-mobile-tools-open");
+      layout.classList.toggle("is-mobile-tools-open", open);
+      mobileToolsToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!open && jump && !desktop.matches) jump.open = false;
+    });
+  }
+
   // ------------------------------------------------------------------ stanzas
   var stanzas = Array.prototype.slice.call(sheet.querySelectorAll(".song-stanza"));
   var indexLinks = Array.prototype.slice.call(document.querySelectorAll("[data-song-index-link]"));
