@@ -2646,3 +2646,66 @@ document.addEventListener("click", function (event) {
     });
   }
 })();
+
+/* Mobile More sheet (<= 768px): bottom-sheet navigation with scroll lock. */
+(function () {
+  const sheet = document.querySelector('[data-more-sheet]');
+  const scrim = document.querySelector('[data-more-sheet-scrim]');
+  const trigger = document.querySelector('[data-more-sheet-toggle]');
+  if (!sheet || !trigger) return;
+  const closeButton = sheet.querySelector('[data-more-sheet-close]');
+  const mq = window.matchMedia('(max-width: 768px)');
+  let lastFocus = null;
+
+  function closeHeaderPopovers() {
+    document.querySelectorAll('[data-bell-menu]').forEach((menu) => { menu.hidden = true; });
+    document.querySelectorAll('[data-bell-button]').forEach((button) => { button.setAttribute('aria-expanded', 'false'); });
+    document.querySelectorAll('[data-profile-menu]').forEach((menu) => { menu.hidden = true; });
+    document.querySelectorAll('[data-profile-toggle]').forEach((button) => { button.setAttribute('aria-expanded', 'false'); });
+    document.querySelectorAll('[data-more-menu]').forEach((menu) => { menu.hidden = true; });
+    document.querySelectorAll('[data-more-toggle]').forEach((button) => { button.setAttribute('aria-expanded', 'false'); });
+  }
+
+  function openSheet() {
+    if (!mq.matches) return;
+    closeHeaderPopovers();
+    lastFocus = document.activeElement;
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    if (scrim) scrim.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    document.documentElement.classList.add('sheet-open');
+    document.body.classList.add('sheet-open');
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeSheet(restoreFocus) {
+    const wasOpen = sheet.classList.contains('is-open');
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    if (scrim) scrim.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-open');
+    if (wasOpen && restoreFocus !== false && lastFocus && typeof lastFocus.focus === 'function') {
+      lastFocus.focus();
+    }
+  }
+
+  trigger.addEventListener('click', function (event) {
+    event.preventDefault();
+    if (sheet.classList.contains('is-open')) closeSheet();
+    else openSheet();
+  });
+  if (closeButton) closeButton.addEventListener('click', function () { closeSheet(); });
+  if (scrim) scrim.addEventListener('click', function () { closeSheet(); });
+  sheet.querySelectorAll('[data-more-sheet-link]').forEach((link) => {
+    link.addEventListener('click', function () { closeSheet(false); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && sheet.classList.contains('is-open')) closeSheet();
+  });
+  const onChange = function (event) { if (!event.matches) closeSheet(false); };
+  if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
+  else if (typeof mq.addListener === 'function') mq.addListener(onChange);
+})();
