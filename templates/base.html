@@ -30,6 +30,7 @@
   <meta name="twitter:description" content="{% block twitter_description %}{{ og_description_text }}{% endblock %}" />
   <meta name="twitter:image" content="{{ self.og_image() | striptags | trim }}" />
   <meta name="twitter:image:alt" content="{{ self.og_image_alt() | striptags | trim }}" />
+  <meta name="twitter:url" content="{{ self.og_url() | striptags | trim }}" />
   {% block jsonld %}{% endblock %}
   <meta name="theme-color" content="#315d49" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,7 +84,7 @@
   <header class="site-header">
     <div class="site-nav-shell">
       <a href="/" class="brand" aria-label="Satisar Archives home">
-        <img class="brand-mark" src="/static/images/logo.png" alt="Satisar Archives" width="46" height="46" />
+        <img class="brand-mark" src="/static/images/logo.png" alt="Satisar Archives" width="46" height="46" decoding="async" />
         <span class="brand-copy">
           <span class="brand-name">Satisar Archives</span>
           <span class="brand-tagline">Memory · Place · Culture</span>
@@ -183,7 +184,7 @@
           <span class="theme-toggle-label" data-theme-label>Dark</span>
         </button>
         <button type="button" class="more-sheet-toggle" data-more-sheet-toggle
-                aria-expanded="false" aria-controls="mobile-more-sheet"
+                aria-expanded="false" aria-controls="mobile-more-sheet" aria-haspopup="dialog"
                 aria-label="More options">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
@@ -291,12 +292,25 @@
              autocomplete="off" value="{{ request.args.get('q', '') if request.path == '/search' else '' }}" />
     </form>
     <div class="more-sheet-body">
+      <section class="more-sheet-group more-sheet-primary" aria-labelledby="more-group-primary">
+        <p class="more-sheet-label" id="more-group-primary">Start here</p>
+        <div class="more-sheet-primary-grid">
+          <a class="more-sheet-primary-link more-sheet-primary-contribute" href="/contribute" data-more-sheet-link{% if is_active('/contribute', active_path) %} aria-current="page"{% endif %}>
+            <span class="more-sheet-primary-copy"><strong>Contribute</strong><span>Story, photo, memory</span></span>
+            <span class="more-sheet-primary-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="more-sheet-primary-link" href="/stories#interviews" data-more-sheet-link>
+            <span class="more-sheet-primary-copy"><strong>Memories</strong><span>Oral histories &amp; interviews</span></span>
+          </a>
+          <a class="more-sheet-primary-link" href="/community" data-more-sheet-link{% if is_active('/community', active_path) %} aria-current="page"{% endif %}>
+            <span class="more-sheet-primary-copy"><strong>Community</strong><span>Notes &amp; discussions</span></span>
+          </a>
+        </div>
+      </section>
       <section class="more-sheet-group" aria-labelledby="more-group-explore">
         <p class="more-sheet-label" id="more-group-explore">Explore</p>
         <div class="more-sheet-links">
-          <a href="/memories" data-more-sheet-link{% if is_active('/memories', active_path) %} aria-current="page"{% endif %}>Memories</a>
-          <a href="/stories#interviews" data-more-sheet-link>Interviews</a>
-          <a href="/community" data-more-sheet-link{% if is_active('/community', active_path) %} aria-current="page"{% endif %}>Community</a>
+          <a href="/memories" data-more-sheet-link{% if is_active('/memories', active_path) %} aria-current="page"{% endif %}>Member memories</a>
           <a href="/people" data-more-sheet-link{% if is_active('/people', active_path) %} aria-current="page"{% endif %}>People</a>
           <a href="/rooms" data-more-sheet-link{% if is_active('/rooms', active_path) %} aria-current="page"{% endif %}>Family rooms</a>
         </div>
@@ -313,7 +327,6 @@
       <section class="more-sheet-group" aria-labelledby="more-group-take-part">
         <p class="more-sheet-label" id="more-group-take-part">Take part</p>
         <div class="more-sheet-links">
-          <a href="/contribute" data-more-sheet-link{% if is_active('/contribute', active_path) %} aria-current="page"{% endif %}>Contribute</a>
           <a href="/suggest" data-more-sheet-link{% if is_active('/suggest', active_path) %} aria-current="page"{% endif %}>Suggest a fix</a>
           <a href="/about" data-more-sheet-link{% if is_active('/about', active_path) %} aria-current="page"{% endif %}>About</a>
           <a href="/impact" data-more-sheet-link{% if is_active('/impact', active_path) %} aria-current="page"{% endif %}>Impact</a>
@@ -345,7 +358,7 @@
         <a href="/festivals">Observances</a>
         <a href="/calendar.ics">Subscribe (ICS)</a>
       </nav>
-      <a href="/" class="footer-brand"><img src="/static/images/logo.png" alt="Satisar Archives" width="22" height="23" class="footer-logo" /> Satisar Archives</a>
+      <a href="/" class="footer-brand"><img src="/static/images/logo.png" alt="Satisar Archives" width="22" height="23" class="footer-logo" loading="lazy" decoding="async" /> Satisar Archives</a>
       <span class="footer-tagline"><span class="footer-ornament" aria-hidden="true">✳</span> Memory · Place · Culture</span>
       <nav class="footer-nav" aria-label="More sections">
         <a href="/songs">Songs</a>

@@ -79,7 +79,7 @@
         <div class="story-photo-gallery story-sheet-gallery">
           {% for image_path in story.image_paths_list %}
           <figure class="story-photo">
-            <img src="{{ image_url(image_path) }}" alt="Photograph {{ loop.index }} shared with {{ story.title }}" loading="lazy" />
+            <img src="{{ image_url(image_path) }}" alt="Photograph {{ loop.index }} shared with {{ story.title }}" width="1200" height="900" loading="lazy" decoding="async" />
           </figure>
           {% endfor %}
         </div>

@@ -49,8 +49,8 @@
         <p>This is presented as a {{ tale.kind|lower }}. Details may differ between sources and family tellings.</p>
         {% if tale.sourceUrl or tale.readingUrl %}
         <div class="story-source-links">
-          {% if tale.sourceUrl %}<a class="text-link" href="{{ tale.sourceUrl }}" target="_blank" rel="noreferrer">Open cited source ↗</a>{% endif %}
-          {% if tale.readingUrl %}<a class="text-link" href="{{ tale.readingUrl }}" target="_blank" rel="noreferrer">Read more ↗</a>{% endif %}
+          {% if tale.sourceUrl %}<a class="text-link" href="{{ tale.sourceUrl }}" target="_blank" rel="noopener noreferrer">Open cited source ↗</a>{% endif %}
+          {% if tale.readingUrl %}<a class="text-link" href="{{ tale.readingUrl }}" target="_blank" rel="noopener noreferrer">Read more ↗</a>{% endif %}
         </div>
         {% endif %}
         {% if place %}<a class="story-place-link" href="{{ place.href }}">Explore {{ place.label }} →</a>{% endif %}

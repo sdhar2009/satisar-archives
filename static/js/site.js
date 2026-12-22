@@ -7,6 +7,118 @@ document.addEventListener("DOMContentLoaded", function () {
   var activeDaysByKey = Object.create(null);
   var currentDay = null;
 
+  function createMoonSvgNode(markup) {
+    if (!markup) return null;
+    try {
+      var doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+      var svg = doc && doc.documentElement;
+      if (!svg || String(svg.nodeName).toLowerCase() !== "svg" || doc.querySelector("parsererror")) return null;
+      var allowedTags = { svg: true, circle: true, path: true };
+      var allowedAttrs = { "class": true, "viewbox": true, "aria-hidden": true, "cx": true, "cy": true, "r": true, "d": true };
+      var nodes = [svg].concat(Array.prototype.slice.call(svg.querySelectorAll("*")));
+      for (var i = 0; i < nodes.length; i += 1) {
+        var tag = String(nodes[i].nodeName).toLowerCase();
+        if (!allowedTags[tag]) return null;
+        var attrs = Array.prototype.slice.call(nodes[i].attributes || []);
+        for (var j = 0; j < attrs.length; j += 1) {
+          if (!allowedAttrs[attrs[j].name.toLowerCase()]) return null;
+        }
+      }
+      return document.importNode(svg, true);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function createBadgeDot(className, title) {
+    var dot = document.createElement("span");
+    dot.className = className;
+    if (title) dot.setAttribute("title", title);
+    return dot;
+  }
+
+  function buildDayCell(d, data, targetSelected) {
+    var isSel = d.key === targetSelected;
+    var p = (d.paksha || "").toLowerCase();
+    var l = (d.lunarDay || "").toLowerCase();
+    var paksha = d.paksha || "";
+    var lunarDay = d.lunarDay || "";
+    var observance = d.observance || "";
+    var hasIllum = d.illumination !== null && d.illumination !== undefined && d.illumination !== "";
+    var cls = "day-cell";
+    if (d.isToday) cls += " is-today";
+    if (isSel) cls += " is-selected";
+    if (p.indexOf("shukla") !== -1) cls += " is-shukla";
+    else if (p.indexOf("krishna") !== -1) cls += " is-krishna";
+    if (l.indexOf("purnima") !== -1 || l.indexOf("punim") !== -1) cls += " is-purnima";
+    else if (l.indexOf("amavasya") !== -1 || l.indexOf("mavas") !== -1) cls += " is-amavasya";
+    if (d.panchak) cls += " is-panchak";
+    if (d.isAdhik) cls += " has-adhik";
+    if (observance) cls += " has-observance";
+
+    var cell = document.createElement("a");
+    cell.className = cls;
+    cell.setAttribute("href", "/calendar?year=" + data.year + "&month=" + data.month + "&date=" + d.key);
+    cell.setAttribute("data-day-key", d.key);
+    cell.setAttribute("aria-pressed", isSel ? "true" : "false");
+    var ariaLabel = (data.monthName || "") + " " + d.day + ", " + paksha + " paksha, " + lunarDay;
+    if (hasIllum) ariaLabel += " (" + d.illumination + "% illuminated)";
+    if (observance) ariaLabel += ", " + observance;
+    if (d.isAdhik) ariaLabel += ", Adhik month";
+    cell.setAttribute("aria-label", ariaLabel);
+
+    var head = document.createElement("span");
+    head.className = "day-cell-head";
+    var num = document.createElement("span");
+    num.className = "day-number";
+    num.textContent = String(d.day);
+    head.appendChild(num);
+
+    var moon = document.createElement("span");
+    moon.className = "day-moon-glyph";
+    var moonTitle = paksha + " " + lunarDay;
+    if (hasIllum) moonTitle += " · " + d.illumination + "% illuminated";
+    moon.setAttribute("title", moonTitle);
+    var moonNode = createMoonSvgNode(d.moonSvg || "");
+    if (moonNode) moon.appendChild(moonNode);
+    head.appendChild(moon);
+
+    if (d.isToday) {
+      var todayMark = document.createElement("span");
+      todayMark.className = "day-today-mark";
+      todayMark.setAttribute("title", "Today");
+      head.appendChild(todayMark);
+    }
+    cell.appendChild(head);
+
+    var tithi = document.createElement("span");
+    tithi.className = "day-tithi";
+    var pakshaLabel = document.createElement("span");
+    pakshaLabel.className = "day-paksha";
+    pakshaLabel.textContent = paksha + " · ";
+    tithi.appendChild(pakshaLabel);
+    tithi.appendChild(document.createTextNode(lunarDay + (d.isAdhik ? " (Adhik)" : "")));
+    cell.appendChild(tithi);
+
+    var badges = document.createElement("span");
+    badges.className = "day-badges";
+    badges.setAttribute("aria-hidden", "true");
+    if (d.isAdhik) badges.appendChild(createBadgeDot("badge-dot is-adhik", "Adhik month"));
+    if (l.indexOf("purnima") !== -1 || l.indexOf("punim") !== -1) badges.appendChild(createBadgeDot("badge-dot is-purnima", "Purnima"));
+    else if (l.indexOf("amavasya") !== -1 || l.indexOf("mavas") !== -1) badges.appendChild(createBadgeDot("badge-dot is-amavasya", "Amavasya"));
+    if (d.panchak) badges.appendChild(createBadgeDot("badge-dot is-panchak", "Panchak"));
+    if (observance) badges.appendChild(createBadgeDot("badge-dot is-observance", observance));
+    cell.appendChild(badges);
+
+    if (observance) {
+      var event = document.createElement("span");
+      event.className = "day-event";
+      event.textContent = observance;
+      cell.appendChild(event);
+    }
+    return cell;
+  }
+
   function loadMonthData(year, month, selectedDateKey) {
     var url = "/api/calendar/month/" + month + "?year=" + year;
     fetch(url)
@@ -65,41 +177,25 @@ document.addEventListener("DOMContentLoaded", function () {
           facts.textContent = data.days.length + " days · " + obsCount + " observance" + (obsCount !== 1 ? "s" : "") + " noted";
         }
 
-        // 5. Rebuild Grid
+        // 5. Rebuild Grid with safe DOM nodes (no innerHTML)
         var grid = document.querySelector("[data-calendar-grid]");
         if (grid) {
           activeDaysByKey = Object.create(null);
           var firstWeekday = new Date(data.year, data.month - 1, 1).getDay();
-          var html = "";
+          var fragment = document.createDocumentFragment();
           for (var i = 0; i < firstWeekday; i++) {
-            html += '<div class="calendar-empty" aria-hidden="true"></div>';
+            var empty = document.createElement("div");
+            empty.className = "calendar-empty";
+            empty.setAttribute("aria-hidden", "true");
+            fragment.appendChild(empty);
           }
           var targetSelected = selectedDateKey || (data.year + "-" + String(data.month).padStart(2, "0") + "-01");
-          
           data.days.forEach(function (d) {
             activeDaysByKey[d.key] = d;
-            var isSel = d.key === targetSelected;
-            var p = (d.paksha || "").toLowerCase();
-            var l = (d.lunarDay || "").toLowerCase();
-            var cls = "day-cell";
-            if (d.isToday) cls += " is-today";
-            if (isSel) cls += " is-selected";
-            if (p.indexOf("shukla") !== -1) cls += " is-shukla";
-            else if (p.indexOf("krishna") !== -1) cls += " is-krishna";
-            if (l.indexOf("purnima") !== -1 || l.indexOf("punim") !== -1) cls += " is-purnima";
-            else if (l.indexOf("amavasya") !== -1 || l.indexOf("mavas") !== -1) cls += " is-amavasya";
-            if (d.observance) cls += " has-observance";
-
-            html += '<a class="' + cls + '" href="/calendar?year=' + data.year + '&month=' + data.month + '&date=' + d.key + '" data-day-key="' + d.key + '">';
-            html += '<span class="day-cell-head"><span class="day-number">' + d.day + '</span>';
-            html += '<span class="day-moon-glyph" title="' + d.paksha + ' ' + d.lunarDay + ' · ' + d.illumination + '% illuminated">' + (d.moonSvg || "") + '</span>';
-            if (d.isToday) html += '<span class="day-today-mark" title="Today"></span>';
-            html += '</span>';
-            html += '<span class="day-tithi"><span class="day-paksha">' + (d.paksha || "") + ' · </span>' + (d.lunarDay || "") + '</span>';
-            if (d.observance) html += '<span class="day-event">' + d.observance + '</span>';
-            html += '</a>';
+            fragment.appendChild(buildDayCell(d, data, targetSelected));
           });
-          grid.innerHTML = html;
+          grid.textContent = "";
+          grid.appendChild(fragment);
 
           // Select matching day details
           var selDayObj = data.days.find(function(d){ return d.key === targetSelected; }) || data.days[0];
@@ -258,8 +354,12 @@ document.addEventListener("DOMContentLoaded", function () {
     var dayCell = e.target.closest(".day-cell");
     if (dayCell) {
       e.preventDefault();
-      document.querySelectorAll(".day-cell.is-selected").forEach(function(c){ c.classList.remove("is-selected"); });
+      document.querySelectorAll(".day-cell.is-selected").forEach(function(c){
+        c.classList.remove("is-selected");
+        c.setAttribute("aria-pressed", "false");
+      });
       dayCell.classList.add("is-selected");
+      dayCell.setAttribute("aria-pressed", "true");
       var dObj = activeDaysByKey[dayCell.getAttribute("data-day-key")];
       var curY = parseInt(root.getAttribute("data-year"), 10);
       var curM = parseInt(root.getAttribute("data-month"), 10);
@@ -2819,7 +2919,8 @@ document.addEventListener("click", function (event) {
   function openSheet() {
     if (!mq.matches) return;
     closeHeaderPopovers();
-    lastFocus = document.activeElement;
+    lastFocus = document.activeElement && document.activeElement !== document.body
+      ? document.activeElement : trigger;
     sheet.classList.add('is-open');
     sheet.setAttribute('aria-hidden', 'false');
     if (scrim) scrim.classList.add('is-open');
@@ -2853,7 +2954,26 @@ document.addEventListener("click", function (event) {
     link.addEventListener('click', function () { closeSheet(false); });
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && sheet.classList.contains('is-open')) closeSheet();
+    if (!sheet.classList.contains('is-open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSheet();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var focusable = Array.prototype.slice.call(sheet.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !sheet.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
   });
   const onChange = function (event) { if (!event.matches) closeSheet(false); };
   if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);

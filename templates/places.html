@@ -65,9 +65,9 @@
           </div>
           {% endif %}
           <div class="place-card-links">
-            <a class="text-link" href="{{ place.map_url }}" target="_blank" rel="noreferrer">Find on map ↗</a>
+            <a class="text-link" href="{{ place.map_url }}" target="_blank" rel="noopener noreferrer">Find on map ↗</a>
             {% if place.sourceUrl %}
-            <a class="text-link" href="{{ place.sourceUrl }}" target="_blank" rel="noreferrer">Source: {{ place.source }} ↗</a>
+            <a class="text-link" href="{{ place.sourceUrl }}" target="_blank" rel="noopener noreferrer">Source: {{ place.source }} ↗</a>
             {% endif %}
             <a class="text-link" href="/suggest?target=places:{{ place.id }}">Suggest a correction</a>
           </div>

@@ -183,6 +183,7 @@ PAGE = """<!DOCTYPE html>
       --subtle: #7e8c82;
       --accent: #6fc39b;
       --accent-strong: #8ddbb4;
+      --on-accent: #06251b;
       --clay: #c98d63;
       --wash: rgba(201, 141, 99, 0.12);
       --shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
@@ -200,6 +201,7 @@ PAGE = """<!DOCTYPE html>
       --subtle: #6f7a70;
       --accent: #2f6f4f;
       --accent-strong: #1f5239;
+      --on-accent: #ffffff;
       --clay: #9a4a20;
       --wash: rgba(154, 74, 32, 0.08);
       --shadow: 0 16px 36px rgba(31, 35, 29, 0.10);
@@ -238,7 +240,7 @@ PAGE = """<!DOCTYPE html>
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
     .devlog-filter { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; transition: color 160ms ease, border-color 160ms ease, background 160ms ease; }
     .devlog-filter:hover { color: var(--ink); border-color: var(--accent); }
-    .devlog-filter.is-active, .devlog-filter[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .devlog-filter.is-active, .devlog-filter[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
     .devlog-weight-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; max-width: 100%; }
     .devlog-weight-label { color: var(--subtle); font-size: 9.5px; font-weight: 750; letter-spacing: 0.11em; text-transform: uppercase; }
     .devlog-tier-filters { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }

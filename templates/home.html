@@ -39,6 +39,7 @@
             <a class="button button-soft" href="/stories#interviews">Hear the interviews</a>
           </div>
           <a class="home-contribute-link" href="/contribute">Have a family story? Share it <span aria-hidden="true">→</span></a>
+          <a class="home-contribute-pill" href="/contribute">Share a family story or memory <span aria-hidden="true">→</span></a>
         </div>
 
         <figure class="hero-hook">
@@ -46,6 +47,25 @@
         </figure>
       </div>
     </section>
+
+    <nav class="home-quick-grid" aria-label="Quick access">
+      <a class="home-quick-card" href="/stories#interviews">
+        <strong>Memories</strong>
+        <span>{{ counts.interviews }} oral {{ 'history' if counts.interviews == 1 else 'histories' }}</span>
+      </a>
+      <a class="home-quick-card home-quick-card-contribute" href="/contribute">
+        <strong>Contribute</strong>
+        <span>Add a story or photo</span>
+      </a>
+      <a class="home-quick-card" href="/community">
+        <strong>Community</strong>
+        <span>Notes &amp; discussions</span>
+      </a>
+      <a class="home-quick-card" href="/stories#rajatarangini-collection">
+        <strong>Chronicles</strong>
+        <span>{{ counts.chronicle }} chronicle {{ 'tale' if counts.chronicle == 1 else 'tales' }}</span>
+      </a>
+    </nav>
 
     <!-- THIS WEEK — a dated edition, so the page is different when you return -->
     {% if weekly %}

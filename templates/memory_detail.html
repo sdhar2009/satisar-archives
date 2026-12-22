@@ -102,7 +102,7 @@
           {% if memory.photo_url %}
           <figure class="archive-plate memory-feature-plate memory-photo-frame">
             <button type="button" class="archive-plate-zoom" data-plate-zoom aria-label="Inspect photograph larger">
-              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" decoding="async" data-memory-photo />
+              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" width="1200" height="900" decoding="async" data-memory-photo />
               <span class="archive-plate-hint" aria-hidden="true">Click to enlarge</span>
             </button>
             {% if memory.photo_caption %}
@@ -112,7 +112,7 @@
             {% endif %}
             <dialog class="archive-plate-dialog" data-plate-dialog aria-label="{{ memory.title }} photograph">
               <div class="archive-plate-dialog-inner">
-                <img class="archive-plate-dialog-img" src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" />
+                <img class="archive-plate-dialog-img" src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" width="1200" height="900" loading="lazy" decoding="async" />
                 <div class="archive-plate-dialog-caption">
                   {% if memory.photo_caption %}<p>{{ memory.photo_caption }}</p>{% endif %}
                 </div>

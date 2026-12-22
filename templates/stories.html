@@ -5,6 +5,23 @@
 {% block og_title %}Kashmiri Stories, Folktales & Interviews · Satisar Archives{% endblock %}
 {% block og_description %}Read Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews, each edited and reviewed before publication.{% endblock %}
 
+{% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Kashmiri Stories, Folktales & Interviews",
+  "description": "Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews from Satisar Archives.",
+  "url": {{ (base_url ~ '/stories') | tojson }},
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Satisar Archives",
+    "url": {{ base_url | tojson }}
+  }
+}
+</script>
+{% endblock %}
+
 {% block body %}
 <div class="site-page stories-page">
   <main>
@@ -38,7 +55,7 @@
 
       {# Collection tabs sit at the top, directly above the shelf they switch #}
       <nav class="stories-jump" role="tablist" aria-label="Stories collections" data-story-tabs>
-        <button type="button" role="tab" id="tab-interviews" aria-controls="interviews" aria-selected="true" data-story-tab="interviews"><span>01</span> Interviews <b>{{ interview_memories|length }}</b></button>
+        <button type="button" role="tab" id="tab-interviews" aria-controls="interviews" aria-selected="true" data-story-tab="interviews"><span>01</span> Memories <b>{{ interview_memories|length }}</b></button>
         <button type="button" role="tab" id="tab-chronicle" aria-controls="rajatarangini-collection" aria-selected="false" data-story-tab="rajatarangini-collection" tabindex="-1"><span>02</span> Rajatarangini <b>{{ rajatarangini_stories|length }}</b></button>
         <button type="button" role="tab" id="tab-recorded" aria-controls="recorded-archive" aria-selected="false" data-story-tab="recorded-archive" tabindex="-1"><span>03</span> Folktales <b>{{ recorded_stories|length }}</b></button>
       </nav>
@@ -80,6 +97,9 @@
           </article>
           {% endfor %}
         </div>
+        <p class="stories-interviews-contribute">
+          <a href="/contribute">Have a memory to add? Contribute <span aria-hidden="true">→</span></a>
+        </p>
       </section>
 
       {# 02 — Rajatarangini #}
@@ -100,7 +120,7 @@
             {% if tale.image %}
             <figure class="story-card-thumb">
               <div class="story-card-thumb-frame">
-                <img src="{{ tale.image }}" alt="{{ tale.image_alt }}" loading="lazy" decoding="async" />
+                <img src="{{ tale.image }}" alt="{{ tale.image_alt }}" width="{{ tale.image_width }}" height="{{ tale.image_height }}" loading="lazy" decoding="async" />
               </div>
               <figcaption class="story-card-thumb-caption">
                 <span>{{ tale.image_caption }}</span>

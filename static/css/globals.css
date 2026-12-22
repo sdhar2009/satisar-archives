@@ -3728,7 +3728,7 @@ html:is(.theme-switching).theme-switching *::after {
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-gold, #d97706) 12%, var(--surface-card, #17181c));
   border: 1px solid color-mix(in srgb, var(--color-gold, #d97706) 30%, transparent);
-  color: var(--color-gold, #f59e0b);
+  color: var(--accent-saffron, #8f610a);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -3739,7 +3739,7 @@ html:is(.theme-switching).theme-switching *::after {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-gold, #f59e0b);
+  color: var(--accent-saffron, #8f610a);
   font-weight: 600;
 }
 
@@ -3979,19 +3979,19 @@ html:is(.theme-switching).theme-switching *::after {
 
 /* Shukla (Waxing) Lunar Glow */
 .is-shukla .moon-svg {
-  color: var(--color-gold, #f59e0b);
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-gold, #f59e0b) 45%, transparent));
+  color: var(--accent-saffron, #8f610a);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-saffron, #8f610a) 45%, transparent));
 }
 
 /* Krishna (Waning) Lunar Glow */
 .is-krishna .moon-svg {
-  color: color-mix(in srgb, #94a3b8 75%, var(--text-muted));
+  color: var(--subtle);
 }
 
 /* Purnima Full Radiance */
 .is-purnima .moon-svg {
-  color: #fbbf24;
-  filter: drop-shadow(0 0 6px #f59e0b);
+  color: var(--accent-saffron, #8f610a);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-saffron, #8f610a) 55%, transparent));
 }
 
 /* Amavasya Subtle Obsidian Ring */
@@ -4017,7 +4017,7 @@ html:is(.theme-switching).theme-switching *::after {
 
 .year-select-dropdown:focus {
   outline: none;
-  color: var(--color-gold, #f59e0b);
+  color: var(--accent-saffron, #8f610a);
 }
 
 .year-select-dropdown option {
@@ -4124,7 +4124,7 @@ html:is(.theme-switching).theme-switching *::after {
 
 .year-select-dropdown:focus {
   outline: none;
-  color: var(--color-gold, #f59e0b);
+  color: var(--accent-saffron, #8f610a);
 }
 
 .year-select-dropdown option {
@@ -4311,17 +4311,17 @@ html:is(.theme-switching).theme-switching *::after {
 }
 
 .is-shukla .moon-svg, .phase-waxing {
-  color: var(--color-gold, #f59e0b);
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-gold, #f59e0b) 50%, transparent));
+  color: var(--accent-saffron, #8f610a);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-saffron, #8f610a) 50%, transparent));
 }
 
 .is-krishna .moon-svg, .phase-waning {
-  color: #94a3b8;
+  color: var(--subtle);
 }
 
 .is-purnima .moon-svg, .phase-purnima {
-  color: #fbbf24;
-  filter: drop-shadow(0 0 7px #f59e0b);
+  color: var(--accent-saffron, #8f610a);
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent-saffron, #8f610a) 55%, transparent));
 }
 
 .is-amavasya .moon-svg .moon-rim, .phase-amavasya .moon-rim {
@@ -4489,7 +4489,7 @@ html:is(.theme-switching).theme-switching *::after {
 
 .gregorian-date-input:focus {
   outline: none;
-  border-color: var(--color-gold, #f59e0b);
+  border-color: var(--accent-saffron, #8f610a);
 }
 
 .finder-btn {
@@ -6915,6 +6915,9 @@ textarea, select { font-size: 13.5px; }
   left: -9999px;
   top: 0;
   z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 0 0 12px 0;
   background: var(--accent-primary);
@@ -7091,7 +7094,139 @@ textarea, select { font-size: 13.5px; }
   }
 }
 
-/* ---------- Provenance: how an entry was made ---------- */
+  }
+}
+
+/* ---------- Mobile calendar polish: calmer month header, softer pill, lighter cells ---------- */
+@media (max-width: 768px) {
+  [data-panel-year] {
+    margin-top: 15px;
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .month-heading-group h2 {
+    font-size: 1.55rem;
+    letter-spacing: -.02em;
+  }
+  .month-loc-tag {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .month-nav-controls {
+    gap: 10px;
+  }
+  .icon-button,
+  .today-button {
+    width: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .today-button {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .calendar-panel {
+    padding: 16px 12px 12px;
+    gap: 10px;
+  }
+  .month-label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .month-heading-group {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .month-facts {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: var(--subtle);
+  }
+  .calendar-legend {
+    margin-top: 14px;
+    gap: 8px 14px;
+    font-size: 10.5px;
+  }
+  .weekdays { margin-top: 6px; }
+  .calendar-grid { margin-top: 6px; }
+}
+
+@media (max-width: 640px) {
+  .calendar-panel {
+    padding: 12px 6px 10px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+  .month-heading-group h2 { font-size: 1.35rem; }
+  .month-facts { font-size: 10.5px; margin: 2px 0 0; }
+  .calendar-legend { margin-top: 14px; }
+  .weekdays { margin-top: 4px; gap: 3px; font-size: 8.5px; letter-spacing: .04em; }
+  .weekdays span { padding: 4px 0; }
+  .calendar-grid { margin-top: 4px; gap: 5px; }
+  .calendar-empty { min-height: 46px; }
+  .day-cell {
+    min-height: 46px;
+    padding: 5px 4px 4px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: none;
+    transition: border-color 140ms, background 140ms;
+  }
+  .day-cell.is-shukla {
+    background: color-mix(in srgb, var(--surface-green) 12%, var(--surface));
+    border-color: color-mix(in srgb, var(--accent) 22%, var(--line));
+  }
+  .day-cell.is-krishna {
+    background: color-mix(in srgb, var(--surface-soft) 8%, var(--surface));
+    border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .day-cell.is-purnima,
+  .day-cell.is-amavasya,
+  .day-cell.is-panchak,
+  .day-cell.has-observance {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+  .day-cell.is-today {
+    border-color: var(--clay);
+    background: var(--surface);
+  }
+  .day-cell.is-today .day-number { color: var(--clay); }
+  .day-cell.is-selected {
+    background: var(--surface-green);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .day-cell-head {
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+  }
+  .day-number { font-size: 13px; font-weight: 700; }
+  .day-tithi { display: none; }
+  .day-paksha { display: none; }
+  .day-moon-glyph,
+  .day-today-mark,
+  .day-event { display: none; }
+  .day-badges {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 3px;
+    margin-top: 2px;
+  }
+  .badge-dot { width: 4px; height: 4px; }
+}
+
+@media (max-width: 640px) {
+  .detail-date { font-size: clamp(1.35rem, 5.5vw, 1.75rem); }
+}
+
+/* ---------- Provenance: how an entry was made ---------- *//* ---------- Provenance: how an entry was made ---------- */
 .provenance-card {
   margin: 18px 0 4px;
   padding: 16px 18px;
@@ -11480,7 +11615,7 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
 .devlog-filter[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--text-on-accent);
 }
 .devlog-weight-row {
   display: flex;
@@ -12433,6 +12568,11 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
 .song-mobile-tools-toggle { display: none; }
 .song-rail-more { display: contents; }
 
+/* Mobile-only home quick access and Stories prompt. */
+.home-contribute-pill,
+.home-quick-grid,
+.stories-interviews-contribute { display: none; }
+
 @media (max-width: 768px) {
   /* /profile: tighter steps, comfortable touch targets, no clipped placeholder. */
   .reg-step { gap: 12px; }
@@ -12470,7 +12610,79 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
   }
   .hero-split .button-row { margin-top: 12px; gap: 8px; }
   .hero-split .button-row .button { min-height: 44px; padding: 0 14px; font-size: 12.5px; }
-  .home-contribute-link { margin-top: 8px; min-height: 34px; font-size: 12px; }
+  .home-contribute-link { display: none; }
+  .home-contribute-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 6px 16px;
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+  .home-contribute-pill:hover,
+  .home-contribute-pill:focus-visible {
+    border-color: var(--accent);
+    background: var(--surface-green);
+  }
+  .home-contribute-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .home-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 16px 4px;
+  }
+  .home-quick-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 72px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .home-quick-card strong {
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .home-quick-card span {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .home-quick-card:hover,
+  .home-quick-card:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: var(--surface-green);
+  }
+  .home-quick-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .home-quick-card-contribute {
+    border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
+    background: color-mix(in srgb, var(--surface-green) 72%, var(--surface));
+  }
+  .home-quick-card-contribute strong { color: var(--accent); }
   .profile-emerald .guest-card { margin-top: 6px; }
   .profile-emerald .profile-guest-main { padding-top: 4px; }
   .profile-emerald .auth-split-layout { margin-top: 4px; padding-top: 0; }
@@ -12644,6 +12856,96 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
 
   .story-card-source { font-size: 10.5px; }
   .stories-counts { margin-top: 10px; }
+
+  /* Stories: Memories label and a quiet contribute prompt under the list. */
+  .stories-jump button { white-space: nowrap; }
+  .stories-interviews-contribute {
+    display: flex;
+    margin: 18px 0 28px;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    scroll-margin-bottom: calc(var(--mobile-tabbar-h) + env(safe-area-inset-bottom, 0px) + 34px);
+  }
+  .stories-interviews-contribute a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .stories-interviews-contribute a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .stories-interviews-contribute a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* More sheet: three promoted destinations above the secondary groups. */
+  .more-sheet-primary { padding: 2px 0 2px; }
+  .more-sheet-primary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .more-sheet-primary-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    min-height: 62px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .more-sheet-primary-contribute {
+    grid-column: 1 / -1;
+    min-height: 64px;
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+    background: color-mix(in srgb, var(--surface-green) 74%, var(--surface));
+  }
+  .more-sheet-primary-link:hover,
+  .more-sheet-primary-link:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: var(--surface-green);
+  }
+  .more-sheet-primary-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .more-sheet-primary-link[aria-current="page"] {
+    border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+    background: var(--surface-green);
+  }
+  .more-sheet-primary-copy { display: grid; gap: 3px; min-width: 0; }
+  .more-sheet-primary-copy strong {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .more-sheet-primary-contribute strong { color: var(--accent); }
+  .more-sheet-primary-copy span {
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .more-sheet-primary-arrow { flex: 0 0 auto; color: var(--accent); font-size: 14px; }
+
+  /* Remaining phone controls: keep standalone actions at a 44px hit floor. */
+  .feed-topic-pill { min-height: 44px; padding-block: 10px; }
+  .ritual-suggest,
+  .living-record-link,
+  .contribute-guidelines-link,
+  .glossary-inline-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .share-day-button { min-height: 44px; }
+  .attribution-note .text-link { min-width: 44px; justify-content: center; }
+  .archive-plate-dialog-close { min-height: 44px; }
+  .photo-lightbox-close { width: 44px; height: 44px; }
 }
 
 @media (max-width: 400px) {

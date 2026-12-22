@@ -59,8 +59,8 @@
       <div class="share-menu" data-share-options hidden>
         <button type="button" data-share="native" hidden><span class="icon-inline" data-icon="share"></span> Share…</button>
         <button type="button" data-share="copy"><span class="icon-inline" data-icon="link"></span> Copy link</button>
-        <a href="https://wa.me/?text={{ (engagement.title ~ " — " ~ base_url ~ engagement.href) | urlencode }}" target="_blank" rel="noreferrer" data-share="whatsapp"><span class="icon-inline" data-icon="whatsapp"></span> WhatsApp</a>
-        <a href="https://twitter.com/intent/tweet?text={{ engagement.title | urlencode }}&url={{ (base_url ~ engagement.href) | urlencode }}" target="_blank" rel="noreferrer" data-share="x"><span class="icon-inline" data-icon="x"></span> Post on X</a>
+        <a href="https://wa.me/?text={{ (engagement.title ~ " — " ~ base_url ~ engagement.href) | urlencode }}" target="_blank" rel="noopener noreferrer" data-share="whatsapp"><span class="icon-inline" data-icon="whatsapp"></span> WhatsApp</a>
+        <a href="https://twitter.com/intent/tweet?text={{ engagement.title | urlencode }}&url={{ (base_url ~ engagement.href) | urlencode }}" target="_blank" rel="noopener noreferrer" data-share="x"><span class="icon-inline" data-icon="x"></span> Post on X</a>
         <a href="mailto:?subject={{ engagement.title | urlencode }}&body={{ (base_url ~ engagement.href) | urlencode }}" data-share="email"><span class="icon-inline" data-icon="mail"></span> Email</a>
       </div>
     </div>

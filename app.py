@@ -111,7 +111,8 @@ ARCHIVE_FOLKTALE_REDIRECTS = {
     for story in RECORDED_ARCHIVE_STORIES
     if story.get("full_slug")
 }
-COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/api/health/panchang")
+LIVENESS_PATH = "/livez"
+COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/api/health/panchang", LIVENESS_PATH)
 
 
 def _archive_story_href(story_id):
@@ -346,8 +347,8 @@ def _env_flag(name, default=False):
 
 # Debug mode is OFF unless FLASK_DEBUG is set — never enable it in production.
 FLASK_DEBUG = _env_flag("FLASK_DEBUG", False)
-LOCAL_BASE_URL = "http://127.0.0.1:5000"
-PRODUCTION_SITEMAP_URL = "https://satisar-archives.onrender.com/sitemap.xml"
+PRODUCTION_BASE_URL = "https://satisar-archives.onrender.com"
+PRODUCTION_SITEMAP_URL = f"{PRODUCTION_BASE_URL}/sitemap.xml"
 _base_url_warned = False
 _base_url_scheme_warned = False
 
@@ -355,9 +356,9 @@ _base_url_scheme_warned = False
 def _base_url():
     """Public base URL for share links, Open Graph tags and emails.
 
-    Set BASE_URL in the environment for any non-local deployment. Without it we
-    fall back to localhost so local development keeps working, but we warn once
-    so production links never silently point at 127.0.0.1.
+    Set BASE_URL in the environment for a custom domain. Without it we use the
+    canonical Render URL so public links, Open Graph tags and emails never
+    point at localhost or 127.0.0.1.
     """
     global _base_url_warned, _base_url_scheme_warned
     configured = (os.environ.get("BASE_URL") or os.environ.get("SITE_URL") or "").strip().rstrip("/")
@@ -373,16 +374,19 @@ def _base_url():
             root = (request.url_root or "").strip().rstrip("/")
         except Exception:
             root = ""
-        if root and not root.startswith(("http://127.0.0.1", "http://localhost")):
-            return root
+        if root:
+            host = (urllib.parse.urlsplit(root).hostname or "").lower()
+            if (host and host not in ("localhost", "127.0.0.1", "::1")
+                    and root.startswith("https://")):
+                return root
     if not FLASK_DEBUG and not _base_url_warned:
         _base_url_warned = True
         app.logger.warning(
             "BASE_URL is not set - generated links fall back to %s. "
-            "Set BASE_URL to the public site URL before deploying.",
-            LOCAL_BASE_URL,
+            "Set BASE_URL only if the canonical host changes.",
+            PRODUCTION_BASE_URL,
         )
-    return LOCAL_BASE_URL
+    return PRODUCTION_BASE_URL
 
 
 def _cookie_secure():
@@ -562,6 +566,9 @@ PRIVATE_PAGE_PREFIXES = (
     "/auth",
     "/rooms",
     "/u/",
+    "/api/auth",
+    "/api/profile",
+    "/api/notifications",
 )
 # Public, read-only JSON that a reader may request repeatedly.
 API_CACHEABLE_PREFIXES = ("/api/calendar/", "/api/folktales", "/api/glossary")
@@ -667,16 +674,27 @@ def _compress_response(response):
     return response
 
 
+def _json_payload():
+    """The JSON body when it is a dict; malformed or very deep JSON becomes None."""
+    try:
+        data = request.get_json(silent=True)
+    except (ValueError, RecursionError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _json_dict():
+    return _json_payload() or {}
+
+
 def _csrf_supplied():
     header = request.headers.get(CSRF_HEADER)
     if header:
         return header
     content_type = (request.content_type or "").lower()
     if "application/json" in content_type:
-        data = request.get_json(silent=True)
-        if isinstance(data, dict):
-            return data.get(CSRF_FORM_FIELD)
-        return None
+        data = _json_payload()
+        return data.get(CSRF_FORM_FIELD) if data else None
     return request.form.get(CSRF_FORM_FIELD)
 
 
@@ -2421,7 +2439,7 @@ def _trending(limit=3):
 @app.before_request
 def _remember_visitor():
     g.new_visitor = None
-    if request.path in (HEALTH_PATH, PANCHANG_HEALTH_PATH):
+    if request.path in (HEALTH_PATH, PANCHANG_HEALTH_PATH, LIVENESS_PATH):
         return
     # Static files need no cookie. Signing one for every css/js/image request
     # was pure waste on an already slow page load.
@@ -2720,6 +2738,15 @@ if not FLASK_DEBUG:
         if _wants_json():
             return jsonify({"error": "Something went wrong on our side."}), 500
         return render_template("500.html", active_path=""), 500
+
+
+@app.get(LIVENESS_PATH)
+def livez():
+    """Fast process-liveness probe for a host or load balancer; no DB work."""
+    return "ok\n", 200, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+    }
 
 
 @app.get(HEALTH_PATH)
@@ -3116,7 +3143,7 @@ def folktales_api():
 
 @app.post("/api/story-favorites/<collection>/<slug>")
 def story_favorite_toggle(collection, slug):
-    body = request.get_json(silent=True) or {}
+    body = _json_dict()
     saved = body.get("saved")
     if not isinstance(saved, bool):
         return jsonify({"error": "Choose whether to save or remove this story."}), 400
@@ -3170,7 +3197,7 @@ def story_like_toggle(collection, slug):
     route they arrived from. CSRF is enforced globally; a burst of taps is
     rate-limited per member.
     """
-    payload = request.get_json(silent=True) or {}
+    payload = _json_dict()
     liked = payload.get("liked", request.form.get("liked"))
     if isinstance(liked, str):
         liked = liked.strip().lower() in ("1", "true", "yes", "on")
@@ -3224,8 +3251,8 @@ def story_like_toggle(collection, slug):
 def story_comment_create(collection, slug):
     """A member's reflection below a story, escaped on the way in and out."""
     wants_json = _wants_json() or request.headers.get("X-Requested-With") == "fetch"
-    payload = request.get_json(silent=True) or {}
-    body = " ".join(str(payload.get("body") or request.form.get("body") or "").split())
+    payload = _json_dict()
+    body = " ".join((_text(payload.get("body")) or _text(request.form.get("body"))).split())
     conn = _connect_community()
     try:
         info = _story_lookup(conn, collection, slug)
@@ -3924,10 +3951,12 @@ def _get_story_or_none(slug):
 def story_reaction(slug):
     if not _get_story_or_none(slug):
         return jsonify({"error": "Story not found."}), 404
-    kind = (request.get_json(silent=True) or {}).get("kind")
+    kind = _text(_json_dict().get("kind"))
     if kind not in REACTION_KINDS:
         return jsonify({"error": "Unknown reaction."}), 400
     visitor = _visitor_id()
+    if _rate_limited(f"story-reaction:{visitor}", 60, 600):
+        return jsonify({"error": "That is a lot of reactions \u2014 give it a moment."}), 429
     conn = _connect_community()
     try:
         existing = conn.execute(
@@ -3985,9 +4014,12 @@ def story_view(slug):
 def story_share(slug):
     if not _get_story_or_none(slug):
         return jsonify({"error": "Story not found."}), 404
-    channel = (request.get_json(silent=True) or {}).get("channel")
+    channel = _text(_json_dict().get("channel"))
     if channel not in SHARE_CHANNELS:
         return jsonify({"error": "Unknown share channel."}), 400
+    visitor = _visitor_id()
+    if _rate_limited(f"story-share:{visitor}", 30, 600):
+        return jsonify({"error": "That is a lot of shares \u2014 give it a moment."}), 429
     conn = _connect_community()
     try:
         conn.execute("insert into shares (slug, channel) values (?,?)", (slug, channel))
@@ -4016,27 +4048,22 @@ def comments_list(slug):
     return jsonify({"ok": True, "comments": [dict(r) for r in rows]})
 
 
-_comment_log = defaultdict(deque)
-
-
 @app.post("/api/stories/<slug>/comments")
 def comment_create(slug):
     if not _get_story_or_none(slug):
         return jsonify({"error": "Story not found."}), 404
-    body_json = request.get_json(silent=True) or {}
-    name = (body_json.get("authorName") or "").strip()
-    body = (body_json.get("body") or "").strip()
+    body_json = _json_dict()
+    name = _text(body_json.get("authorName"))
+    body = _text(body_json.get("body"))
 
     visitor = _visitor_id()
-    now = time.time()
-    recent = [t for t in _comment_log[visitor] if now - t < 600]
-    if len(recent) >= 5:
-        return jsonify({"error": "You're commenting quickly — please pause a moment."}), 429
 
     if not 2 <= len(name) <= 40:
         return jsonify({"error": "Please use a name between 2 and 40 characters."}), 400
     if not 2 <= len(body) <= 1200:
         return jsonify({"error": "Comments should be between 2 and 1,200 characters."}), 400
+    if _rate_limited(f"story-comment-guest:{visitor}", 5, 600):
+        return jsonify({"error": "You're commenting quickly \u2014 please pause a moment."}), 429
 
     conn = _connect_community()
     try:
@@ -4065,13 +4092,12 @@ def comment_create(slug):
         ).fetchone()["n"]
     finally:
         conn.close()
-    _comment_log[visitor].append(now)
     return jsonify({"ok": True, "comment": comment, "total": total}), 201
 
 
 @app.post("/api/subscribe")
 def subscribe():
-    email = ((request.get_json(silent=True) or {}).get("email") or "").strip()
+    email = _text(_json_dict().get("email"))
     if len(email) > 254 or not EMAIL_RE.match(email):
         return jsonify({"error": "Please enter a valid email address."}), 400
     if _rate_limited(f"subscribe:{_client_ip()}", SUBSCRIBE_RATE_LIMIT, 3600):
@@ -4917,8 +4943,8 @@ def profile_privacy_toggle():
                 "needProfile": True,
                 "signIn": url_for("profile_page"),
             }), 403
-        payload = request.get_json(silent=True) or {}
-        name = (payload.get("field") or "").strip()
+        payload = _json_dict()
+        name = _text(payload.get("field"))
         if name not in PRIVACY_TOGGLE_FIELDS:
             return jsonify({
                 "ok": False,
@@ -5087,8 +5113,8 @@ def profile_saved_remove():
 @app.post("/api/profile/dates")
 def personal_date_create():
     visitor = _visitor_id()
-    body = request.get_json(silent=True) or {}
-    title = (body.get("title") or "").strip()
+    body = _json_dict()
+    title = _text(body.get("title"))
     month, day = body.get("month"), body.get("day")
     year = body.get("year")
     try:
@@ -5108,6 +5134,10 @@ def personal_date_create():
                 raise ValueError
         except (TypeError, ValueError):
             return jsonify({"error": "Year should be a number like 1948."}), 400
+    try:
+        days_before = max(0, min(30, int(body.get("days_before", 1) or 1)))
+    except (TypeError, ValueError):
+        days_before = 1
     conn = _connect_community()
     try:
         if _get_profile(conn, visitor) is None:
@@ -5119,9 +5149,9 @@ def personal_date_create():
                values (?,?,?,?,?,?,?,?,?,?)""",
             (
                 uuid.uuid4().hex, owner, title, month, day, year_val,
-                (body.get("notes") or "").strip()[:300] or None,
+                _text(body.get("notes"))[:300] or None,
                 1 if body.get("remind", True) else 0,
-                max(0, min(30, int(body.get("days_before", 1) or 1))),
+                days_before,
                 1 if body.get("is_public") else 0,
             ),
         )
@@ -6624,9 +6654,9 @@ def _consume_registration_code(conn, email, code):
 def auth_send_code():
     """Email a 6-digit registration code. No profile row exists until the
     visitor proves they own this address (POST /profile consumes the code)."""
-    body = request.get_json(silent=True) or {}
-    action = (body.get("action") or "register").strip().lower()
-    email = (body.get("email") or "").strip().lower()
+    body = _json_dict()
+    action = _text(body.get("action")).lower() or "register"
+    email = _text(body.get("email")).lower()
     if action != "register":
         return jsonify({"error": "That verification action is not supported."}), 400
     if len(email) > 254 or not EMAIL_RE.match(email):
@@ -6704,9 +6734,9 @@ def auth_send_code():
 def auth_verify_code():
     """Check a registration code without burning it, so the form can confirm
     ownership before it is submitted. POST /profile checks it again."""
-    body = request.get_json(silent=True) or {}
-    email = (body.get("email") or "").strip().lower()
-    code = (body.get("code") or "").strip()
+    body = _json_dict()
+    email = _text(body.get("email")).lower()
+    code = _text(body.get("code"))
     if not email or not re.fullmatch(r"\d{6}", code):
         return jsonify({"error": "Enter the 6-digit code from your email."}), 400
     ip = _client_ip()
@@ -6746,8 +6776,8 @@ def auth_verify_code():
 
 @app.post("/api/auth/request-code")
 def auth_request_code():
-    body = request.get_json(silent=True) or {}
-    identifier = (body.get("identifier") or body.get("email") or "").strip()
+    body = _json_dict()
+    identifier = _text(body.get("identifier")) or _text(body.get("email"))
     if not identifier:
         return jsonify({"error": "Enter your handle, email, or phone number."}), 400
     ip = _client_ip()
@@ -6812,7 +6842,7 @@ PASSWORD_DUMMY_HASH = generate_password_hash("not-a-real-account-password")
 
 @app.post("/api/auth/password-login")
 def auth_password_login():
-    body = request.get_json(silent=True) or {}
+    body = _json_dict()
     raw_handle = body.get("handle")
     raw_password = body.get("password")
     handle = _handle_slug(raw_handle) if isinstance(raw_handle, str) else ""
@@ -6866,7 +6896,7 @@ def auth_password_login():
 
 @app.post("/api/auth/password/set")
 def auth_password_set():
-    body = request.get_json(silent=True) or {}
+    body = _json_dict()
     raw_new_password = body.get("new_password")
     raw_current_password = body.get("current_password")
     new_password = raw_new_password if isinstance(raw_new_password, str) else ""
@@ -6903,9 +6933,9 @@ def auth_password_set():
 
 @app.post("/api/auth/verify")
 def auth_verify():
-    body = request.get_json(silent=True) or {}
-    email = (body.get("email") or "").strip().lower()
-    code = (body.get("code") or "").strip()
+    body = _json_dict()
+    email = _text(body.get("email")).lower()
+    code = _text(body.get("code"))
     if not email or not re.fullmatch(r"\d{6}", code):
         return jsonify({"error": "Enter the 6-digit code from your email."}), 400
     ip = _client_ip()
@@ -8609,7 +8639,7 @@ def contributions_api():
         document = request.files.get("document")
         contribution_photo = request.files.get("photo")
     else:
-        body = request.get_json(silent=True)
+        body = _json_payload()
         document = None
         contribution_photo = None
     if not isinstance(body, dict):
@@ -8917,7 +8947,7 @@ def suggest_correction():
     if request.method == "POST":
         sent = False
         if request.is_json:
-            body = request.get_json(silent=True)
+            body = _json_payload()
             if not isinstance(body, dict):
                 body = {}
         else:
@@ -9755,9 +9785,9 @@ def _sitemap_entries():
         # a sitemap should name, so the shelf itself is listed instead.
         ("/calendar", "0.9", "weekly"),
         ("/stories", "0.8", "weekly"),
+        ("/memories", "0.7", "weekly"),
         ("/festivals", "0.8", "weekly"),
-        # /interviews and /memories are 302s into /stories#interviews; only the
-        # real page is listed.
+        # /interviews is a 302 into /stories#interviews; only the real page is listed.
         ("/places", "0.7", "monthly"),
         ("/culture", "0.7", "monthly"),
         ("/community", "0.7", "daily"),

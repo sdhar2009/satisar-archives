@@ -1,5 +1,56 @@
 [
   {
+    "id": "2026-12-22-mobile-accessibility-contrast-layout",
+    "date": "2026-12-22",
+    "title": "Refining mobile hierarchy, accessibility and layout stability",
+    "category": "Frontend",
+    "tier": "moderate",
+    "trigger": "The mobile Home page needed a larger Contribute entry point and a clearer 2x2 quick grid, the More sheet promoted cards needed a reliable focus trap, /stories Memories alignment needed bottom-bar clearance, and contrast, touch targets, calendar labels, dialog ARIA and image dimensions needed a pass in both Prakasha and Vimarsha themes. The calendar AJAX renderer still assembled observance data into innerHTML.",
+    "fix": "Added a 44px Home Contribute pill and 2x2 quick-access grid, promoted Contribute, Memories and Community cards in the More sheet with a focus trap and restored focus, aligned the /stories Memories pill and bottom clearance, fixed WCAG AA contrast on the saffron crest, moon-phase SVGs and focus rings, enforced a 44px touch-target floor, wired calendar label and dialog ARIA, and added explicit image width/height plus lazy/async metadata to reduce layout shift. Rebuilt the calendar month grid with document.createElement, textContent and safe SVG node import instead of innerHTML, preserving classes, attributes, links and click behaviour.",
+    "plain_trigger": "Phone navigation worked, but a few controls were still too small or hard to see, calendar month changes rewrote raw HTML, and images could shift the page while loading.",
+    "plain_fix": "Made the main mobile actions easier to tap, improved contrast and keyboard focus in both themes, rebuilt calendar month rendering with safe DOM nodes, and set image dimensions so pages settle without jumping.",
+    "commits": []
+  },
+  {
+    "id": "2026-12-22-mobile-nav-polish",
+    "date": "2026-12-22",
+    "title": "Polishing mobile /calendar breathing room and /community bottom card alignment",
+    "category": "Frontend",
+    "tier": "standard",
+    "trigger": "After the mobile navigation and accessibility pass, the calendar month still sat too close to the sticky header on phones, the month header looked pinched, per-cell tithi labels fought the narrow 7-column grid, and the community rail's People to connect with card did not sit on the same baseline as the No posts yet card above it. The selected-date heading also risked an awkward single-word wrap on small screens.",
+    "fix": "On <= 768px, gave the calendar pill a little top room and a softer shadow, split the month header into a December row and a compact 2026 \u00b7 Srinagar \u00b7 31 days \u00b7 4 observances noted row with >= 44px Today controls, relaxed the calendar card padding and spacing above it, and on <= 640px removed the truncated tithi labels from the cells while keeping full date and tithi in each day button's aria-label, replacing heavy per-cell outlines with subtle hairlines and whisper-light paksha tints that leave the crisp emerald border for the selected date, with a 5-6px grid gap, 46-48px cells, a single centered row of indicator dots and 14px spacing above the legend. On /community <= 768px, matched the People to connect with card to the No posts yet card in radius, thin border, surface token, soft shadow and exact horizontal edges, added 14-16px of gap between them, kept bottom-bar clearance, and kept Search people -> at >= 44px. Updated the 2026-12-22 devlog entry and synced docs/devlog-standalone.html.",
+    "plain_trigger": "On phones the calendar felt crowded against the top and the month head was cramped, and the community sidebar's people card did not line up cleanly with the empty-state card above it.",
+    "plain_fix": "Gave the calendar a little more room and a cleaner two-line month head on phones, softened the grid lines and hid the truncated tithi labels while keeping the full date and tithi for screen readers, and made the two community cards sit on the same alignment and gap.",
+    "commits": []
+  },
+  {
+    "id": "2026-12-22-launch-hygiene-security-reliability",
+    "date": "2026-12-22",
+    "title": "Hardening launch metadata, recovery pages, payload guards and Render health checks",
+    "category": "Backend",
+    "tier": "moderate",
+    "trigger": "Before launch, canonical metadata and crawl files still needed the Render host everywhere, /stories lacked CollectionPage structured data, error pages were uneven, malformed JSON could reach 500 handlers, private APIs and interaction endpoints lacked consistent cache and rate-limit guards, external links needed consistent rel attributes and Render needed a fast liveness probe.",
+    "fix": "Standardised canonical and Open Graph URLs on https://satisar-archives.onrender.com, added /memories to sitemap.xml and CollectionPage schema on /stories, unified themed 404, 500 and error recovery pages, added strict JSON payload guards returning 400 or 413 instead of 500, rate limits for shares, reactions and comments, no-store headers on private APIs, rel=\"noopener noreferrer\" on external links, a lightweight /livez plain-text probe without cookies or database work, and isolated tests/test_public_surfaces.py coverage.",
+    "plain_trigger": "The final pre-launch pass found missing metadata, uneven error pages, unsafe malformed requests, inconsistent privacy and link headers, and no fast check for the Render server.",
+    "plain_fix": "Added consistent production URLs and structured data, unified error pages, safer request checks and rate limits, protected private API responses, added a fast liveness check, and covered these public surfaces with isolated tests.",
+    "commits": []
+  },
+  {
+    "id": "2026-12-20-mobile-navigation-redesign",
+    "date": "2026-12-20",
+    "title": "Overhauling mobile navigation with a 5-tab bottom bar, focus-trapped More sheet and compact profile flow",
+    "category": "Frontend",
+    "tier": "major",
+    "trigger": "Below 768px the site still leaned on a desktop-style header and crowded More menu, Home actions were small, /profile buried its signup steps, and the hero, song reader and calendar copy needed tightening for phone screens.",
+    "fix": "Added a five-tab bottom bar (Home, Stories, Calendar, Songs, Profile), rebuilt the More menu as a bottom sheet with promoted top destinations and a focus-trapped close path, and moved /profile to a two-step signup layout with a cleaner mobile order. Compacted the mobile hero and song reader, and simplified calendar copy while keeping desktop layouts unchanged.",
+    "plain_trigger": "On phones, the menu still felt like a small desktop page, key actions were hard to reach, and profile signup asked for too much at once.",
+    "plain_fix": "Added a clear five-tab bar at the bottom of the screen, turned the More menu into a tidy sheet, made profile signup easier, and tightened the phone hero, song reader and calendar wording.",
+    "commits": [
+      "c465fa7",
+      "db36fd6"
+    ]
+  },
+  {
     "id": "2026-12-19-opengraph-share-previews",
     "date": "2026-12-19",
     "title": "OpenGraph, Twitter and canonical share previews across every route",

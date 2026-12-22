@@ -62,7 +62,7 @@
         {% if story.image is defined and story.image %}
         <figure class="archive-plate">
           <button type="button" class="archive-plate-zoom" data-plate-zoom aria-label="Inspect archival image larger">
-            <img src="{{ story.image }}" alt="{{ story.image_alt }}" loading="lazy" decoding="async" />
+            <img src="{{ story.image }}" alt="{{ story.image_alt }}" width="{{ story.image_width or 1200 }}" height="{{ story.image_height or 900 }}" loading="lazy" decoding="async" />
             <span class="archive-plate-hint" aria-hidden="true">Click to enlarge</span>
           </button>
           <figcaption class="archive-plate-caption">
@@ -71,7 +71,7 @@
           </figcaption>
           <dialog class="archive-plate-dialog" data-plate-dialog aria-label="{{ story.title }} archival image">
             <div class="archive-plate-dialog-inner">
-              <img class="archive-plate-dialog-img" src="{{ story.image }}" alt="{{ story.image_alt }}" />
+              <img class="archive-plate-dialog-img" src="{{ story.image }}" alt="{{ story.image_alt }}" width="{{ story.image_width or 1200 }}" height="{{ story.image_height or 900 }}" loading="lazy" decoding="async" />
               <div class="archive-plate-dialog-caption">
                 <p>{{ story.image_caption }}</p>
                 <a href="{{ story.image_credit_url }}" target="_blank" rel="noopener noreferrer">{{ story.image_credit }}</a>
@@ -97,7 +97,7 @@
     {% include "_story_interactions.html" %}
 
     {% if collection == "rajatarangini" and story.sourceUrl is defined and story.sourceUrl %}
-    <aside class="archive-citation"><span class="icon-inline" data-icon="book-open"></span><p><strong>Reading the chronicle</strong><br>This adaptation follows the cited passage. Explore the source for its wider historical context.</p><a class="text-link" href="{{ story.sourceUrl }}" target="_blank" rel="noreferrer">Open cited source ↗</a></aside>
+    <aside class="archive-citation"><span class="icon-inline" data-icon="book-open"></span><p><strong>Reading the chronicle</strong><br>This adaptation follows the cited passage. Explore the source for its wider historical context.</p><a class="text-link" href="{{ story.sourceUrl }}" target="_blank" rel="noopener noreferrer">Open cited source ↗</a></aside>
     {% endif %}
 
     {% if related_links %}

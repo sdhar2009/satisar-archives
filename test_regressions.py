@@ -1135,6 +1135,8 @@ def main():
     check("sitemap includes the published story",
           "http://localhost/stories/wave-reader-story" in locs)
     check("sitemap includes the festivals index", "http://localhost/festivals" in locs)
+    check("sitemap includes the public memories page",
+          "http://localhost/memories" in locs)
     check("sitemap excludes the retired interviews shelf",
           "http://localhost/interviews" not in locs)
     check("sitemap never lists the keeper desk",
@@ -2772,7 +2774,7 @@ def main():
         paths = [urllib.parse.urlsplit(url).path for url in locs]
         check("the sitemap is not empty", len(paths) > 20, len(paths))
         check("the sitemap excludes /interviews", "/interviews" not in paths)
-        check("the sitemap excludes /memories", "/memories" not in paths)
+        check("the sitemap includes the public /memories page", "/memories" in paths)
         for song in published:
             check(f"the sitemap lists /songs/{song['slug']}",
                   f"/songs/{song['slug']}" in paths)
@@ -3040,7 +3042,7 @@ def main():
         check(f"{slug} detail renders the archival plate",
               '<figure class="archive-plate">' in html)
         check(f"{slug} detail renders the image with non-empty alt",
-              f'<img src="{image}" alt="{alt}" loading="lazy" decoding="async" />' in html)
+              f'<img src="{image}" alt="{alt}" width="{tale["image_width"]}" height="{tale["image_height"]}" loading="lazy" decoding="async" />' in html)
         check(f"{slug} detail renders the caption",
               f'<span class="archive-plate-caption-text">{escaped_caption}</span>' in html)
         check(f"{slug} detail renders the Wikimedia credit link",
@@ -3067,7 +3069,7 @@ def main():
         check(f"{slug} detail zoom controls have no inline onclick",
               not re.search(r'<button[^>]*data-plate-(?:zoom|close)[^>]*onclick', html))
         check(f"/stories shelf renders the {slug} thumbnail with non-empty alt",
-              f'<img src="{image}" alt="{alt}" loading="lazy" decoding="async" />' in stories_html)
+              f'<img src="{image}" alt="{alt}" width="{tale["image_width"]}" height="{tale["image_height"]}" loading="lazy" decoding="async" />' in stories_html)
         check(f"/stories shelf renders the {slug} caption and Wikimedia credit link",
               escaped_caption in stories_html and credit_url in stories_html
               and credit in stories_html)
@@ -4344,7 +4346,7 @@ def main():
     check("/devlog sends X-Robots-Tag noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag") == "noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag"))
-    check("/devlog holds all 73 verified milestones", len(app_module.DEVLOG_ENTRIES) == 73,
+    check("/devlog holds all 76 verified milestones", len(app_module.DEVLOG_ENTRIES) == 76,
           len(app_module.DEVLOG_ENTRIES))
     required_devlog_keys = {
         "id", "date", "title", "category", "tier", "trigger", "fix",
@@ -4355,7 +4357,7 @@ def main():
     devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
     devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
     check("/devlog entries have the exact schema, unique slugs and valid categories",
-          len(set(devlog_ids)) == 73
+          len(set(devlog_ids)) == 76
           and all(re.fullmatch(r"[a-z0-9-]+", entry_id) for entry_id in devlog_ids)
           and all(set(entry) == required_devlog_keys for entry in app_module.DEVLOG_ENTRIES)
           and all(entry["category"] in valid_devlog_categories
@@ -4363,7 +4365,7 @@ def main():
           and all(isinstance(entry["commits"], list)
                   for entry in app_module.DEVLOG_ENTRIES)
           and devlog_dates == sorted(devlog_dates, reverse=True)
-          and devlog_dates[0] == "2026-12-19"
+          and devlog_dates[0] == "2026-12-22"
           and devlog_dates[-1] == "2026-09-24")
     check("/devlog entries all carry a valid weight tier",
           all(entry.get("tier") in valid_devlog_tiers
@@ -4411,10 +4413,17 @@ def main():
     }
     check("/devlog records every Dec 19 ship commit through HEAD",
           dec19_commits <= logged_commits, sorted(dec19_commits - logged_commits))
+    check("/devlog records the Dec 20 mobile navigation redesign commits",
+          {"c465fa7", "db36fd6"} <= logged_commits
+          and any(entry["id"] == "2026-12-20-mobile-navigation-redesign"
+                  for entry in app_module.DEVLOG_ENTRIES))
+    check("/devlog includes the Dec 22 accessibility and launch-hardening entries",
+          {"2026-12-22-mobile-accessibility-contrast-layout",
+           "2026-12-22-launch-hygiene-security-reliability"} <= set(devlog_ids))
     check("/devlog has the live search input and match counter",
           'type="search"' in devlog_html
           and "data-devlog-search" in devlog_html
-          and "Showing 73 of 73 entries" in devlog_html
+          and "Showing 76 of 76 entries" in devlog_html
           and "data-devlog-count" in devlog_html)
     devlog_js = (Path(__file__).resolve().parent / "static/js/site.js").read_text(encoding="utf-8")
     check("/devlog has an Expand all and Collapse all toggle with CSP-safe wiring",
@@ -4530,9 +4539,9 @@ def main():
           'id="2026-12-18-github-to-gitlab-migration"' in standalone_text
           and "expandFromHash" in standalone_text)
     check("the standalone devlog export collapses all but the latest entry",
-          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 73
+          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 76
           and standalone_text.count('aria-expanded="true"') == 1
-          and standalone_text.count('aria-expanded="false"') >= 72)
+          and standalone_text.count('aria-expanded="false"') >= 75)
     standalone_article_tiers = re.findall(
         r'<article class="devlog-entry"[^>]*data-tier="(standard|moderate|major)"',
         standalone_text)

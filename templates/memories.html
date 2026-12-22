@@ -35,7 +35,7 @@
           <article class="memory-banner-card{% if memory.photo_url %} has-photo{% endif %}" data-memory-item data-memory-card data-memory-category="{{ memory.filter_keys|join(' ') }}"{% if not memory.matches %} hidden{% endif %}>
             {% if memory.photo_url %}
             <figure class="memory-banner-media memory-photo-frame">
-              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" loading="lazy" decoding="async" data-memory-photo />
+              <img src="{{ memory.photo_url }}" alt="{{ memory.photo_caption or ('Photograph shared with ' ~ memory.title) }}" width="1600" height="900" loading="lazy" decoding="async" data-memory-photo />
               {% if memory.photo_caption %}<figcaption>{{ memory.photo_caption }}</figcaption>{% endif %}
             </figure>
             {% endif %}
