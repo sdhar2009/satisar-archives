@@ -1,15 +1,18 @@
 {% extends "base.html" %}
 {% from "_avatar.html" import avatar %}
+{% from "_source_strip.html" import source_strip %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}{{ memory.title | truncate(48, true, '…') }} · Member Memories{% endblock %}
-{% block meta_description %}{{ (memory.excerpt or memory.title or '')[:152] }}{% endblock %}
+{% block meta_description %}{{ ((memory.excerpt or memory.title) ~ ' Read this member memory in Satisar Archives, with its photographs, family recipe or note, place and the Kashmiri tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_title %}{{ memory.title }} · Satisar Archives{% endblock %}
-{% block og_description %}{{ (memory.excerpt or memory.title or '')[:200] }}{% endblock %}
+{% block og_description %}{{ ((memory.excerpt or memory.title) ~ ' Read this member memory in Satisar Archives, with its photographs, family recipe or note, place and the Kashmiri tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image %}{{ og_image_url or (base_url ~ '/static/img/og-card.png') }}{% endblock %}
 {% block og_image_width %}{{ og_image_width or 1200 }}{% endblock %}
 {% block og_image_height %}{{ og_image_height or 630 }}{% endblock %}
 {% block og_image_alt %}{{ og_image_alt or (memory.title ~ ' — Satisar Archives') }}{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <div class="site-page archive-story-page memory-feature-page" data-memory-detail data-reading-target>
@@ -130,6 +133,14 @@
         <a class="text-link" href="/memories"><span aria-hidden="true">←</span> Back to Member Memories</a>
         <a class="text-link" href="/contribute">Share a memory <span aria-hidden="true">→</span></a>
       </nav>
+
+      {{ source_strip(
+        source=memory.get('source'),
+        compiled_by=memory.contributor.credit if memory.contributor else memory.credit,
+        category=memory.category,
+        updated=memory.get('updated_at') or memory.get('created_at') or memory.date,
+        ref=memory.id or memory.title
+      ) }}
     </div>
   </main>
 </div>

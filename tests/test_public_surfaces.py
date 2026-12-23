@@ -362,6 +362,116 @@ class PublicSurfaceTests(unittest.TestCase):
             "public, max-age=31536000, immutable",
         )
 
+    def test_jsonld_blocks_are_valid_and_typed_on_public_pages(self):
+        archive_story = next(
+            story for story in app_module.RECORDED_ARCHIVE_STORIES
+            if story["id"] not in app_module.ARCHIVE_FOLKTALE_REDIRECTS
+        )
+        festival_slug = next(iter(app_module._festival_index()))
+        contribution_id = "jsonld-test-memory"
+        story_slug = "jsonld-test-story"
+
+        conn = app_module._connect_contributions()
+        try:
+            conn.execute("delete from story_contributions where id = ?", (contribution_id,))
+            conn.execute(
+                "insert into story_contributions (id, created_at, status, contributor_name, "
+                "story_title, category, contribution_type, story_text, public_text, "
+                "submission_consent, publication_consent, publication_permission, credited_as, "
+                "include_name, attribution_ok) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    contribution_id,
+                    "2026-11-05T10:00:00.000Z",
+                    "approved",
+                    "Asha Dhar",
+                    "A JSON-LD test memory",
+                    "Memories",
+                    "memory",
+                    "A short memory body for JSON-LD validation.",
+                    "A short memory body for JSON-LD validation.",
+                    1, 1, 1, "Asha Dhar", 1, 1,
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        conn = app_module._connect_community()
+        try:
+            conn.execute("delete from published_stories where slug = ?", (story_slug,))
+            conn.execute(
+                "insert into published_stories (slug, title, category, excerpt, body, "
+                "author_name, published_at) values (?,?,?,?,?,?,?)",
+                (
+                    story_slug,
+                    "A JSON-LD test story",
+                    "Memories",
+                    "An excerpt for JSON-LD validation.",
+                    "A short story body for JSON-LD validation.",
+                    "Asha Dhar",
+                    "2026-10-12T10:00:00.000Z",
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        paths = [
+            "/",
+            "/about",
+            "/stories",
+            f"/folktales/{app_module.FOLKTALES[0]['slug']}",
+            f"/songs/{app_module.SONGS[0]['slug']}",
+            f"/stories/rajatarangini/{app_module.RAJATARANGINI_STORIES[0]['slug']}",
+            f"/stories/archive/{archive_story['id']}",
+            f"/memories/{app_module.INTERVIEW_MEMORIES[0]['slug']}",
+            f"/memories/{contribution_id}",
+            f"/stories/{story_slug}",
+            f"/festivals/{festival_slug}",
+        ]
+        try:
+            for path in paths:
+                with self.subTest(path=path):
+                    response = self.client.get(path)
+                    self.assertEqual(response.status_code, 200, path)
+                    html = response.get_data(as_text=True)
+                    blocks = re.findall(
+                        r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',
+                        html,
+                        re.S,
+                    )
+                    self.assertTrue(blocks, f"missing JSON-LD on {path}")
+                    parsed = []
+                    for raw in blocks:
+                        try:
+                            data = json.loads(raw)
+                        except json.JSONDecodeError as exc:
+                            self.fail(f"{path}: invalid JSON-LD: {exc}")
+                        self.assertIsInstance(data, dict, path)
+                        self.assertEqual(data.get("@context"), "https://schema.org", path)
+                        self.assertTrue(data.get("@type"), path)
+                        parsed.append(data)
+                    types = {data["@type"] for data in parsed}
+                    if path == "/":
+                        self.assertTrue({"WebSite", "Organization"} <= types, types)
+                    elif path == "/about":
+                        self.assertIn("AboutPage", types)
+                    elif path not in ("/stories",):
+                        self.assertTrue(types & {"Article", "CreativeWork"}, types)
+        finally:
+            conn = app_module._connect_contributions()
+            try:
+                conn.execute("delete from story_contributions where id = ?", (contribution_id,))
+                conn.commit()
+            finally:
+                conn.close()
+            conn = app_module._connect_community()
+            try:
+                conn.execute("delete from published_stories where slug = ?", (story_slug,))
+                conn.commit()
+            finally:
+                conn.close()
+
     def test_safe_next_only_allows_same_site_paths(self):
         valid = "/stories/himal-nagrai#reflections"
         self.assertEqual(app_module._safe_next(valid), valid)

@@ -1,25 +1,15 @@
 {% extends "base.html" %}
+{% from "_source_strip.html" import source_strip %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}{{ tale.title }} · Satisar Archives{% endblock %}
-{% block meta_description %}{{ (tale.summary or tale.subtitle or '')[:155] }}{% endblock %}
+{% block meta_description %}{{ ((tale.summary or tale.subtitle or tale.title) ~ ' Read this Kashmiri folktale in Satisar Archives, with its source, cultural context, related tales and the place and tradition it records for the archive.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_title %}{{ tale.title }} · {{ tale.kind }} · Satisar Archives{% endblock %}
-{% block og_description %}{{ (tale.summary or tale.subtitle or '')[:200] }}{% endblock %}
+{% block og_description %}{{ ((tale.summary or tale.subtitle or tale.title) ~ ' Read this Kashmiri folktale in Satisar Archives, with its source, cultural context, related tales and the place and tradition it records for the archive.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image_alt %}{{ tale.title }} — {{ tale.kind }} in Satisar Archives{% endblock %}
 {% block og_type %}article{% endblock %}
 
-{% block jsonld %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": {{ tale.title | tojson }},
-  "description": {{ (tale.summary or '') | tojson }},
-  "publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
-  "mainEntityOfPage": {{ (base_url ~ '/folktales/' ~ tale.slug) | tojson }},
-  "image": {{ (base_url ~ '/og/folktale/' ~ tale.slug ~ '.png') | tojson }}
-}
-</script>
-{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <main class="site-page">
@@ -69,6 +59,14 @@
     </section>
 
     {% include "_continue_reading.html" %}
+
+    {{ source_strip(
+      source=tale.get('sourceLabel'),
+      compiled_by=tale.get('contributor') or tale.get('compiler') or tale.get('author'),
+      category=tale.category or tale.kind,
+      updated=tale.get('updated_at') or tale.get('created_at') or tale.get('published_at'),
+      ref=tale.slug or tale.title
+    ) }}
   </article>
 </main>
 {% endblock %}

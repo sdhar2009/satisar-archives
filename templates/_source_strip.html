@@ -1,0 +1,16 @@
+{# Compact Source & Attribution strip for individual archive entries.
+
+   Values come only from fields the route already returns; empty values fall
+   back to a neutral note so no entry depends on a new database column. #}
+{% macro source_strip(source='', compiled_by='', category='', updated='', ref='') -%}
+{%- set source_text = source | default('', true) | string | trim -%}
+{%- set compiled_text = compiled_by | default('', true) | string | trim -%}
+{%- set category_text = category | default('', true) | string | trim -%}
+{%- set ref_value = (ref | default('', true) | string | trim) or 'entry' -%}
+{%- set updated_label = (updated | month_year) if updated else '' -%}
+<aside class="source-attribution-strip" aria-label="Source and attribution">
+  <p class="source-strip-line"><span class="source-strip-label">Source:</span> {{ source_text or 'Archival compilation — source note pending' }}</p>
+  <p class="source-strip-meta"><span>Compiled by: {{ compiled_text or 'Satisar Archives' }}</span><span class="source-strip-dot" aria-hidden="true"> · </span><span>Category: {{ category_text or 'Archive entry' }}</span>{% if updated_label %}<span class="source-strip-dot" aria-hidden="true"> · </span><span>Last updated: {{ updated_label }}</span>{% endif %}</p>
+  <p class="source-strip-action"><a href="/contribute?ref={{ ref_value | urlencode }}">Spot an error or missing credit? Suggest a correction <span aria-hidden="true">→</span></a></p>
+</aside>
+{%- endmacro %}

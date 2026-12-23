@@ -1,0 +1,5 @@
+{% macro jsonld_scripts(items) -%}
+{% for item in items %}
+<script type="application/ld+json">{{ item | tojson }}</script>
+{% endfor %}
+{%- endmacro %}

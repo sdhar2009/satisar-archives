@@ -1,26 +1,12 @@
 {% extends "base.html" %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}Kashmiri Stories, Folktales & Interviews · Satisar Archives{% endblock %}
 {% block meta_description %}Read Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews, each edited and reviewed before publication.{% endblock %}
 {% block og_title %}Kashmiri Stories, Folktales & Interviews · Satisar Archives{% endblock %}
 {% block og_description %}Read Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews, each edited and reviewed before publication.{% endblock %}
 
-{% block jsonld %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "name": "Kashmiri Stories, Folktales & Interviews",
-  "description": "Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews from Satisar Archives.",
-  "url": {{ (base_url ~ '/stories') | tojson }},
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "Satisar Archives",
-    "url": {{ base_url | tojson }}
-  }
-}
-</script>
-{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <div class="site-page stories-page">

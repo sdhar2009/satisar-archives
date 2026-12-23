@@ -13,6 +13,9 @@
         <p class="eyebrow">Contribute with care</p>
         <h1 class="page-title">A memory can begin here.</h1>
         <p class="page-lead">Share a memory in your own words. Our team reviews every submission privately, with care.</p>
+        {% if referencing %}
+        <p class="contribute-reference-note">Referencing: <strong>{{ referencing }}</strong></p>
+        {% endif %}
       </section>
 
       {% if prompt_text %}
@@ -251,5 +254,5 @@
 {% endblock %}
 
 {% block footer_link %}
-<a href="/about" class="text-link">About the archive →</a>
+<a href="/about" class="text-link">About &amp; Sources →</a>
 {% endblock %}

@@ -112,7 +112,8 @@ ARCHIVE_FOLKTALE_REDIRECTS = {
     if story.get("full_slug")
 }
 LIVENESS_PATH = "/livez"
-COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/api/health/panchang", LIVENESS_PATH)
+HEALTH_PING_PATH = "/health"
+COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/api/health/panchang", LIVENESS_PATH, HEALTH_PING_PATH)
 
 
 def _archive_story_href(story_id):
@@ -387,6 +388,156 @@ def _base_url():
             PRODUCTION_BASE_URL,
         )
     return PRODUCTION_BASE_URL
+
+
+# ------------------------------------------------------------ structured data
+
+SITE_NAME = "Satisar Archives"
+HOME_META_DESCRIPTION = (
+    "A living archive of Kashmiri memory: folktales, sacred places, interviews with elders, "
+    "songs and the traditional calendar, kept for the next generation."
+)
+ABOUT_META_DESCRIPTION = (
+    "About Satisar Archives: who runs this independent Kashmiri archive, and how its oral "
+    "histories, songs, chronicles, calendar and sources are reviewed."
+)
+ORGANIZATION_DESCRIPTION = (
+    "An independent digital archive preserving Kashmiri oral stories, recorded interviews, "
+    "folk songs, historical chronicles and traditional calendar systems in clean, readable web text."
+)
+
+
+def _jsonld_organization(base_url=None, include_context=True):
+    base = (base_url or _base_url()).rstrip("/")
+    node = {
+        "@type": "Organization",
+        "@id": f"{base}/#organization",
+        "name": SITE_NAME,
+        "url": base,
+        "description": ORGANIZATION_DESCRIPTION,
+        "founder": {"@type": "Person", "name": "Sehaj Dhar"},
+    }
+    if include_context:
+        return {"@context": "https://schema.org", **node}
+    return node
+
+
+def _jsonld_website(base_url, description):
+    base = base_url.rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": f"{base}/#website",
+        "name": SITE_NAME,
+        "url": base,
+        "description": description,
+        "publisher": {"@id": f"{base}/#organization"},
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": f"{base}/search?q={{search_term_string}}",
+            "query-input": "required name=search_term_string",
+        },
+    }
+
+
+def _jsonld_about_page(base_url, description):
+    base = base_url.rstrip("/")
+    organization = _jsonld_organization(base, include_context=False)
+    return {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        "@id": f"{base}/about#webpage",
+        "name": "About & Sources — Satisar Archives",
+        "url": f"{base}/about",
+        "description": description,
+        "about": organization,
+        "publisher": organization,
+    }
+
+
+def _jsonld_creator(name):
+    cleaned = str(name or "").strip()
+    if not cleaned or cleaned == SITE_NAME:
+        return {"@type": "Organization", "name": SITE_NAME}
+    return {"@type": "Person", "name": cleaned}
+
+
+def _jsonld_publisher(base_url=None):
+    base = (base_url or _base_url()).rstrip("/")
+    return {
+        "@type": "Organization",
+        "@id": f"{base}/#organization",
+        "name": SITE_NAME,
+        "url": base,
+    }
+
+
+def _article_jsonld(
+    *,
+    headline,
+    description,
+    url,
+    schema_type="Article",
+    author=None,
+    contributor=None,
+    image=None,
+    published=None,
+    modified=None,
+    extra=None,
+):
+    node = {
+        "@context": "https://schema.org",
+        "@type": schema_type,
+        "headline": str(headline or "").strip(),
+        "description": str(description or "").strip(),
+        "url": url,
+        "author": _jsonld_creator(author),
+        "publisher": _jsonld_publisher(),
+        "mainEntityOfPage": url,
+    }
+    if contributor:
+        node["contributor"] = _jsonld_creator(contributor)
+    if image:
+        node["image"] = image
+    published_text = str(published or "").strip()
+    modified_text = str(modified or "").strip()
+    if published_text:
+        node["datePublished"] = published_text
+    if modified_text:
+        node["dateModified"] = modified_text
+    if extra:
+        node.update(extra)
+    return node
+
+
+def _archive_story_jsonld(story, collection):
+    base = _base_url().rstrip("/")
+    if collection == "rajatarangini":
+        slug_or_id = story.get("slug") or ""
+        path = f"/stories/rajatarangini/{slug_or_id}"
+        image_name = "chronicle"
+        section = "Rajatarangini"
+    else:
+        slug_or_id = story.get("id") or ""
+        path = f"/stories/archive/{slug_or_id}"
+        image_name = "archive"
+        section = "Folktales"
+    return _article_jsonld(
+        headline=story.get("title") or "",
+        description=(
+            story.get("snippet")
+            or story.get("summary")
+            or story.get("subtitle")
+            or story.get("title")
+            or ""
+        ),
+        url=f"{base}{path}",
+        author=story.get("contributor") or story.get("author"),
+        image=f"{base}/og/{image_name}/{slug_or_id}.png",
+        published=story.get("published_at") or story.get("date"),
+        modified=story.get("updated_at"),
+        extra={"articleSection": section},
+    )
 
 
 def _cookie_secure():
@@ -982,7 +1133,7 @@ def inject_globals():
             # The /suggest page takes corrections, not story submissions; the
             # label says so, and /contribute stays the way to send a memory.
             {"href": "/suggest", "label": "Suggest a fix"},
-            {"href": "/about", "label": "About"},
+            {"href": "/about", "label": "About & Sources"},
         ],
         "daily_day": _lunar_fields(day) if day else day,
         "daily_today_label": _format_human(today),
@@ -1384,11 +1535,9 @@ def _request_connection():
         return conn
     if g.get("_pg_request_failed"):
         return None
-    try:
-        conn = _postgres_connect()
-    except Exception as exc:  # unreachable, bad password, pooler refusal
+    conn = _supabase_connect_with_retry()
+    if conn is None:
         g._pg_request_failed = True
-        _postgres_failed(exc)
         return None
     g._pg_request_conn = conn
     return conn
@@ -1409,11 +1558,7 @@ def _shared_postgres():
     if not DATABASE_URL or not _postgres_allowed():
         return None
     if not has_request_context():
-        try:
-            return _postgres_connect()
-        except Exception as exc:  # unreachable, bad password, pooler refusal
-            _postgres_failed(exc)
-            return None
+        return _supabase_connect_with_retry()
     conn = _request_connection()
     return _RequestConnection(conn) if conn is not None else None
 
@@ -1544,9 +1689,48 @@ def _postgres_connect():
                     _POSTGRES_SCHEMA_READY = True
         return conn
     except Exception:
-        raw.rollback()
-        raw.close()
+        try:
+            raw.rollback()
+        except Exception:
+            pass
+        finally:
+            try:
+                raw.close()
+            except Exception:
+                pass
         raise
+
+
+def _supabase_connect_with_retry():
+    """Return a live Supabase Postgres connection, retrying once on failure.
+
+    A single failed request or Render cold-start timeout must not stay stuck as
+    a permanent "disconnected" state. The reconnect backoff is time-based (60s),
+    stale pooled sockets are dropped, and every call tries one fresh connection
+    before giving up. Full exception detail goes to the Render logs.
+    """
+    last_exc = None
+    for attempt in (1, 2):
+        try:
+            return _postgres_connect()
+        except Exception as exc:  # unreachable, bad password, pooler refusal
+            last_exc = exc
+            first_line = str(exc).splitlines()[0] if str(exc) else "no detail"
+            app.logger.error(
+                "Supabase Postgres connection attempt %d/2 failed (%s: %s)",
+                attempt, exc.__class__.__name__, first_line,
+            )
+            _pg_drop_idle_connections()
+    app.logger.error(
+        "Supabase Postgres connection failed after retry: %s: %s",
+        last_exc.__class__.__name__ if last_exc is not None else "Error",
+        last_exc,
+        exc_info=(type(last_exc), last_exc, last_exc.__traceback__)
+        if last_exc is not None else None,
+    )
+    if last_exc is not None:
+        _postgres_failed(last_exc)
+    return None
 
 
 TRINITY_DB_PATH = DATA_DIR / "trinity.db"
@@ -1834,6 +2018,8 @@ def _connect_community():
     conn = _shared_postgres()
     if conn is not None:
         return conn
+    if DATABASE_URL and has_request_context() and _is_strict_database_path(request.path):
+        raise DatabaseUnavailable()
     conn = _sqlite_connect(COMMUNITY_DB_PATH)
     conn.executescript(COMMUNITY_SCHEMA)
     if not getattr(_connect_community, "_linked", False):
@@ -1880,6 +2066,8 @@ def _connect_contributions():
     conn = _shared_postgres()
     if conn is not None:
         return conn
+    if DATABASE_URL and has_request_context() and _is_strict_database_path(request.path):
+        raise DatabaseUnavailable()
     conn = _sqlite_connect(CONTRIBUTIONS_DB_PATH)
     conn.execute(
         """
@@ -2687,7 +2875,67 @@ ERROR_PAGES = {
           "Too many requests in a short time \u2014 wait a moment and try again."),
     500: ("Something went wrong on our side.",
           "The archive hit an unexpected problem. Please try again shortly."),
+    503: ("The archive is resting briefly",
+          "The archive database is not answering right now. Please try again in a short while."),
 }
+
+
+class DatabaseUnavailable(RuntimeError):
+    """The archive database is down and the route has no static fallback."""
+
+
+STRICT_DATABASE_PREFIXES = (
+    "/community", "/profile", "/u/", "/rooms",
+    "/api/notifications", "/api/profile", "/api/auth", "/api/subscribe",
+    "/api/story-", "/api/profiles", "/api/contributions",
+)
+
+
+def _is_strict_database_path(path):
+    """True for pages and API routes that can only answer from the database."""
+    path = path or ""
+    if path in ("/people", "/impact"):
+        return True
+    return path.startswith(STRICT_DATABASE_PREFIXES)
+
+
+def _database_unavailable_response():
+    """503 with Retry-After for routes that have no static fallback."""
+    if _wants_json():
+        response = jsonify({
+            "error": "The archive database is not answering right now. "
+                     "Please try again later."
+        })
+        response.status_code = 503
+    else:
+        title, message = ERROR_PAGES[503]
+        response = make_response(render_template(
+            "error.html", active_path="", status=503, title=title, message=message
+        ), 503)
+    response.headers["Retry-After"] = "3600"
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@app.before_request
+def _guard_strict_database_routes():
+    if not _is_strict_database_path(request.path):
+        return None
+    if DATABASE_URL and not _postgres_allowed():
+        return _database_unavailable_response()
+    try:
+        health = _db_health()
+    except Exception:
+        return _database_unavailable_response()
+    if not health.get("ok", True):
+        return _database_unavailable_response()
+    return None
+
+
+@app.errorhandler(DatabaseUnavailable)
+def _database_unavailable(error):
+    return _database_unavailable_response()
 
 
 @app.errorhandler(404)
@@ -2747,6 +2995,21 @@ def livez():
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
     }
+
+
+@app.get(HEALTH_PING_PATH)
+def health():
+    """Uptime probe with one minimal Supabase read, so pings keep it awake."""
+    ok = _supabase_health_ping()
+    body = (
+        {"status": "ok", "db": "ok"}
+        if ok else {"status": "degraded", "db": "error"}
+    )
+    response = jsonify(body)
+    response.status_code = 200 if ok else 503
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 @app.get(HEALTH_PATH)
@@ -3062,6 +3325,10 @@ def home():
             "chronicle": len(RAJATARANGINI_STORIES),
             "songs": len(SONGS),
         },
+        structured_data=[
+            _jsonld_website(_base_url(), HOME_META_DESCRIPTION),
+            _jsonld_organization(_base_url()),
+        ],
     )
 
 
@@ -3097,6 +3364,22 @@ def folktale_detail(slug):
         engagement=engagement,
         reading_minutes=_reading_minutes(tale.get("storyText", "")),
         continue_reading=_folktale_continue_reading(slug),
+        structured_data=[
+            _article_jsonld(
+                headline=tale.get("title") or "",
+                description=(
+                    tale.get("summary")
+                    or tale.get("subtitle")
+                    or tale.get("title")
+                    or ""
+                ),
+                url=f"{_base_url()}/folktales/{tale['slug']}",
+                author=tale.get("contributor") or tale.get("author"),
+                image=f"{_base_url()}/og/folktale/{tale['slug']}.png",
+                published=tale.get("published_at") or tale.get("date"),
+                modified=tale.get("updated_at"),
+            )
+        ],
     )
 
 
@@ -3121,11 +3404,37 @@ def song_detail(slug):
         "\n".join(stanza.get("original") or [])
         for stanza in song.get("stanzas", [])
     ).strip()
+    song_base = _base_url().rstrip("/")
+    song_jsonld = _article_jsonld(
+        schema_type="CreativeWork",
+        headline=song.get("title") or "",
+        description=song.get("excerpt") or song.get("subtitle") or song.get("title") or "",
+        url=f"{song_base}/songs/{song['slug']}",
+        author=song.get("contributor") or song.get("author"),
+        image=f"{song_base}/og/song/{song['slug']}.png",
+        published=song.get("published_at") or song.get("date"),
+        modified=song.get("updated_at"),
+        extra={
+            "name": song.get("title") or "",
+            "alternateName": song.get("subtitle") or "",
+            "genre": song.get("category") or "",
+            "creditText": song.get("attribution") or "",
+            "lyrics": {"@type": "CreativeWork", "text": song_lyrics_text},
+            "musicComposition": {
+                "@type": "MusicComposition",
+                "name": song.get("title") or "",
+                "alternateName": song.get("subtitle") or "",
+                "genre": song.get("category") or "",
+                "creditText": song.get("attribution") or "",
+            },
+        },
+    )
     return render_template(
         "song_detail.html",
         active_path="/songs",
         song=song,
         song_lyrics_text=song_lyrics_text,
+        structured_data=[song_jsonld],
         word_notes=[
             {"number": number, "text": stanza["note"]}
             for number, stanza in enumerate(song.get("stanzas", []), start=1)
@@ -3368,6 +3677,20 @@ def stories():
         trending=_trending(),
         topics=STORY_TOPICS,
         editorial=[{**story, "read_minutes": story["read_time"]} for story in _trinity_records("stories")],
+        structured_data=[
+            {
+                "@context": "https://schema.org",
+                "@type": "CollectionPage",
+                "name": "Kashmiri Stories, Folktales & Interviews",
+                "description": "Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews from Satisar Archives.",
+                "url": f"{_base_url().rstrip('/')}/stories",
+                "isPartOf": {
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "url": _base_url(),
+                },
+            }
+        ],
     )
 
 
@@ -3753,6 +4076,19 @@ def interview_memory_detail(slug):
         photo_url = str(record.get("photo_url") or "").strip()
         og_image_url = photo_url if photo_url.startswith("https://") else ""
         og_image_alt = record.get("photo_caption") or f"{record['title']} — Satisar Archives"
+        memory_base = _base_url().rstrip("/")
+        memory_path = record.get("url") or f"/memories/{record['id']}"
+        memory_jsonld = _article_jsonld(
+            headline=record.get("title") or "",
+            description=record.get("excerpt") or record.get("title") or "",
+            url=f"{memory_base}{memory_path}",
+            author=record.get("credit")
+            or (record.get("contributor") or {}).get("credit")
+            or (record.get("contributor") or {}).get("display_name"),
+            image=og_image_url or f"{memory_base}/static/img/og-card.png",
+            published=record.get("date"),
+            modified=record.get("updated_at"),
+        )
         return render_template(
             "memory_detail.html",
             active_path="/memories",
@@ -3764,6 +4100,7 @@ def interview_memory_detail(slug):
             og_image_width=1200,
             og_image_height=630,
             og_image_alt=og_image_alt,
+            structured_data=[memory_jsonld],
         )
     conn = _connect_community()
     try:
@@ -3771,6 +4108,22 @@ def interview_memory_detail(slug):
         engagement = _story_engagement(conn, "interview", slug, profile)
     finally:
         conn.close()
+    memory_base = _base_url().rstrip("/")
+    memory_jsonld = _article_jsonld(
+        headline=memory.get("title") or "",
+        description=(
+            memory.get("subtitle")
+            or memory.get("excerpt")
+            or memory.get("title")
+            or ""
+        ),
+        url=f"{memory_base}/memories/{memory['slug']}",
+        author=memory.get("byline") or memory.get("author"),
+        contributor=memory.get("interviewer") or memory.get("recorded_by"),
+        image=f"{memory_base}/og/interview/{memory['slug']}.png",
+        published=memory.get("published_at") or memory.get("date"),
+        modified=memory.get("updated_at"),
+    )
     return render_template(
         "interview_memory_detail.html",
         active_path="/stories",
@@ -3780,6 +4133,7 @@ def interview_memory_detail(slug):
         reading_minutes=_reading_minutes(" ".join(memory["paragraphs"])),
         continue_reading=_interview_continue_reading(slug),
         related_links=INTERVIEW_RELATED_LINKS.get(slug, []),
+        structured_data=[memory_jsonld],
     )
 
 
@@ -3828,6 +4182,7 @@ def recorded_story_detail(slug):
         engagement=engagement,
         reading_minutes=_reading_minutes(body),
         related_links=ARCHIVE_RELATED_LINKS.get(slug, []),
+        structured_data=[_archive_story_jsonld(tale, "archive")],
     )
 
 
@@ -3862,6 +4217,7 @@ def rajatarangini_story_detail(slug):
         og_image_width=local_og_image[1] if local_og_image else 1200,
         og_image_height=local_og_image[2] if local_og_image else 630,
         og_image_alt=tale.get("image_alt") or f"{tale.get('title') or 'Rajatarangini chronicle'} — Satisar Archives",
+        structured_data=[_archive_story_jsonld(tale, "rajatarangini")],
     )
 
 
@@ -3914,9 +4270,20 @@ def story_detail(slug):
     for rel in related:
         rel["stats"] = related_stats[rel["slug"]]
 
+    story_base = _base_url().rstrip("/")
+    story_jsonld = _article_jsonld(
+        headline=story.get("title") or "",
+        description=(story.get("excerpt") or story.get("body") or story.get("title") or "")[:200],
+        url=f"{story_base}/stories/{story['slug']}",
+        author=story.get("author_name") or story.get("author"),
+        image=story.get("share_image") or f"{story_base}/og/story/{story['slug']}.png",
+        published=story.get("published_at") or story.get("created_at"),
+        modified=story.get("updated_at") or story.get("modified_at"),
+    )
     return render_template(
         "story_detail.html",
         active_path="/stories",
+        structured_data=[story_jsonld],
         story=story,
         paragraphs=paragraphs,
         stats=stats,
@@ -6242,7 +6609,7 @@ def people():
         ).fetchone()["n"]
     finally:
         conn.close()
-    return render_template(
+    response = make_response(render_template(
         "people.html",
         active_path="/people",
         profile=profile,
@@ -6251,7 +6618,9 @@ def people():
         field=field,
         search_fields=PEOPLE_SEARCH_FIELDS,
         total=total,
-    )
+    ))
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
 
 
 @app.post("/api/profiles/<handle>/follow")
@@ -8139,6 +8508,7 @@ def contribute():
     prompt_text = ""
     if prompt_index is not None and 0 <= prompt_index < len(PROMPTS):
         prompt_text = PROMPTS[prompt_index]
+    referencing = re.sub(r"\s+", " ", request.args.get("ref") or "").strip()[:120]
     conn = _connect_community()
     try:
         contributor_profile = _get_profile(conn, _visitor_id())
@@ -8148,6 +8518,7 @@ def contribute():
         "contribute.html",
         active_path="/contribute",
         prompt_text=prompt_text,
+        referencing=referencing,
         categories=CONTRIBUTION_CATEGORIES,
         contribution_types=CONTRIBUTION_TYPES,
         contribution_steps=CONTRIBUTION_STEPS,
@@ -9086,7 +9457,12 @@ def devlog_page():
 
 @app.route("/about")
 def about():
-    return render_template("about.html", active_path="/about", principles=PRINCIPLES)
+    return render_template(
+        "about.html",
+        active_path="/about",
+        principles=PRINCIPLES,
+        structured_data=[_jsonld_about_page(_base_url(), ABOUT_META_DESCRIPTION)],
+    )
 
 
 # --------------------------------------------------------------- transparency
@@ -9737,6 +10113,19 @@ def _human_date(value):
         return str(value)
 
 
+@app.template_filter("month_year")
+def _month_year(value):
+    """2026-12-22 or an ISO timestamp -> December 2026; blank if unreadable."""
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    try:
+        parsed = date.fromisoformat(text[:10])
+    except ValueError:
+        return ""
+    return f"{MONTH_NAMES[parsed.month - 1]} {parsed.year}"
+
+
 # ------------------------------------------------------- 1. search & sharing
 @app.get("/robots.txt")
 def robots_txt():
@@ -9791,7 +10180,6 @@ def _sitemap_entries():
         ("/places", "0.7", "monthly"),
         ("/culture", "0.7", "monthly"),
         ("/community", "0.7", "daily"),
-        ("/people", "0.5", "weekly"),
         ("/contribute", "0.6", "monthly"),
         ("/glossary", "0.7", "monthly"),
         ("/about", "0.6", "yearly"),
@@ -10084,6 +10472,44 @@ def festival_detail(slug):
     event_start = future_dates[0] if future_dates else (
         ordered_dates[0]["date"] if ordered_dates else ""
     )
+    festival_base = _base_url().rstrip("/")
+    festival_description = (
+        f"{entry.get('title')} is a Kashmiri Pandit observance kept on {entry.get('tithi')}. "
+        "Dates follow the Srinagar panchang, with differences by family tradition; "
+        "see the upcoming dates and add them to your calendar."
+    )
+    festival_jsonld = _article_jsonld(
+        schema_type="CreativeWork",
+        headline=entry.get("title") or "",
+        description=festival_description,
+        url=f"{festival_base}/festivals/{entry['slug']}",
+        author=entry.get("contributor") or entry.get("author"),
+        image=f"{festival_base}/og/festival/{entry['slug']}.png",
+        published=entry.get("published_at") or entry.get("date"),
+        modified=entry.get("updated_at"),
+        extra={
+            "name": entry.get("title") or "",
+            "about": {
+                "@type": "Event",
+                "name": entry.get("title") or "",
+                "startDate": event_start,
+                "eventSchedule": [
+                    {"@type": "Schedule", "startDate": item["date"]}
+                    for item in ordered_dates
+                ],
+                "location": {
+                    "@type": "Place",
+                    "name": "Kashmir",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "addressRegion": "Jammu and Kashmir",
+                        "addressCountry": "IN",
+                    },
+                },
+                "organizer": _jsonld_publisher(festival_base),
+            },
+        },
+    )
     return render_template(
         "festival.html",
         active_path="/calendar",
@@ -10092,6 +10518,7 @@ def festival_detail(slug):
         dates=ordered_dates,
         event_start=event_start,
         related_links=FESTIVAL_RELATED_LINKS.get(slug, []),
+        structured_data=[festival_jsonld],
     )
 
 
@@ -10148,6 +10575,67 @@ def _postgres_health():
                 _pg_drop_idle_connections()
     first_line = str(last).splitlines()[0] if str(last) else "no detail"
     return False, f"postgres: {type(last).__name__}: {first_line[:240]}"
+
+
+def _supabase_health_ping():
+    """Minimal one-row read against Supabase; keeps Render and Supabase awake.
+
+    In SQLite mode it checks the local stores instead. Always probes even when
+    the reconnect backoff is active, so a failed request cannot lock /health
+    into a permanently degraded answer.
+    """
+    global _POSTGRES_BACKOFF_UNTIL
+    if not DATABASE_URL:
+        for opener in (_connect_community, _connect_contributions):
+            conn = None
+            try:
+                conn = opener()
+                conn.execute("select 1").fetchone()
+            except Exception as exc:
+                app.logger.error(
+                    "Health database check failed: %s: %s",
+                    exc.__class__.__name__, exc, exc_info=True,
+                )
+                return False
+            finally:
+                if conn is not None:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+        return True
+    _POSTGRES_BACKOFF_UNTIL = 0.0
+    last_exc = None
+    for attempt in (1, 2):
+        conn = None
+        try:
+            conn = _postgres_connect()
+            conn.execute("select id from published_stories limit 1").fetchone()
+            return True
+        except Exception as exc:
+            last_exc = exc
+            first_line = str(exc).splitlines()[0] if str(exc) else "no detail"
+            app.logger.error(
+                "Supabase health ping attempt %d/2 failed (%s: %s)",
+                attempt, exc.__class__.__name__, first_line,
+            )
+            _pg_drop_idle_connections()
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+    app.logger.error(
+        "Supabase health ping failed after retry: %s: %s",
+        last_exc.__class__.__name__ if last_exc is not None else "Error",
+        last_exc,
+        exc_info=(type(last_exc), last_exc, last_exc.__traceback__)
+        if last_exc is not None else None,
+    )
+    if last_exc is not None:
+        _postgres_failed(last_exc)
+    return False
 
 
 def _db_health(force=False):

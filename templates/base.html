@@ -77,10 +77,12 @@
 </head>
 <body class="min-h-full flex flex-col{% if tour_step %} has-tour{% endif %}">
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <div class="db-banner" data-db-banner{% if not db_degraded %} hidden{% endif %} role="alert">
+  {% if db_degraded %}
+  <div class="db-banner" data-db-banner data-nosnippet role="alert">
     <strong>The archive is running without its database.</strong>
     <span>What you see below may be incomplete. The keeper has been alerted.</span>
   </div>
+  {% endif %}
   <header class="site-header">
     <div class="site-nav-shell">
       <a href="/" class="brand" aria-label="Satisar Archives home">
@@ -226,7 +228,7 @@
         <div class="drawer-more-list" id="drawer-more-list" hidden>
           {% set more_links = [('/stories#interviews', 'Interviews'), ('/songs', 'Songs & Chants'),
                                ('/places', 'Places'), ('/culture', 'Culture'), ('/glossary', 'Glossary'),
-                               ('/people', 'People'), ('/rooms', 'Family rooms'), ('/about', 'About'),
+                               ('/people', 'People'), ('/rooms', 'Family rooms'), ('/about', 'About & Sources'),
                                ('/impact', 'Impact'), ('/suggest', 'Suggest a fix')] %}
           {% for href, label in more_links %}
           <a href="{{ href }}" class="nav-link" data-menu-link{% if is_active(href, active_path) %} aria-current="page"{% endif %}>{{ label }}</a>
@@ -328,7 +330,7 @@
         <p class="more-sheet-label" id="more-group-take-part">Take part</p>
         <div class="more-sheet-links">
           <a href="/suggest" data-more-sheet-link{% if is_active('/suggest', active_path) %} aria-current="page"{% endif %}>Suggest a fix</a>
-          <a href="/about" data-more-sheet-link{% if is_active('/about', active_path) %} aria-current="page"{% endif %}>About</a>
+          <a href="/about" data-more-sheet-link{% if is_active('/about', active_path) %} aria-current="page"{% endif %}>About &amp; Sources</a>
           <a href="/impact" data-more-sheet-link{% if is_active('/impact', active_path) %} aria-current="page"{% endif %}>Impact</a>
         </div>
       </section>
@@ -366,10 +368,10 @@
         <a href="/places">Places</a>
         <a href="/glossary">Glossary</a>
         <a href="/impact">Impact</a>
-        <a href="/about">About</a>
+        <a href="/about">About &amp; Sources</a>
       </nav>
       {% block footer_link %}
-      <a href="/about" class="text-link">About the archive →</a>
+      <a href="/about" class="text-link">About &amp; Sources →</a>
       {% endblock %}
     </div>
     <div class="site-shell footer-contact">
@@ -378,6 +380,7 @@
       <a href="mailto:satisararchives@yahoo.com">satisararchives@yahoo.com</a>
     </div>
     <p class="site-shell footer-provenance">Satisar Archives is an independent community archive maintained from Jammu &amp; Kashmir, kept with consent and care by families and volunteers.</p>
+    <p class="site-shell footer-provenance footer-about-line">Independent Kashmiri cultural archive · <a href="/about">About &amp; Sources</a></p>
   </footer>
   {% if tour_step %}
   <aside class="tour-bar" aria-label="Guided tour, step {{ tour_step.number }} of {{ tour_step.total }}">

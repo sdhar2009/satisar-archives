@@ -5,7 +5,7 @@
 {# Only a public page names its member in share tags, and only the fields the
    member chose to publish can ever reach a <meta> tag. Heritage and contact
    fields are never copied into a description. #}
-{% block meta_description %}{% if profile.is_public %}{{ profile.display_name }} (@{{ profile.handle }}) is a member of Satisar Archives.{% if profile.bio %} {{ profile.bio }}{% endif %}{% else %}A living archive of Kashmiri memory: folktales, sacred places, interviews and a full Kashmiri calendar.{% endif %}{% endblock %}
+{% block meta_description %}{% if profile.is_public %}{{ ((profile.display_name ~ ' (@' ~ profile.handle ~ ') is a member of Satisar Archives.' ~ ((' ' ~ profile.bio) if profile.bio else '') ~ ' See their public profile, shared memories and community posts on Satisar Archives, a living archive of Kashmiri memory, culture and tradition.') | striptags | trim | truncate(155, true, '…', 0)) }}{% else %}A living archive of Kashmiri memory: folktales, sacred places, interviews, a full Kashmiri calendar, and the family stories that would otherwise be lost.{% endif %}{% endblock %}
 {% block og_title %}{% if profile.is_public %}{{ profile.display_name }} · Satisar Archives{% else %}Satisar Archives{% endif %}{% endblock %}
 {% block og_image %}{{ base_url }}/static/img/og-card.png{% endblock %}
 

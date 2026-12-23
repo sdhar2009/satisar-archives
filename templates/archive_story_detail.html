@@ -1,29 +1,18 @@
 {% extends "base.html" %}
+{% from "_source_strip.html" import source_strip %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}{{ story.title | truncate(48, true, '…') }} · {{ 'Rajatarangini chronicle' if collection == 'rajatarangini' else 'Archive story' }}{% endblock %}
-{% block meta_description %}{{ (story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) | truncate(154, false, '…') }}{% endblock %}
+{% block meta_description %}{{ ((story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) ~ ' Read the full archive entry in Satisar Archives, with its source, historical context, and the Kashmiri memory and tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_title %}{{ story.title }} · {{ 'Rajatarangini chronicle' if collection == 'rajatarangini' else 'Archive story' }} · Satisar Archives{% endblock %}
-{% block og_description %}{{ (story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) | truncate(199, false, '…') }}{% endblock %}
+{% block og_description %}{{ ((story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) ~ ' Read the full archive entry in Satisar Archives, with its source, historical context, and the Kashmiri memory and tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image %}{{ og_image_url or (base_url ~ '/static/img/og-card.png') }}{% endblock %}
 {% block og_image_width %}{{ og_image_width or 1200 }}{% endblock %}
 {% block og_image_height %}{{ og_image_height or 630 }}{% endblock %}
 {% block og_image_alt %}{{ og_image_alt or (story.title ~ ' — Satisar Archives') }}{% endblock %}
 {% block og_type %}article{% endblock %}
 
-{% block jsonld %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": {{ story.title | tojson }},
-  "description": {{ (story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) | tojson }},
-  "articleSection": {{ ('Rajatarangini' if collection == 'rajatarangini' else 'Folktales') | tojson }},
-  "publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
-  "mainEntityOfPage": {{ (base_url ~ request.path) | tojson }},
-  "image": {{ (base_url ~ '/og/' ~ ('chronicle' if collection == 'rajatarangini' else 'archive') ~ '/' ~ (story.slug if collection == 'rajatarangini' else story.id) ~ '.png') | tojson }}
-}
-</script>
-{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <main class="site-page archive-story-page">
@@ -131,6 +120,14 @@
     </section>
 
     {% include "_continue_reading.html" %}
+
+    {{ source_strip(
+      source=source or story.get('source') or story.get('contributor'),
+      compiled_by=story.get('contributor') or story.get('compiler') or story.get('author'),
+      category=('Rajatarangini chronicle' if collection == 'rajatarangini' else (story.get('category') or 'Folktales')),
+      updated=story.get('updated_at') or story.get('created_at') or story.get('published_at'),
+      ref=story.get('slug') or story.get('id') or story.title
+    ) }}
   </article>
 </main>
 {% endblock %}

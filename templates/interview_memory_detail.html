@@ -1,29 +1,16 @@
 {% extends "base.html" %}
 {% from "_arrow.html" import arrow_out %}
+{% from "_source_strip.html" import source_strip %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}{{ memory.title | truncate(44, true, '…') }} · Memories of home{% endblock %}
-{% block meta_description %}{{ (memory.excerpt or memory.title or '')[:152] }}{% endblock %}
+{% block meta_description %}{{ ((memory.excerpt or memory.title) ~ ' Read this recorded memory in Satisar Archives, with its interviewer, place, cultural context and the Kashmiri family tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_title %}{{ memory.title }} · Memories of home · Satisar Archives{% endblock %}
-{% block og_description %}{{ (memory.excerpt or memory.title or '')[:200] }}{% endblock %}
+{% block og_description %}{{ ((memory.excerpt or memory.title) ~ ' Read this recorded memory in Satisar Archives, with its interviewer, place, cultural context and the Kashmiri family tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image_alt %}{{ memory.title }} — oral history from Memories of home{% endblock %}
 {% block og_type %}article{% endblock %}
 
-{% block jsonld %}
-{% set interviewer = memory.interviewer or memory.recorded_by %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": {{ memory.title | tojson }},
-  "description": {{ memory.subtitle | tojson }},
-  "author": {"@type": "Person", "name": {{ memory.byline | tojson }}},
-  {% if interviewer %}"contributor": {"@type": "Person", "name": {{ interviewer | tojson }}},
-  {% endif %}"publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
-  "mainEntityOfPage": {{ (base_url ~ request.path) | tojson }},
-  "image": {{ (base_url ~ '/og/interview/' ~ memory.slug ~ '.png') | tojson }}
-}
-</script>
-{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 {% set interviewer = memory.interviewer or memory.recorded_by %}
@@ -120,6 +107,14 @@
     </section>
 
     {% include "_continue_reading.html" %}
+
+    {{ source_strip(
+      source=memory.get('source'),
+      compiled_by=interviewer or memory.byline,
+      category='Memories of home',
+      updated=memory.get('updated_at') or memory.get('created_at') or memory.get('published_at'),
+      ref=memory.slug or memory.title
+    ) }}
   </article>
 </main>
 {% endblock %}

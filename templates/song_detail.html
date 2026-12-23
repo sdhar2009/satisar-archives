@@ -1,31 +1,14 @@
 {% extends "base.html" %}
+{% from "_source_strip.html" import source_strip %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}{% if song.slug in ('shiv-chamar-stotram', 'gauri-amba-gauri-dashakam') %}{{ song.title | truncate(28, true, '…') }} · Sanskrit stotra, lyrics & meaning{% else %}{{ song.title | truncate(36, true, '…') }} · Kashmiri lyrics & meaning{% endif %}{% endblock %}
-{% block meta_description %}{{ ((song.subtitle or song.excerpt or song.title) ~ ' — Romanized lyrics, English meaning and cultural context.') | truncate(155, true, '…') }}{% endblock %}
-{% block og_description %}{{ ((song.subtitle or song.excerpt or song.title) ~ ' — Romanized lyrics, English meaning and cultural context.') | truncate(200, true, '…') }}{% endblock %}
+{% block meta_description %}{{ ((song.subtitle or song.excerpt or song.title) ~ ' — Romanized lyrics, English meaning, translation notes and the cultural context of the Kashmiri song.') | striptags | trim | replace("'", "’") | truncate(155, true, '…', 0) }}{% endblock %}
+{% block og_description %}{{ ((song.subtitle or song.excerpt or song.title) ~ ' — Romanized lyrics, English meaning, translation notes and the cultural context of the Kashmiri song.') | striptags | trim | replace("'", "’") | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image %}{{ base_url }}/og/song/{{ song.slug }}.png{% endblock %}
 {% block og_type %}article{% endblock %}
 
-{% block jsonld %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "MusicComposition",
-  "name": {{ song.title | tojson }},
-  "alternateName": {{ song.subtitle | tojson }},
-  "description": {{ (song.excerpt or song.subtitle or '') | tojson }},
-  "genre": {{ song.category | tojson }},
-  "creditText": {{ song.attribution | tojson }},
-  "lyrics": {
-    "@type": "CreativeWork",
-    "text": {{ song_lyrics_text | tojson }}
-  },
-  "publisher": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}},
-  "mainEntityOfPage": {{ (base_url ~ '/songs/' ~ song.slug) | tojson }},
-  "image": {{ (base_url ~ '/og/song/' ~ song.slug ~ '.png') | tojson }}
-}
-</script>
-{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <main class="site-page">
@@ -198,6 +181,14 @@
           <a class="button button-primary" href="/contribute">Add a song or memory <span aria-hidden="true">→</span></a>
         </section>
     </div>
+
+    {{ source_strip(
+      source=song.get('source') or song.get('attribution'),
+      compiled_by=song.get('contributor') or song.get('compiler') or song.get('author'),
+      category=song.category,
+      updated=song.get('updated_at') or song.get('created_at') or song.get('published_at'),
+      ref=song.slug or song.title
+    ) }}
   </article>
 </main>
 {% endblock %}

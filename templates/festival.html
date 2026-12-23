@@ -1,28 +1,13 @@
 {% extends "base.html" %}
+{% from "_source_strip.html" import source_strip %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}{{ festival.title }} · Satisar Archives{% endblock %}
-{% block meta_description %}{{ (festival.note or festival.tithi) | striptags | truncate(155, true, '…', 0) }}{% endblock %}
+{% block meta_description %}{{ ((festival.note or festival.tithi) ~ ' See the lunar dates, tithi, customs and family traditions for this Kashmiri observance in Satisar Archives, and add it to your own calendar.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image %}{{ base_url }}/og/festival/{{ festival.slug }}.png{% endblock %}
 {% block og_type %}article{% endblock %}
 
-{% block jsonld %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Event",
-  "name": {{ festival.title | tojson }},
-  "description": {{ (festival.title ~ ' is a Kashmiri Pandit observance kept on ' ~ festival.tithi ~ '. Dates follow the Srinagar panchang, with differences by family tradition; see the upcoming dates and add them to your calendar.') | tojson }},
-  "startDate": {{ (event_start or (dates[0].date if dates else '')) | tojson }},
-  "url": {{ (base_url ~ '/festivals/' ~ festival.slug) | tojson }},
-  "image": {{ (base_url ~ '/og/festival/' ~ festival.slug ~ '.png') | tojson }},
-  "location": {"@type": "Place", "name": "Kashmir", "address": {"@type": "PostalAddress", "addressRegion": "Jammu and Kashmir", "addressCountry": "IN"}},
-  "eventSchedule": [
-    {% for d in dates %}{"@type": "Schedule", "startDate": {{ d.date | tojson }}}{{ "," if not loop.last }}{% endfor %}
-  ],
-  "organizer": {"@type": "Organization", "name": "Satisar Archives", "url": {{ base_url | tojson }}}
-}
-</script>
-{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <div class="site-page">
@@ -69,6 +54,14 @@
         </div>
       </section>
       {% endif %}
+
+      {{ source_strip(
+        source=festival.get('source') or festival.get('reference'),
+        compiled_by=festival.get('contributor') or festival.get('compiler'),
+        category='Observance',
+        updated=festival.get('updated_at') or festival.get('created_at'),
+        ref=festival.slug or festival.title
+      ) }}
     </div>
   </main>
 </div>
