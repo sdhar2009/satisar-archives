@@ -10610,7 +10610,7 @@ def _supabase_health_ping():
         conn = None
         try:
             conn = _postgres_connect()
-            conn.execute("select id from published_stories limit 1").fetchone()
+            conn.execute("select 1 from published_stories limit 1").fetchone()
             return True
         except Exception as exc:
             last_exc = exc
