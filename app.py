@@ -115,7 +115,8 @@ ARCHIVE_FOLKTALE_REDIRECTS = {
 LIVENESS_PATH = "/livez"
 HEALTH_PING_PATH = "/health"
 COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/feed.xml", "/llms.txt",
-                    "/api/health/panchang", LIVENESS_PATH, HEALTH_PING_PATH)
+                    "/.well-known/security.txt", "/api/health/panchang",
+                    LIVENESS_PATH, HEALTH_PING_PATH)
 
 
 def _archive_story_href(story_id):
@@ -498,6 +499,7 @@ def _article_jsonld(
     modified=None,
     extra=None,
 ):
+    base = _base_url().rstrip("/")
     node = {
         "@context": "https://schema.org",
         "@type": schema_type,
@@ -507,6 +509,7 @@ def _article_jsonld(
         "author": _jsonld_creator(author),
         "publisher": _jsonld_publisher(),
         "mainEntityOfPage": url,
+        "isPartOf": {"@id": f"{base}/#website"},
     }
     if contributor:
         node["contributor"] = _jsonld_creator(contributor)
@@ -568,6 +571,33 @@ def _breadcrumb_jsonld(*crumbs):
             }
             for position, (name, path) in enumerate(crumbs, start=1)
         ],
+    }
+
+
+def _collection_jsonld(name, description, path, items):
+    """CollectionPage with an ItemList. Items are (name, path) pairs."""
+    base = _base_url().rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": f"{base}{path}#collection",
+        "name": name,
+        "description": description,
+        "url": f"{base}{path}",
+        "isPartOf": {"@id": f"{base}/#website"},
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(items),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": position,
+                    "name": label,
+                    "url": f"{base}{href}",
+                }
+                for position, (label, href) in enumerate(items, start=1)
+            ],
+        },
     }
 
 
@@ -2657,6 +2687,25 @@ def _trending(limit=3):
 # ------------------------------------------------------------- visitor cookie
 
 @app.before_request
+def _redirect_trailing_slash():
+    """GET/HEAD /songs/ -> /songs (301) when the clean path is a real route."""
+    if request.method not in ("GET", "HEAD"):
+        return None
+    path = request.path
+    if len(path) <= 1 or not path.endswith("/"):
+        return None
+    stripped = path.rstrip("/")
+    if not stripped:
+        return None
+    try:
+        app.url_map.bind("").match(stripped, "GET")
+    except Exception:
+        return None
+    query = request.query_string.decode("utf-8", "ignore")
+    return redirect(stripped + (f"?{query}" if query else ""), code=301)
+
+
+@app.before_request
 def _remember_visitor():
     g.new_visitor = None
     if request.path in (HEALTH_PATH, PANCHANG_HEALTH_PATH, LIVENESS_PATH):
@@ -3453,6 +3502,14 @@ def songs():
         active_path="/songs",
         songs=SONGS,
         categories=categories,
+        structured_data=[_collection_jsonld(
+            "Kashmiri Songs, Bhajans & Chants",
+            "Traditional Kashmiri songs, wedding verses, bhajans and chants with"
+            " Romanized lyrics, English meanings and cultural context.",
+            "/songs",
+            [(song.get("title") or song["slug"], f"/songs/{song['slug']}")
+             for song in SONGS if _is_public_entry(song) and song.get("slug")],
+        )],
     )
 
 
@@ -3740,20 +3797,24 @@ def stories():
         trending=_trending(),
         topics=STORY_TOPICS,
         editorial=[{**story, "read_minutes": story["read_time"]} for story in _trinity_records("stories")],
-        structured_data=[
-            {
-                "@context": "https://schema.org",
-                "@type": "CollectionPage",
-                "name": "Kashmiri Stories, Folktales & Interviews",
-                "description": "Kashmiri folktales, Rajatarangini chronicles, archived folktales and first-hand interviews from Satisar Archives.",
-                "url": f"{_base_url().rstrip('/')}/stories",
-                "isPartOf": {
-                    "@type": "WebSite",
-                    "name": SITE_NAME,
-                    "url": _base_url(),
-                },
-            }
-        ],
+        structured_data=[_collection_jsonld(
+            "Kashmiri Stories, Folktales & Interviews",
+            "Kashmiri folktales, Rajatarangini chronicles, archived folktales and"
+            " first-hand interviews from Satisar Archives.",
+            "/stories",
+            [(tale.get("title") or tale["slug"], f"/folktales/{tale['slug']}")
+             for tale in FOLKTALES if _is_public_entry(tale) and tale.get("slug")]
+            + [(story.get("title") or story["id"], f"/stories/archive/{story['id']}")
+               for story in RECORDED_ARCHIVE_STORIES
+               if _is_public_entry(story) and story.get("id")
+               and story["id"] not in ARCHIVE_FOLKTALE_REDIRECTS]
+            + [(story.get("title") or story["slug"], f"/stories/rajatarangini/{story['slug']}")
+               for story in RAJATARANGINI_STORIES
+               if _is_public_entry(story) and story.get("slug")]
+            + [(memory.get("title") or memory["slug"], f"/memories/{memory['slug']}")
+               for memory in INTERVIEW_MEMORIES
+               if _is_public_entry(memory) and memory.get("slug")],
+        )],
     )
 
 
@@ -8303,6 +8364,13 @@ def places():
         active_path="/places",
         place_cards=cards,
         category_counts=counts,
+        structured_data=[_collection_jsonld(
+            "Places — Satisar Archives",
+            "Shrines, springs, temples and neighbourhoods that hold Kashmiri memory.",
+            "/places",
+            [(card.get("name") or card["id"], f"/places#{card['id']}")
+             for card in cards if card.get("id")],
+        )],
     )
 
 
@@ -10526,6 +10594,22 @@ def llms_txt():
     return response
 
 
+@app.get("/.well-known/security.txt")
+def security_txt():
+    """RFC 9116 security contact file, using the public archive address."""
+    base = _base_url().rstrip("/")
+    body = "\n".join([
+        "Contact: mailto:satisararchives@gmail.com",
+        f"Canonical: {base}/.well-known/security.txt",
+        "Preferred-Languages: en",
+        "Expires: 2027-12-31T23:59:59.000Z",
+        "",
+    ])
+    response = Response(body, mimetype="text/plain")
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
 _OG_CACHE = {}
 _OG_FONTS = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
@@ -10821,7 +10905,19 @@ def festivals_index():
     entries = sorted(_festival_index().values(), key=lambda e: e["title"])
     for entry in entries:
         entry["next"] = _next_festival_date(entry["dates"])
-    return render_template("festivals.html", active_path="/calendar", festivals=entries)
+    return render_template(
+        "festivals.html",
+        active_path="/calendar",
+        festivals=entries,
+        structured_data=[_collection_jsonld(
+            "Observances — Satisar Archives",
+            "Named Kashmiri observances with their lunar dates, tithi and the years"
+            " they fall in.",
+            "/festivals",
+            [(entry.get("title") or entry["slug"], f"/festivals/{entry['slug']}")
+             for entry in entries],
+        )],
+    )
 
 
 # ------------------------------------------------------------ 5. health alarm
@@ -11457,12 +11553,35 @@ def _glossary_anchor(term):
 @app.get("/glossary")
 def glossary_page():
     groups, total = _glossary_groups()
+    base = _base_url().rstrip("/")
+    terms = []
+    for entry in _GLOSSARY.get("entries", []):
+        term = str(entry.get("term") or "").strip()
+        meaning = str(entry.get("meaning") or "").strip()
+        if not term or not meaning:
+            continue
+        terms.append({
+            "@type": "DefinedTerm",
+            "name": term,
+            "description": meaning,
+            "url": f"{base}/glossary#w-{term.lower().replace(' ', '-')}",
+        })
+    glossary_jsonld = {
+        "@context": "https://schema.org",
+        "@type": "DefinedTermSet",
+        "@id": f"{base}/glossary#glossary",
+        "name": "Kashmiri Glossary",
+        "url": f"{base}/glossary",
+        "isPartOf": {"@id": f"{base}/#website"},
+        "hasDefinedTerm": terms,
+    }
     return render_template(
         "glossary.html",
         active_path="/glossary",
         groups=groups,
         total=total,
         note=_GLOSSARY.get("note"),
+        structured_data=[glossary_jsonld],
     )
 
 

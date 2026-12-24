@@ -7,6 +7,13 @@
 {% block meta_description %}{{ ((story.excerpt or story.body or story.title) ~ ' Read the full story in Satisar Archives, with its source, context, and the Kashmiri memory and tradition it records for readers across generations.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image %}{{ story.share_image or (base_url ~ '/og/story/' ~ story.slug ~ '.png') }}{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block citation_meta %}
+  <meta name="citation_title" content="{{ story.title }}" />
+  <meta name="citation_author" content="{{ story.get('author_name') or 'Satisar Archives' }}" />
+  <meta name="citation_public_url" content="{{ base_url }}{{ request.path }}" />
+  {% set cite_date = (story.get('published_at') or '') | string | trim %}
+  {% if cite_date | length >= 10 %}<meta name="citation_publication_date" content="{{ cite_date[:10] }}" />{% endif %}
+{% endblock %}
 
 {% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 

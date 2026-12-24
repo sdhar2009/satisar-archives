@@ -10,6 +10,13 @@
 {% block og_image %}{{ base_url }}/og/interview/{{ memory.slug }}.png{% endblock %}
 {% block og_image_alt %}{{ memory.title }} — oral history from Memories of home{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block citation_meta %}
+  <meta name="citation_title" content="{{ memory.title }}" />
+  <meta name="citation_author" content="{{ interviewer or memory.byline or 'Satisar Archives' }}" />
+  <meta name="citation_public_url" content="{{ base_url }}{{ request.path }}" />
+  {% set cite_date = (memory.get('published_at') or memory.get('date') or '') | string | trim %}
+  {% if cite_date | length >= 10 %}<meta name="citation_publication_date" content="{{ cite_date[:10] }}" />{% endif %}
+{% endblock %}
 
 {% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}Kashmiri Glossary & Word Meanings — Satisar Archives{% endblock %}
 {% block meta_description %}Kashmiri words from the archive folktales and recorded memories, with meanings, pronunciation, context and links to the source text in the collection.{% endblock %}
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <div class="site-page">

@@ -25,6 +25,7 @@
   <meta property="og:image:alt" content="{% block og_image_alt %}Satisar Archives — Kashmiri folktales, oral histories and lunar calendar{% endblock %}" />
   <meta property="og:url" content="{% block og_url %}{{ self.canonical() | trim }}{% endblock %}" />
   <meta property="og:type" content="{% block og_type %}website{% endblock %}" />
+  <meta property="og:locale" content="en_IN" />
   <meta property="og:site_name" content="Satisar Archives" />
   <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}" />
   <meta name="twitter:title" content="{% block twitter_title %}{{ og_title_text }}{% endblock %}" />
@@ -32,6 +33,7 @@
   <meta name="twitter:image" content="{{ self.og_image() | striptags | trim }}" />
   <meta name="twitter:image:alt" content="{{ self.og_image_alt() | striptags | trim }}" />
   <meta name="twitter:url" content="{{ self.og_url() | striptags | trim }}" />
+  {% block citation_meta %}{% endblock %}
   {% block jsonld %}{% endblock %}
   <meta name="theme-color" content="#315d49" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

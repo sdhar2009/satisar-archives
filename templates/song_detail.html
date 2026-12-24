@@ -7,6 +7,13 @@
 {% block og_description %}{{ ((song.subtitle or song.excerpt or song.title) ~ ' — Romanized lyrics, English meaning, translation notes and the cultural context of the Kashmiri song.') | striptags | trim | replace("'", "’") | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_image %}{{ base_url }}/og/song/{{ song.slug }}.png{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block citation_meta %}
+  <meta name="citation_title" content="{{ song.title }}" />
+  <meta name="citation_author" content="{{ song.get('contributor') or song.get('compiler') or song.get('author') or 'Satisar Archives' }}" />
+  <meta name="citation_public_url" content="{{ base_url }}{{ request.path }}" />
+  {% set cite_date = (song.get('published_at') or song.get('date') or '') | string | trim %}
+  {% if cite_date | length >= 10 %}<meta name="citation_publication_date" content="{{ cite_date[:10] }}" />{% endif %}
+{% endblock %}
 
 {% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 

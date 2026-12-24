@@ -9,6 +9,13 @@
 {% block og_image %}{{ base_url }}/og/folktale/{{ tale.slug }}.png{% endblock %}
 {% block og_image_alt %}{{ tale.title }} — {{ tale.kind }} in Satisar Archives{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block citation_meta %}
+  <meta name="citation_title" content="{{ tale.title }}" />
+  <meta name="citation_author" content="{{ tale.get('contributor') or tale.get('compiler') or tale.get('author') or 'Satisar Archives' }}" />
+  <meta name="citation_public_url" content="{{ base_url }}{{ request.path }}" />
+  {% set cite_date = (tale.get('published_at') or tale.get('date') or '') | string | trim %}
+  {% if cite_date | length >= 10 %}<meta name="citation_publication_date" content="{{ cite_date[:10] }}" />{% endif %}
+{% endblock %}
 
 {% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
