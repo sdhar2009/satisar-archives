@@ -457,7 +457,8 @@ class PublicSurfaceTests(unittest.TestCase):
                     elif path == "/about":
                         self.assertIn("AboutPage", types)
                     elif path not in ("/stories",):
-                        self.assertTrue(types & {"Article", "CreativeWork"}, types)
+                        self.assertTrue(types & {"Article", "CreativeWork", "MusicComposition"}, types)
+
         finally:
             conn = app_module._connect_contributions()
             try:

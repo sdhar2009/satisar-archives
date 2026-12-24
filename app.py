@@ -3463,7 +3463,7 @@ def song_detail(slug):
     ).strip()
     song_base = _base_url().rstrip("/")
     song_jsonld = _article_jsonld(
-        schema_type="CreativeWork",
+        schema_type="MusicComposition",
         headline=song.get("title") or "",
         description=song.get("excerpt") or song.get("subtitle") or song.get("title") or "",
         url=f"{song_base}/songs/{song['slug']}",
@@ -3477,13 +3477,7 @@ def song_detail(slug):
             "genre": song.get("category") or "",
             "creditText": song.get("attribution") or "",
             "lyrics": {"@type": "CreativeWork", "text": song_lyrics_text},
-            "musicComposition": {
-                "@type": "MusicComposition",
-                "name": song.get("title") or "",
-                "alternateName": song.get("subtitle") or "",
-                "genre": song.get("category") or "",
-                "creditText": song.get("attribution") or "",
-            },
+           
         },
     )
     return render_template(
