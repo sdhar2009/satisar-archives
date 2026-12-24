@@ -49,6 +49,7 @@ import uuid
 from collections import defaultdict, deque
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
+from email.utils import format_datetime
 from pathlib import Path
 
 from flask import (Flask, abort, g, has_request_context, jsonify, make_response,
@@ -113,7 +114,8 @@ ARCHIVE_FOLKTALE_REDIRECTS = {
 }
 LIVENESS_PATH = "/livez"
 HEALTH_PING_PATH = "/health"
-COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/api/health/panchang", LIVENESS_PATH, HEALTH_PING_PATH)
+COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/feed.xml", "/llms.txt",
+                    "/api/health/panchang", LIVENESS_PATH, HEALTH_PING_PATH)
 
 
 def _archive_story_href(story_id):
@@ -10279,6 +10281,7 @@ def _sitemap_entries():
         ("/about", "0.6", "yearly"),
         ("/impact", "0.6", "monthly"),
         ("/suggest", "0.4", "yearly"),
+        ("/tour", "0.4", "yearly"),
         ("/songs", "0.8", "monthly"),
     ):
         add(path, priority, changefreq)
@@ -10330,6 +10333,190 @@ def sitemap_xml():
     parts.append("</urlset>")
     response = Response("\n".join(parts), mimetype="application/xml")
     response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
+def _rss_text(value):
+    """Escape text for XML character data and attributes."""
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(value or ""))
+    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;").replace("'", "&apos;"))
+
+
+def _rss_date(value):
+    """An ISO timestamp as an RFC 822 date, or blank when unreadable."""
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return format_datetime(parsed.astimezone(timezone.utc))
+
+
+def _feed_items(limit=50):
+    """Public feed items: dated database entries first, then curated entries.
+
+    The curated folktales, songs and chronicles are always present, so the
+    feed is never empty when the database is down.
+    """
+    base = _base_url()
+    dated, curated = [], []
+
+    def add(bucket, title, link, description, pub_date="", category=""):
+        title = re.sub(r"\s+", " ", str(title or "")).strip()
+        if not title:
+            return
+        bucket.append({
+            "title": title,
+            "link": link,
+            "description": str(description or "").strip(),
+            "pub_date": pub_date,
+            "category": str(category or "").strip(),
+            "sort": pub_date,
+        })
+
+    try:
+        for story in _published_stories(limit=15):
+            slug = story.get("slug")
+            if not slug:
+                continue
+            add(dated, story.get("title") or slug, f"{base}/stories/{slug}",
+                _excerpt_of(story.get("excerpt") or story.get("body") or "", limit=280),
+                _rss_date(story.get("published_at")), story.get("category") or "Story")
+    except Exception:
+        app.logger.warning("feed: published stories unavailable", exc_info=True)
+    try:
+        conn = _connect_contributions()
+        try:
+            rows = conn.execute(
+                "select * from story_contributions"
+                " where status = 'approved' and publication_permission = 1"
+                " order by created_at desc limit 10"
+            ).fetchall()
+        finally:
+            conn.close()
+        for row in rows:
+            item_id = _row_get(row, "id")
+            if not item_id:
+                continue
+            add(dated, _row_get(row, "story_title") or "A member memory",
+                f"{base}/memories/{item_id}",
+                _excerpt_of(_public_text_for(row), limit=280),
+                _rss_date(_row_get(row, "created_at")),
+                _row_get(row, "category") or "Memory")
+    except Exception:
+        app.logger.warning("feed: member memories unavailable", exc_info=True)
+
+    folktales_added = 0
+    for tale in FOLKTALES:
+        if folktales_added >= 10:
+            break
+        if _is_public_entry(tale) and tale.get("slug"):
+            add(curated, tale.get("title"), f"{base}/folktales/{tale['slug']}",
+                _excerpt_of(tale.get("summary") or tale.get("subtitle") or "", limit=280),
+                category="Folktale")
+            folktales_added += 1
+    songs_added = 0
+    for song in SONGS:
+        if songs_added >= 10:
+            break
+        if _is_public_entry(song) and song.get("slug"):
+            add(curated, song.get("title"), f"{base}/songs/{song['slug']}",
+                _excerpt_of(song.get("subtitle") or song.get("excerpt") or "", limit=280),
+                category="Song")
+            songs_added += 1
+    chronicles_added = 0
+    for story in RAJATARANGINI_STORIES:
+        if chronicles_added >= 6:
+            break
+        if _is_public_entry(story) and story.get("slug"):
+            add(curated, story.get("title"),
+                f"{base}/stories/rajatarangini/{story['slug']}",
+                _excerpt_of(story.get("summary") or story.get("subtitle")
+                            or story.get("excerpt") or "", limit=280),
+                category="Chronicle")
+            chronicles_added += 1
+
+    dated.sort(key=lambda item: item["sort"], reverse=True)
+    return (dated + curated)[:limit]
+
+
+@app.get("/feed.xml")
+def feed_xml():
+    """RSS 2.0 feed of the latest public items."""
+    base = _rss_text(_base_url())
+    parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        "  <channel>",
+        "    <title>Satisar Archives</title>",
+        f"    <link>{base}/</link>",
+        "    <description>A living archive of Kashmiri memory: folktales, songs,"
+        " interviews, sacred places and the traditional calendar.</description>",
+        "    <language>en</language>",
+        f'    <atom:link href="{base}/feed.xml" rel="self" type="application/rss+xml" />',
+        f"    <lastBuildDate>{format_datetime(datetime.now(timezone.utc))}</lastBuildDate>",
+    ]
+    for item in _feed_items():
+        parts.append("    <item>")
+        parts.append(f"      <title>{_rss_text(item['title'])}</title>")
+        parts.append(f"      <link>{_rss_text(item['link'])}</link>")
+        parts.append(f'      <guid isPermaLink="true">{_rss_text(item["link"])}</guid>')
+        if item["description"]:
+            parts.append(f"      <description>{_rss_text(item['description'])}</description>")
+        if item["category"]:
+            parts.append(f"      <category>{_rss_text(item['category'])}</category>")
+        if item["pub_date"]:
+            parts.append(f"      <pubDate>{item['pub_date']}</pubDate>")
+        parts.append("    </item>")
+    parts += ["  </channel>", "</rss>", ""]
+    response = Response("\n".join(parts), content_type="application/rss+xml; charset=utf-8")
+    response.headers["Cache-Control"] = "public, max-age=1800"
+    return response
+
+
+@app.get("/llms.txt")
+def llms_txt():
+    """Plain Markdown map of the archive for AI search crawlers."""
+    base = _base_url()
+    lines = [
+        "# Satisar Archives",
+        "",
+        "> A living archive of Kashmiri memory: folktales, songs, interviews,"
+        " sacred places, a glossary and the traditional calendar, kept for the next generation.",
+        "",
+        "## Collections",
+        "",
+        f"- [Stories]({base}/stories): Kashmiri folktales, Rajatarangini chronicles,"
+        " archive stories and family memories.",
+        f"- [Songs]({base}/songs): traditional Kashmiri songs, bhajans and chants,"
+        " with Romanized lyrics and English meanings.",
+        f"- [Memories]({base}/memories): interviews with Kashmiri elders and"
+        " approved memories shared by readers.",
+        f"- [Festivals]({base}/festivals): named Kashmiri observances with their"
+        " lunar dates and the years they fall in.",
+        f"- [Calendar]({base}/calendar): the traditional Kashmiri calendar with"
+        " lunar month, tithi and daily observances.",
+        f"- [Places]({base}/places): shrines, springs, temples and neighbourhoods"
+        " that hold Kashmiri memory.",
+        f"- [Glossary]({base}/glossary): Kashmiri words with meanings,"
+        " pronunciation and context.",
+        f"- [About]({base}/about): who runs the archive and how its sources are"
+        " reviewed.",
+        "",
+        "## Feeds and maps",
+        "",
+        f"- [Sitemap]({base}/sitemap.xml): every public page in the archive.",
+        f"- [RSS feed]({base}/feed.xml): the latest public stories, memories,"
+        " folktales, songs and chronicles.",
+        "",
+    ]
+    response = Response("\n".join(lines), mimetype="text/plain")
+    response.headers["Cache-Control"] = "public, max-age=86400"
     return response
 
 

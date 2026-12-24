@@ -13,6 +13,7 @@
   {% set og_title_text = og_title_block | striptags | trim %}
   {% set og_description_text = og_description_block | striptags | trim | truncate(158, true, '…', 0) %}
   <link rel="canonical" href="{% block canonical %}{{ base_url }}{{ request.path }}{% endblock %}" />
+  <link rel="alternate" type="application/rss+xml" title="Satisar Archives" href="{{ base_url }}/feed.xml" />
   <link rel="icon" href="/static/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/static/images/logo-180.png" />
   <link rel="manifest" href="/static/site.webmanifest" />

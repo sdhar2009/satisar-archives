@@ -2279,7 +2279,8 @@ def main():
 
     bad_og = og_tags(member.get("/calendar?date=bad").get_data(as_text=True))
     check("a malformed date falls back to the calendar OG title",
-          bad_og["title"].startswith("Calendar") and "date=" not in bad_og["url"],
+          bad_og["title"] == "Kashmiri Calendar & Lunar Dates — Satisar Archives"
+          and "date=" not in bad_og["url"],
           (bad_og["title"], bad_og["url"]))
 
     for label, url, _prose, _bar, _reflections in reading_pages:
@@ -4137,7 +4138,7 @@ def main():
     impact_html = guest.get("/impact").get_data(as_text=True)
     community_html = guest.get("/community").get_data(as_text=True)
     check("/impact has the clearer title",
-          "Archive Impact & Public Numbers · Satisar Archives" in impact_html)
+          "Archive Impact & Public Numbers — Satisar Archives" in impact_html)
     check("/community has the clearer title",
           "Community Notes & Memories · Satisar Archives" in community_html)
 

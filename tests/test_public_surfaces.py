@@ -14,6 +14,7 @@ import re
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
@@ -472,6 +473,65 @@ class PublicSurfaceTests(unittest.TestCase):
                 conn.commit()
             finally:
                 conn.close()
+
+    def test_feed_serves_valid_rss_with_public_items(self):
+        with self._clean_production_env():
+            response = self.client.get("/feed.xml")
+            self.addCleanup(response.close)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("application/rss+xml", response.content_type or "")
+            body = response.get_data(as_text=True)
+            self.assertNotIn("vercel.app", body.lower())
+            root = ET.fromstring(body)
+            self.assertEqual(root.tag, "rss")
+            self.assertEqual(root.get("version"), "2.0")
+            channel = root.find("channel")
+            self.assertIsNotNone(channel, "missing channel")
+            self.assertEqual(channel.findtext("title"), "Satisar Archives")
+            self.assertEqual(channel.findtext("link"), f"{PRODUCTION}/")
+            self.assertTrue(channel.findtext("description"))
+            items = channel.findall("item")
+            self.assertTrue(items, "feed has no items")
+            for item in items:
+                link = item.findtext("link") or ""
+                self.assertTrue(link.startswith(PRODUCTION + "/"), link)
+                self.assertTrue((item.findtext("title") or "").strip())
+                self.assertEqual(item.findtext("guid"), link)
+            folktale_slug = app_module.FOLKTALES[0]["slug"]
+            self.assertIn(f"{PRODUCTION}/folktales/{folktale_slug}", body)
+
+            home = self.client.get("/")
+            self.addCleanup(home.close)
+            self.assertIn(
+                f'<link rel="alternate" type="application/rss+xml" '
+                f'title="Satisar Archives" href="{PRODUCTION}/feed.xml"',
+                home.get_data(as_text=True),
+            )
+
+    def test_llms_txt_lists_live_collections(self):
+        with self._clean_production_env():
+            response = self.client.get("/llms.txt")
+            self.addCleanup(response.close)
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(
+                (response.content_type or "").startswith("text/plain"),
+                response.content_type,
+            )
+            body = response.get_data(as_text=True)
+            self.assertTrue(body.startswith("# Satisar Archives\n"))
+            self.assertTrue(any(line.startswith("> ") for line in body.splitlines()))
+            for path in (
+                "/stories", "/songs", "/memories", "/festivals", "/calendar",
+                "/places", "/glossary", "/about", "/sitemap.xml", "/feed.xml",
+            ):
+                self.assertIn(f"({PRODUCTION}{path})", body)
+            urls = re.findall(r"\((https?://[^)]+)\)", body)
+            self.assertTrue(urls)
+            for url in urls:
+                self.assertTrue(url.startswith(PRODUCTION + "/"), url)
+                page = self.client.get(url[len(PRODUCTION):])
+                self.addCleanup(page.close)
+                self.assertEqual(page.status_code, 200, url)
 
     def test_safe_next_only_allows_same_site_paths(self):
         valid = "/stories/himal-nagrai#reflections"
