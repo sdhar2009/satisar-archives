@@ -1,5 +1,24 @@
 [
   {
+    "id": "2026-12-24-seo-metadata-feeds-citations-readme",
+    "date": "2026-12-24",
+    "title": "Finishing SEO metadata, RSS feed, entry citations and the public README",
+    "category": "Backend",
+    "tier": "moderate",
+    "trigger": "After launch, the homepage still carried a long title, section titles mixed their punctuation, share-card and ZIP export hosts were hardcoded to the Render domain, there was no RSS feed or crawler map for AI search, per-entry share cards and breadcrumbs were missing on some detail types, /tour was absent from sitemap.xml, entries had no citation control, the manifest background colour sat off the dark green palette, 404 responses sent no X-Robots-Tag header, and the README had no verified counts.",
+    "fix": "Set the homepage title to Satisar Archives — Kashmiri Cultural Archive, moved every public index page to the <Section> — Satisar Archives pattern with unique 110-155 character descriptions, derived share-card and ZIP export hosts from _base_url, wired per-entry og:image and BreadcrumbList JSON-LD across all detail types, wrapped visible dates in <time datetime>, moved song JSON-LD to a top-level MusicComposition, added /feed.xml, /llms.txt, X-Robots-Tag noindex on private and error routes, a Cite entry control on the shared source strip, the #315d49 manifest background colour, /tour in the sitemap, a README with the verified inventory, and fast-forwarded GitHub origin/main to match GitLab.",
+    "plain_trigger": "Search and share previews were uneven between pages, there was no feed for readers or map for AI crawlers, entry pages had no citation button, and the project README did not list real numbers.",
+    "plain_fix": "Made page titles and descriptions consistent, added share cards and breadcrumbs to every entry type, shipped an RSS feed and llms.txt, added a one-click citation button, tidied the manifest and 404 headers, wrote a README with exact archive counts, and synced GitHub with GitLab.",
+    "commits": [
+      "7cfc58e",
+      "c8de393",
+      "c75f300",
+      "82433a6",
+      "24d7ade",
+      "54b9d66"
+    ]
+  },
+  {
     "id": "2026-12-22-mobile-accessibility-contrast-layout",
     "date": "2026-12-22",
     "title": "Refining mobile hierarchy, accessibility and layout stability",

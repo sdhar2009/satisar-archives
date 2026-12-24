@@ -37,6 +37,7 @@
               <li><span class="ritual-pill">{{ item }}</span></li>
               {% endfor %}
             </ul>
+            {% if node.festival_slug %}<a class="ritual-festival-link" href="/festivals/{{ node.festival_slug }}">Open the {{ node.festival_name }} page <span aria-hidden="true">→</span></a>{% endif %}
             <a class="ritual-suggest" href="/suggest?target=calendar:{{ node.id }}">Suggest a correction</a>
           </div>
         </details>

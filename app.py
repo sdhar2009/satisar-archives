@@ -8549,6 +8549,7 @@ def _resolve_record_tithi(entry: dict, year: int) -> date | None:
 def _ritual_timeline(today: date) -> list[dict]:
     """Prose records, re-dated from the computed panchang for their own year."""
     rows = observances.rows(years=(today.year - 1, today.year, today.year + 1))
+    festival_slugs = _festival_index()
     nodes = []
     claimed = set()
     entries = _trinity_records("calendar")
@@ -8592,6 +8593,7 @@ def _ritual_timeline(today: date) -> list[dict]:
         claimed.add(when.isoformat())
         nodes.append({
             **entry,
+            "festival_slug": slug if slug in festival_slugs else "",
             "gregorian_date": when.isoformat(),
             "lunar_date": lunar or f'{info["month"]} {info["paksha"]} {info["tithi_name"]}',
             "date_label": _format_human(when, with_year=True),
