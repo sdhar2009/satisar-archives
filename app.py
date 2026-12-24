@@ -429,7 +429,8 @@ def _jsonld_website(base_url, description):
         "@type": "WebSite",
         "@id": f"{base}/#website",
         "name": SITE_NAME,
-        "url": base,
+        "alternateName": ["Satisar-Archives"],
+        "url": f"{base}/",
         "description": description,
         "publisher": {"@id": f"{base}/#organization"},
         "potentialAction": {
@@ -3328,6 +3329,20 @@ def home():
         structured_data=[
             _jsonld_website(_base_url(), HOME_META_DESCRIPTION),
             _jsonld_organization(_base_url()),
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "@id": f"{_base_url()}/#webpage",
+                "url": f"{_base_url()}/",
+                "name": SITE_NAME,
+                "isPartOf": {"@id": f"{_base_url()}/#website"},
+                "primaryImageOfPage": {
+                    "@type": "ImageObject",
+                    "url": f"{_base_url()}/static/img/search-thumb-square.png",
+                    "width": 1080,
+                    "height": 1080,
+                },
+            },
         ],
     )
 
@@ -10140,7 +10155,7 @@ def robots_txt():
         "Disallow: /rooms",
         "Disallow: /api/",
         "",
-        f"Sitemap: {PRODUCTION_SITEMAP_URL}",
+        f"Sitemap: {_base_url()}/sitemap.xml",
         "",
     ])
     response = Response(body, mimetype="text/plain")

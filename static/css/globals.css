@@ -1363,6 +1363,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 480; }
 .story-card-link { display: block; color: inherit; text-decoration: none; transition: transform 220ms cubic-bezier(.2, .7, .3, 1), box-shadow 220ms, border-color 220ms; }
 .story-card-link:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); }
 .story-card-link .story-card-copy { padding: 20px; }
+.home-latest-grid .story-card-copy h3 a { color: inherit; text-decoration: none; }
+.home-latest-grid .story-card-copy h3 a:hover, .home-latest-grid .story-card-copy h3 a:focus-visible { color: var(--accent); text-decoration: underline; }
 
 /* Single-story archive pages: an illuminated folio inside the existing site palette. */
 .archive-story-page { padding-top: 30px; }
@@ -6188,7 +6190,8 @@ body.dark-theme .hearth-storyteller-stage {
 .voice-card-excerpt { margin: 2px 0 0; color: var(--ink); font: 400 16px/1.5 Georgia, serif; letter-spacing: -0.01em; }
 .voice-card-by { margin-top: auto; color: var(--accent); font-size: 10px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
 .voice-card-interviewer { color: var(--subtle); font-size: 10px; line-height: 1.45; }
-.voice-card-title { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.voice-card-title { color: var(--muted); font-size: 11px; line-height: 1.5; text-decoration: none; }
+.voice-card-title:hover, .voice-card-title:focus-visible { color: var(--accent); text-decoration: underline; }
 .voice-card .text-link { margin-top: 10px; font-size: 11px; }
 
 /* ---------- Contribute strip (home + stories) ---------- */
@@ -10154,7 +10157,9 @@ html[data-reading-size="lg"] .song-meaning p { font-size: 17px; }
   color: var(--ink);
   font: 400 clamp(19px, 2vw, 23px)/1.2 var(--font-display, Georgia, serif);
   letter-spacing: -.02em;
+  text-decoration: none;
 }
+.home-song-title:hover, .home-song-title:focus-visible { color: var(--accent); text-decoration: underline; }
 .home-song-excerpt { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
 .home-song-card .text-link { margin-top: 2px; }
 @media (max-width: 767px) {

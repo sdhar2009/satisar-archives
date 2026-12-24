@@ -198,15 +198,15 @@
         </div>
         <div class="voice-grid">
           {% for memory in interviews %}
-          <a class="voice-card{{ ' voice-card-featured' if loop.first }}" href="/memories/{{ memory.slug }}">
+          <article class="voice-card{{ ' voice-card-featured' if loop.first }}">
             <span class="voice-card-quote" aria-hidden="true">“</span>
             <p class="voice-card-place"><span aria-hidden="true">⌖</span> {{ memory.place }}</p>
             <p class="voice-card-excerpt">{{ memory.excerpt }}</p>
             <span class="voice-card-by">As told by {{ memory.byline }}</span>
             {% if memory.interviewer %}<span class="voice-card-interviewer">Interviewed by {{ memory.interviewer }}</span>{% endif %}
-            <span class="voice-card-title">{{ memory.title }}</span>
-            <span class="text-link">Read this memory <span aria-hidden="true">→</span></span>
-          </a>
+            <a class="voice-card-title" href="/memories/{{ memory.slug }}">{{ memory.title }}</a>
+            <a class="text-link" href="/memories/{{ memory.slug }}">Read this memory <span aria-hidden="true">→</span></a>
+          </article>
           {% endfor %}
         </div>
       </div>
@@ -224,10 +224,10 @@
         </div>
         <div class="story-grid home-latest-grid">
           {% for story in latest %}
-          <a class="story-card story-card-link" href="/stories/{{ story.slug }}">
+          <article class="story-card story-card-link">
             <div class="story-card-copy">
               <p class="eyebrow">{{ story.category }}</p>
-              <h3>{{ story.title }}</h3>
+              <h3><a href="/stories/{{ story.slug }}">{{ story.title }}</a></h3>
               <p>{{ story.excerpt }}</p>
               <p class="story-byline">Shared by {{ story.author_name }} · {{ story.published_at|timeago }}</p>
               {% if story.stats.reactions or story.stats.comments or story.stats.views %}
@@ -238,7 +238,7 @@
               </p>
               {% endif %}
             </div>
-          </a>
+          </article>
           {% endfor %}
         </div>
       </div>
@@ -293,12 +293,12 @@
         </div>
         <div class="home-songs-grid">
           {% for song in songs %}
-          <a class="home-song-card" href="/songs/{{ song.slug }}">
+          <article class="home-song-card">
             <span class="home-song-category">{{ song.category }}</span>
-            <strong class="home-song-title">{{ song.title }}</strong>
+            <a class="home-song-title" href="/songs/{{ song.slug }}">{{ song.title }}</a>
             <span class="home-song-excerpt">{{ song.excerpt|truncate(118, true, '…') }}</span>
-            <span class="text-link">Read the song <span aria-hidden="true">→</span></span>
-          </a>
+            <a class="text-link" href="/songs/{{ song.slug }}">Read the song <span aria-hidden="true">→</span></a>
+          </article>
           {% endfor %}
         </div>
       </div>

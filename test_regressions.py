@@ -3941,9 +3941,25 @@ def main():
 
     robots = guest.get("/robots.txt")
     robots_text = robots.get_data(as_text=True)
-    check("/robots.txt returns 200 and points to the production sitemap",
+    check("/robots.txt returns 200 and points to the configured sitemap",
           robots.status_code == 200
-          and "Sitemap: https://satisar-archives.onrender.com/sitemap.xml" in robots_text)
+          and "Sitemap: http://localhost/sitemap.xml" in robots_text)
+    saved_base, saved_site = os.environ.get("BASE_URL"), os.environ.get("SITE_URL")
+    os.environ["BASE_URL"] = ""
+    os.environ["SITE_URL"] = ""
+    try:
+        default_robots_text = guest.get("/robots.txt").get_data(as_text=True)
+    finally:
+        if saved_base is None:
+            os.environ.pop("BASE_URL", None)
+        else:
+            os.environ["BASE_URL"] = saved_base
+        if saved_site is None:
+            os.environ.pop("SITE_URL", None)
+        else:
+            os.environ["SITE_URL"] = saved_site
+    check("/robots.txt falls back to the production sitemap by default",
+          "Sitemap: https://satisar-archives.onrender.com/sitemap.xml" in default_robots_text)
     check("/robots.txt blocks private and account routes",
           all(f"Disallow: {path}" in robots_text for path in
               ("/review", "/admin", "/profile", "/auth", "/api/")))
