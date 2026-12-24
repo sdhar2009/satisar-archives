@@ -1,33 +1,63 @@
-# Satisar Archives
+<p align="center">
+  <img src="static/img/search-thumb-square.png" alt="Satisar Archives emblem" width="140" height="140" />
+</p>
 
-Satisar Archives is a community archive of Kashmiri stories, songs, interviews, places, and calendar traditions. It preserves family memories, oral-history interviews, folktales, Rajatarangini chronicles, devotional songs, and a Kashmiri tithi calendar, with consent and keeper review behind every public contribution.
+<h1 align="center">Satisar Archives</h1>
 
-Live site: https://satisar-archives.onrender.com
+<p align="center">
+  A living archive of Kashmiri memory: folktales, songs, oral-history interviews, sacred places, a glossary and the traditional lunar calendar, kept for the next generation.
+</p>
 
-## What it preserves
+<p align="center">
+  <a href="https://satisar-archives.onrender.com/"><strong>Visit the live archive →</strong></a>
+</p>
 
-- Kashmiri folktales and Rajatarangini chronicle tales
-- Devotional songs and folk songs with translations and print layouts
-- Interviews and first-hand memories, including Member Memories with optional photos
-- A Kashmiri tithi calendar, observances, and ICS subscription feeds
-- Places, culture notes, glossary, community notes, and family rooms
-- A public build log at `/devlog` that records engineering problems and fixes
+---
 
-## Stack
+## What the archive holds
 
-The site uses Python and Flask, served with Waitress. Supabase PostgreSQL provides hosted data and Supabase Storage holds photographs. SQLite supports local development. Render hosts the live site and deploys from GitLab.
+Every number below was counted from the data files and routes in this repository.
 
-## Core routes
+| Collection or measure | Verified count |
+| --- | --- |
+| Folktales | 7 |
+| Songs & chants | 10 (70 stanzas, 44 word notes) |
+| Elder interviews | 5 |
+| Archive stories | 15 (11 standalone, 4 redirect to folktales) |
+| Rajatarangini chronicle chapters | 3 |
+| Festivals & calendar observances | 17 |
+| Sacred places | 15 |
+| Glossary terms | 35 in 6 groups |
+| Sitemap URLs | 68 |
+| Public GET routes | 44 (non-static GET rules, private/auth/API excluded) |
+| Automated checks | 1556 regression checks + 18 public-surface tests = 1574 |
 
-- `/` home
-- `/stories` folktales, interviews, and Rajatarangini chronicles
-- `/memories` Member Memories (approved reader submissions, with full detail pages)
-- `/songs` Kashmiri songs archive
-- `/calendar` tithi calendar, observances, and festival pages
-- `/community` community feed, people, and member profiles
-- `/contribute` share a story, memory, or photo
-- `/devlog` engineering build log
-- `/review` keeper review desk (private)
+Community stories, approved member memories, member profiles and family rooms add to these curated collections from the live database.
+
+## Features and engineering highlights
+
+- **Flask + Supabase** — Python and Flask served with Waitress, Supabase PostgreSQL for hosted data and Supabase Storage for photographs, SQLite for local development.
+- **Structured data** — JSON-LD with `WebSite`, `Organization`, `Article`, `CreativeWork`, `MusicComposition` and `BreadcrumbList` nodes on every public page type.
+- **Dynamic Open Graph cards** — a per-entry share image generated on the fly for folktales, songs, interviews, stories, archive entries and chronicles, with absolute `https://` URLs and a canonical URL on every page.
+- **RSS feed and crawler map** — `/feed.xml` (RSS 2.0) lists the latest public stories and memories plus curated folktales, songs and chronicles; `/llms.txt` gives AI search crawlers a clean Markdown map of every collection.
+- **One-click citations** — a "Cite entry" control on every detail page copies `"<Title>." Satisar Archives. <url>` with inline feedback and a clipboard fallback.
+- **Security headers** — `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options`, a Content-Security-Policy with `frame-ancestors`, Permissions-Policy and `noindex` on private and error routes.
+- **Automated test suite** — a full regression script and isolated public-surface unit tests cover routes, SEO metadata, JSON-LD, feeds, sitemap, contributor flows and input handling.
+- **Accessible by default** — semantic landmarks, skip link, focus-visible states, `<time datetime>` on visible dates, light and dark themes.
+
+## Core public routes
+
+- `/` — home
+- `/stories` — folktales, Rajatarangini chronicles, archive stories and community stories
+- `/songs` — Kashmiri songs, bhajans and chants with lyrics and meanings
+- `/memories` — interviews with elders and approved Member Memories
+- `/festivals` and `/calendar` — named observances, the Kashmiri tithi calendar and ICS feeds
+- `/places` — shrines, springs, temples and neighbourhoods
+- `/culture` and `/glossary` — customs, language and word meanings
+- `/community` — community notes, members and public profiles
+- `/contribute` and `/suggest` — share a memory or suggest a correction
+- `/about`, `/impact`, `/tour`, `/devlog` — sources, public numbers, a site tour and the build log
+- `/feed.xml`, `/llms.txt`, `/sitemap.xml`, `/robots.txt` — machine-readable surfaces
 
 ## Run locally
 
@@ -39,9 +69,37 @@ The site uses Python and Flask, served with Waitress. Supabase PostgreSQL provid
    ```
 
    On Windows, activate `.venv\Scripts\activate` and run `pip install -r requirements.txt`.
-2. Copy `.env.example` to `.env` and fill in only the services you plan to use.
-3. Start the development app with `python app.py` or use `run.sh` / `run.bat`.
+
+2. Copy `.env.example` to `.env`. The app runs with no settings at all: it uses local SQLite files under `data/`. Fill in only the values you need:
+
+   | Variable | Purpose |
+   | --- | --- |
+   | `BASE_URL` | Canonical public URL of the site (for example `http://127.0.0.1:5000` locally) |
+   | `SECRET_KEY` | Flask session signing secret |
+   | `DATABASE_URL` | Supabase PostgreSQL connection string |
+   | `SUPABASE_URL` | Supabase project URL for Storage images |
+   | `SUPABASE_ANON_KEY` | Supabase anonymous key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service key, server side only |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Optional outbound email |
+
+3. Start the development app with `python app.py`, or use `run.sh` / `run.bat`.
+
 4. Open http://127.0.0.1:5000.
+
+## Tests
+
+Run the suites from the repository root:
+
+```sh
+python test_regressions.py
+python -m unittest tests.test_public_surfaces
+python tests/test_controls.py
+python tests/test_profile_otp.py
+python tests/test_postgres_adapter.py
+python tests/audit_buttons.py
+```
+
+On Windows, set `PYTHONUTF8=1` before running the suites.
 
 ## Regenerate the standalone build log
 
@@ -51,16 +109,6 @@ The site uses Python and Flask, served with Waitress. Supabase PostgreSQL provid
 python scripts/export_devlog.py
 ```
 
-## Test suites
+## Deploy notes
 
-Run all five suites from the repository root:
-
-```sh
-python test_regressions.py
-python tests/test_controls.py
-python tests/test_profile_otp.py
-python tests/test_postgres_adapter.py
-python tests/audit_buttons.py
-```
-
-On Windows, set `PYTHONUTF8=1` before running the suites.
+`PRODUCTION.md`, `PRIVACY.md` and the files under `deploy/` describe hosting, environment settings, backups and scheduled jobs.
