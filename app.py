@@ -8450,6 +8450,7 @@ def calendar_view():
 
     return render_template(
         "calendar.html",
+        active_path="/calendar",
         month=month,
         month_name=MONTH_NAMES[month - 1],
         year=year,

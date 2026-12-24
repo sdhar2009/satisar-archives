@@ -13029,6 +13029,16 @@ html[data-reading-size="lg"] .memory-feature-prose p { font-size: 21px; }
 .cite-entry-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cite-entry-button.is-copied { border-color: var(--accent); color: var(--accent); }
 .cite-entry-status { color: var(--accent); font-size: 11.5px; font-weight: 600; }
+@media print {
+  .mobile-tabbar, .more-sheet, .more-sheet-scrim, .toast-host, .toast,
+  .cite-entry-button, .cite-entry-status, .share-cluster, .share-menu { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
 .source-strip-action a {
   display: inline-flex;
   align-items: center;
