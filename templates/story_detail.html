@@ -141,6 +141,8 @@
     </section>
 
     {{ source_strip(
+      title=story.title,
+      cite_url=base_url ~ request.path,
       source=story.get('source'),
       compiled_by=story.author_name or story.get('contributor'),
       category=story.category,

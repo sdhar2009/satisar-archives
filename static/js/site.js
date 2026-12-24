@@ -2127,6 +2127,59 @@ document.addEventListener("click", function (event) {
   }).catch(function () { /* clipboard blocked */ });
 });
 
+/* ------------------------------------------------------------ cite an entry */
+(function citeEntry() {
+  function announce(button, ok) {
+    var row = button.parentNode;
+    var status = row ? row.querySelector("[data-cite-status]") : null;
+    if (status) status.textContent = ok ? "Citation copied" : "Could not copy the citation";
+    button.classList.toggle("is-copied", ok);
+    clearTimeout(button._citeTimer);
+    button._citeTimer = setTimeout(function () {
+      if (status) status.textContent = "";
+      button.classList.remove("is-copied");
+    }, 2400);
+  }
+
+  // Fallback for browsers where the async clipboard is blocked.
+  function legacyCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+    document.body.removeChild(area);
+    return copied;
+  }
+
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-cite-entry]");
+    if (!button) return;
+    var title = (button.dataset.citeTitle || "").trim();
+    var url = (button.dataset.citeUrl || "").trim();
+    if (!url) return;
+    var citation = '"' + (title || "Archive entry") + '." Satisar Archives. ' + url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(citation).then(function () {
+        announce(button, true);
+      }).catch(function () {
+        announce(button, legacyCopy(citation));
+      });
+      return;
+    }
+    announce(button, legacyCopy(citation));
+  });
+})();
+
 /* A day tap on a phone reloads the page for that date; bring its panel into
    view so the answer to the tap is visible without hunting below the month. */
 (function dayPanelFocus() {

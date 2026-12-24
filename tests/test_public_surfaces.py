@@ -533,6 +533,130 @@ class PublicSurfaceTests(unittest.TestCase):
                 self.addCleanup(page.close)
                 self.assertEqual(page.status_code, 200, url)
 
+    def test_web_manifest_and_icons_resolve(self):
+        manifest = self.client.get("/static/site.webmanifest")
+        self.addCleanup(manifest.close)
+        self.assertEqual(manifest.status_code, 200)
+        self.assertIn("application/manifest+json", manifest.content_type or "")
+        data = manifest.get_json(force=True)
+        self.assertEqual(data["name"], "Satisar Archives")
+        self.assertEqual(data["short_name"], "Satisar")
+        self.assertEqual(data["start_url"], "/")
+        self.assertEqual(data["display"], "standalone")
+        self.assertEqual(data["theme_color"], "#315d49")
+        self.assertEqual(data["background_color"], "#315d49")
+        self.assertTrue(data["icons"])
+        for icon in data["icons"]:
+            with self.subTest(icon=icon["src"]):
+                self.assertTrue(icon["src"].endswith(".png"))
+                response = self.client.get(icon["src"])
+                self.addCleanup(response.close)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.content_type, "image/png")
+
+        home = self.client.get("/").get_data(as_text=True)
+        for rel in ("icon", "apple-touch-icon", "manifest"):
+            match = re.search(rf'<link rel="{rel}" href="([^"]+)"', home)
+            self.assertIsNotNone(match, f"missing {rel} link")
+            page = self.client.get(match.group(1))
+            self.addCleanup(page.close)
+            self.assertEqual(page.status_code, 200, match.group(1))
+
+    def test_branded_404_has_noindex_and_recovery_links(self):
+        response = self.client.get("/does-not-exist-404-check")
+        self.addCleanup(response.close)
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("noindex", (response.headers.get("X-Robots-Tag") or "").lower())
+        html = response.get_data(as_text=True)
+        self.assertIn('<meta name="robots" content="noindex" />', html)
+        self.assertIn("That page isn\u2019t in the archive.", html)
+        self.assertIn("<header", html)
+        for expected in ('href="/"', 'href="/stories"', 'href="/songs"',
+                         'href="/search"', 'action="/search"'):
+            self.assertIn(expected, html)
+
+    def test_detail_pages_expose_cite_entry_control(self):
+        archive_story = next(
+            story for story in app_module.RECORDED_ARCHIVE_STORIES
+            if story["id"] not in app_module.ARCHIVE_FOLKTALE_REDIRECTS
+        )
+        festival_slug = next(iter(app_module._festival_index()))
+        contribution_id = "cite-test-memory"
+        story_slug = "cite-test-story"
+        conn = app_module._connect_contributions()
+        try:
+            conn.execute("delete from story_contributions where id = ?", (contribution_id,))
+            conn.execute(
+                "insert into story_contributions (id, created_at, status, contributor_name, "
+                "story_title, category, contribution_type, story_text, public_text, "
+                "submission_consent, publication_consent, publication_permission, credited_as, "
+                "include_name, attribution_ok) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (contribution_id, "2026-11-05T10:00:00.000Z", "approved", "Asha Dhar",
+                 "A citation test memory", "Memories", "memory",
+                 "A short memory body for the citation check.",
+                 "A short memory body for the citation check.",
+                 1, 1, 1, "Asha Dhar", 1, 1),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        conn = app_module._connect_community()
+        try:
+            conn.execute("delete from published_stories where slug = ?", (story_slug,))
+            conn.execute(
+                "insert into published_stories (slug, title, category, excerpt, body, "
+                "author_name, published_at) values (?,?,?,?,?,?,?)",
+                (story_slug, "A citation test story", "Memories",
+                 "An excerpt for the citation check.",
+                 "A short story body for the citation check.",
+                 "Asha Dhar", "2026-10-12T10:00:00.000Z"),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        paths = [
+            f"/folktales/{app_module.FOLKTALES[0]['slug']}",
+            f"/songs/{app_module.SONGS[0]['slug']}",
+            f"/memories/{app_module.INTERVIEW_MEMORIES[0]['slug']}",
+            f"/memories/{contribution_id}",
+            f"/stories/archive/{archive_story['id']}",
+            f"/stories/rajatarangini/{app_module.RAJATARANGINI_STORIES[0]['slug']}",
+            f"/stories/{story_slug}",
+            f"/festivals/{festival_slug}",
+        ]
+        try:
+            with self._clean_production_env():
+                for path in paths:
+                    with self.subTest(path=path):
+                        response = self.client.get(path)
+                        self.assertEqual(response.status_code, 200, path)
+                        html = response.get_data(as_text=True)
+                        self.assertIn("data-cite-entry", html, path)
+                        self.assertIn("Cite entry", html, path)
+                        self.assertIn(f'data-cite-url="{PRODUCTION}{path}"', html, path)
+                        self.assertRegex(html, r'data-cite-title="[^"]+"')
+        finally:
+            conn = app_module._connect_contributions()
+            try:
+                conn.execute("delete from story_contributions where id = ?", (contribution_id,))
+                conn.commit()
+            finally:
+                conn.close()
+            conn = app_module._connect_community()
+            try:
+                conn.execute("delete from published_stories where slug = ?", (story_slug,))
+                conn.commit()
+            finally:
+                conn.close()
+
+        site_js = (Path(__file__).resolve().parents[1] / "static" / "js" / "site.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("data-cite-entry", site_js)
+        self.assertIn("Citation copied", site_js)
+        self.assertIn("Satisar Archives. ", site_js)
+
     def test_safe_next_only_allows_same_site_paths(self):
         valid = "/stories/himal-nagrai#reflections"
         self.assertEqual(app_module._safe_next(valid), valid)

@@ -135,6 +135,8 @@
       </nav>
 
       {{ source_strip(
+        title=memory.title,
+        cite_url=base_url ~ request.path,
         source=memory.get('source'),
         compiled_by=memory.contributor.credit if memory.contributor else memory.credit,
         category=memory.category,

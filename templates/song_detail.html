@@ -183,6 +183,8 @@
     </div>
 
     {{ source_strip(
+      title=song.title,
+      cite_url=base_url ~ request.path,
       source=song.get('source') or song.get('attribution'),
       compiled_by=song.get('contributor') or song.get('compiler') or song.get('author'),
       category=song.category,

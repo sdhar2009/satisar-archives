@@ -2872,6 +2872,9 @@ def _security_headers(response):
     # value keep it.
     if request.path == "/login" or request.path.startswith(PRIVATE_ROBOTS_PREFIXES):
         response.headers.setdefault("X-Robots-Tag", "noindex")
+    # Error pages (404, 410, 500 …) must never be indexed either.
+    if response.status_code >= 400:
+        response.headers.setdefault("X-Robots-Tag", "noindex")
     if request.is_secure or _base_url().startswith("https://"):
         # Only meaningful (and only safe) once the site is genuinely served over
         # HTTPS: it tells browsers to refuse plain-http visits for a year.

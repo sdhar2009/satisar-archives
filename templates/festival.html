@@ -56,6 +56,8 @@
       {% endif %}
 
       {{ source_strip(
+        title=festival.title,
+        cite_url=base_url ~ request.path,
         source=festival.get('source') or festival.get('reference'),
         compiled_by=festival.get('contributor') or festival.get('compiler'),
         category='Observance',

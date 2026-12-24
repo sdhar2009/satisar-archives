@@ -122,6 +122,8 @@
     {% include "_continue_reading.html" %}
 
     {{ source_strip(
+      title=story.title,
+      cite_url=base_url ~ request.path,
       source=source or story.get('source') or story.get('contributor'),
       compiled_by=story.get('contributor') or story.get('compiler') or story.get('author'),
       category=('Rajatarangini chronicle' if collection == 'rajatarangini' else (story.get('category') or 'Folktales')),

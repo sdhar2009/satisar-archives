@@ -62,6 +62,8 @@
     {% include "_continue_reading.html" %}
 
     {{ source_strip(
+      title=tale.title,
+      cite_url=base_url ~ request.path,
       source=tale.get('sourceLabel'),
       compiled_by=tale.get('contributor') or tale.get('compiler') or tale.get('author'),
       category=tale.category or tale.kind,
