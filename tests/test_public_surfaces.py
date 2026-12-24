@@ -657,6 +657,111 @@ class PublicSurfaceTests(unittest.TestCase):
         self.assertIn("Citation copied", site_js)
         self.assertIn("Satisar Archives. ", site_js)
 
+    def test_feed_degrades_gracefully_when_database_is_down(self):
+        with self._clean_production_env():
+            with mock.patch.object(
+                app_module, "_published_stories", side_effect=RuntimeError("db down")
+            ), mock.patch.object(
+                app_module, "_connect_contributions", side_effect=RuntimeError("db down")
+            ):
+                response = self.client.get("/feed.xml")
+                self.addCleanup(response.close)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("application/rss+xml", response.content_type or "")
+                root = ET.fromstring(response.get_data(as_text=True))
+                self.assertEqual(root.tag, "rss")
+                channel = root.find("channel")
+                self.assertIsNotNone(channel)
+                items = channel.findall("item")
+                self.assertTrue(items, "feed has no curated items when the DB is down")
+                for item in items:
+                    self.assertTrue((item.findtext("link") or "").startswith(PRODUCTION + "/"))
+
+    def test_security_txt_serves_contact_and_expiry(self):
+        with self._clean_production_env():
+            response = self.client.get("/.well-known/security.txt")
+            self.addCleanup(response.close)
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue((response.content_type or "").startswith("text/plain"))
+            body = response.get_data(as_text=True)
+            self.assertIn("Contact: mailto:", body)
+            self.assertIn("Expires: ", body)
+            self.assertIn(f"Canonical: {PRODUCTION}/.well-known/security.txt", body)
+
+    def test_citation_meta_tags_on_detail_pages(self):
+        archive_story = next(
+            story for story in app_module.RECORDED_ARCHIVE_STORIES
+            if story["id"] not in app_module.ARCHIVE_FOLKTALE_REDIRECTS
+        )
+        paths = [
+            f"/folktales/{app_module.FOLKTALES[0]['slug']}",
+            f"/songs/{app_module.SONGS[0]['slug']}",
+            f"/memories/{app_module.INTERVIEW_MEMORIES[0]['slug']}",
+            f"/stories/archive/{archive_story['id']}",
+            f"/stories/rajatarangini/{app_module.RAJATARANGINI_STORIES[0]['slug']}",
+        ]
+        with self._clean_production_env():
+            for path in paths:
+                with self.subTest(path=path):
+                    html = self.client.get(path).get_data(as_text=True)
+                    self.assertRegex(html, r'<meta name="citation_title" content="[^"]+"')
+                    self.assertIn(
+                        f'<meta name="citation_public_url" content="{PRODUCTION}{path}"',
+                        html,
+                    )
+                    self.assertRegex(html, r'<meta name="citation_author" content="[^"]+"')
+
+    def test_collection_and_glossary_jsonld_are_valid_and_absolute(self):
+        expected = {
+            "/songs": "CollectionPage",
+            "/stories": "CollectionPage",
+            "/places": "CollectionPage",
+            "/festivals": "CollectionPage",
+            "/glossary": "DefinedTermSet",
+        }
+        with self._clean_production_env():
+            for path, schema_type in expected.items():
+                with self.subTest(path=path):
+                    html = self.client.get(path).get_data(as_text=True)
+                    blocks = re.findall(
+                        r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',
+                        html,
+                        re.S,
+                    )
+                    self.assertTrue(blocks, f"missing JSON-LD on {path}")
+                    nodes = []
+                    for raw in blocks:
+                        data = json.loads(raw)
+                        nodes.extend(data if isinstance(data, list) else [data])
+                    node = next(
+                        (n for n in nodes
+                         if isinstance(n, dict) and n.get("@type") == schema_type),
+                        None,
+                    )
+                    self.assertIsNotNone(node, f"missing {schema_type} on {path}")
+                    if schema_type == "CollectionPage":
+                        items = node["mainEntity"]["itemListElement"]
+                        self.assertTrue(items)
+                        for item in items:
+                            self.assertTrue(item["url"].startswith("https://"), item)
+                    else:
+                        terms = node["hasDefinedTerm"]
+                        self.assertTrue(terms)
+                        for term in terms:
+                            self.assertTrue(term["url"].startswith("https://"), term)
+                    self.assertEqual(node["isPartOf"]["@id"], f"{PRODUCTION}/#website")
+
+    def test_search_keeps_robots_noindex_and_clean_canonical(self):
+        with self._clean_production_env():
+            response = self.client.get("/search?q=kashmir")
+            self.addCleanup(response.close)
+            self.assertEqual(response.status_code, 200)
+            html = response.get_data(as_text=True)
+            self.assertIn('<meta name="robots" content="noindex, follow"', html)
+            canonical = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+            self.assertIsNotNone(canonical, "missing canonical")
+            self.assertEqual(canonical.group(1), f"{PRODUCTION}/search")
+
     def test_safe_next_only_allows_same_site_paths(self):
         valid = "/stories/himal-nagrai#reflections"
         self.assertEqual(app_module._safe_next(valid), valid)
