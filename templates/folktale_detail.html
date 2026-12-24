@@ -6,6 +6,7 @@
 {% block meta_description %}{{ ((tale.summary or tale.subtitle or tale.title) ~ ' Read this Kashmiri folktale in Satisar Archives, with its source, cultural context, related tales and the place and tradition it records for the archive.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_title %}{{ tale.title }} · {{ tale.kind }} · Satisar Archives{% endblock %}
 {% block og_description %}{{ ((tale.summary or tale.subtitle or tale.title) ~ ' Read this Kashmiri folktale in Satisar Archives, with its source, cultural context, related tales and the place and tradition it records for the archive.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
+{% block og_image %}{{ base_url }}/og/folktale/{{ tale.slug }}.png{% endblock %}
 {% block og_image_alt %}{{ tale.title }} — {{ tale.kind }} in Satisar Archives{% endblock %}
 {% block og_type %}article{% endblock %}
 

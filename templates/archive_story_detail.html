@@ -6,7 +6,7 @@
 {% block meta_description %}{{ ((story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) ~ ' Read the full archive entry in Satisar Archives, with its source, historical context, and the Kashmiri memory and tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
 {% block og_title %}{{ story.title }} · {{ 'Rajatarangini chronicle' if collection == 'rajatarangini' else 'Archive story' }} · Satisar Archives{% endblock %}
 {% block og_description %}{{ ((story.get('snippet') or story.get('summary') or story.get('subtitle') or story.title) ~ ' Read the full archive entry in Satisar Archives, with its source, historical context, and the Kashmiri memory and tradition it records for readers.') | striptags | trim | truncate(155, true, '…', 0) }}{% endblock %}
-{% block og_image %}{{ og_image_url or (base_url ~ '/static/img/og-card.png') }}{% endblock %}
+{% block og_image %}{{ og_image_url or (base_url ~ '/og/' ~ ('chronicle' if collection == 'rajatarangini' else 'archive') ~ '/' ~ (story.get('slug') if collection == 'rajatarangini' else story.get('id')) ~ '.png') }}{% endblock %}
 {% block og_image_width %}{{ og_image_width or 1200 }}{% endblock %}
 {% block og_image_height %}{{ og_image_height or 630 }}{% endblock %}
 {% block og_image_alt %}{{ og_image_alt or (story.title ~ ' — Satisar Archives') }}{% endblock %}

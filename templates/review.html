@@ -307,7 +307,7 @@
           <p class="review-meta"><strong>Private source material</strong> — kept in the local review database and never published. Only the public entry below is copied to <code>/stories</code>.</p>
           {% if s.photo_path %}
           <figure class="review-photo review-photo-contribution">
-            <img src="{{ image_url(s.photo_path) }}" alt="Photo attached to this submission" loading="lazy" />
+            <img src="{{ image_url(s.photo_path) }}" alt="Photo attached to this submission" loading="lazy" decoding="async" />
             <figcaption>{% if s.photo_caption %}Photo caption: “{{ s.photo_caption }}” — {% endif %}published on Member Memories only after this entry is approved.</figcaption>
           </figure>
           {% endif %}
@@ -315,7 +315,7 @@
           <div class="review-photo-gallery">
             {% for image_path in s.image_paths_list %}
             <figure class="review-photo">
-              <img src="{{ image_url(image_path) }}" alt="Photograph {{ loop.index }} attached to this submission" loading="lazy" />
+              <img src="{{ image_url(image_path) }}" alt="Photograph {{ loop.index }} attached to this submission" loading="lazy" decoding="async" />
               <figcaption>Photograph {{ loop.index }} — published only if this entry is approved.</figcaption>
             </figure>
             {% endfor %}

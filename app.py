@@ -390,6 +390,16 @@ def _base_url():
     return PRODUCTION_BASE_URL
 
 
+def _public_host():
+    """Hostname of the public base URL, for share-card footers and export notes."""
+    base = _base_url().strip()
+    try:
+        host = urllib.parse.urlsplit(base).netloc
+    except Exception:
+        host = ""
+    return host or base
+
+
 # ------------------------------------------------------------ structured data
 
 SITE_NAME = "Satisar Archives"
@@ -539,6 +549,24 @@ def _archive_story_jsonld(story, collection):
         modified=story.get("updated_at"),
         extra={"articleSection": section},
     )
+
+
+def _breadcrumb_jsonld(*crumbs):
+    """BreadcrumbList for a detail page. Each crumb is (name, path)."""
+    base = _base_url().rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": position,
+                "name": name,
+                "item": f"{base}{path}",
+            }
+            for position, (name, path) in enumerate(crumbs, start=1)
+        ],
+    }
 
 
 def _cookie_secure():
@@ -1138,6 +1166,7 @@ def inject_globals():
         ],
         "daily_day": _lunar_fields(day) if day else day,
         "daily_today_label": _format_human(today),
+        "daily_today_iso": date_key,
         "reaction_emoji": REACTION_EMOJI,
         "current_profile": _nav_profile(),
         "base_url": _base_url(),
@@ -2817,6 +2846,9 @@ def admin_logout():
     return response
 
 
+PRIVATE_ROBOTS_PREFIXES = ("/admin", "/review", "/profile", "/rooms", "/auth", "/login")
+
+
 @app.after_request
 def _security_headers(response):
     """Central, low-risk security headers on every response.
@@ -2833,6 +2865,11 @@ def _security_headers(response):
         "Permissions-Policy", "geolocation=(), microphone=(), camera=(), payment=()"
     )
     response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    # Private and utility routes never belong in a search index, even when a
+    # page is linked from somewhere public. Routes that set their own, stricter
+    # value keep it.
+    if request.path == "/login" or request.path.startswith(PRIVATE_ROBOTS_PREFIXES):
+        response.headers.setdefault("X-Robots-Tag", "noindex")
     if request.is_secure or _base_url().startswith("https://"):
         # Only meaningful (and only safe) once the site is genuinely served over
         # HTTPS: it tells browsers to refuse plain-http visits for a year.
@@ -3393,7 +3430,12 @@ def folktale_detail(slug):
                 image=f"{_base_url()}/og/folktale/{tale['slug']}.png",
                 published=tale.get("published_at") or tale.get("date"),
                 modified=tale.get("updated_at"),
-            )
+            ),
+            _breadcrumb_jsonld(
+                ("Home", "/"),
+                ("Stories", "/stories"),
+                (tale.get("title") or "Folktale", f"/folktales/{tale['slug']}"),
+            ),
         ],
     )
 
@@ -3449,7 +3491,14 @@ def song_detail(slug):
         active_path="/songs",
         song=song,
         song_lyrics_text=song_lyrics_text,
-        structured_data=[song_jsonld],
+        structured_data=[
+            song_jsonld,
+            _breadcrumb_jsonld(
+                ("Home", "/"),
+                ("Songs & Chants", "/songs"),
+                (song.get("title") or "Song", f"/songs/{song['slug']}"),
+            ),
+        ],
         word_notes=[
             {"number": number, "text": stanza["note"]}
             for number, stanza in enumerate(song.get("stanzas", []), start=1)
@@ -4115,7 +4164,14 @@ def interview_memory_detail(slug):
             og_image_width=1200,
             og_image_height=630,
             og_image_alt=og_image_alt,
-            structured_data=[memory_jsonld],
+            structured_data=[
+                memory_jsonld,
+                _breadcrumb_jsonld(
+                    ("Home", "/"),
+                    ("Member Memories", "/memories"),
+                    (record.get("title") or "Memory", memory_path),
+                ),
+            ],
         )
     conn = _connect_community()
     try:
@@ -4148,7 +4204,15 @@ def interview_memory_detail(slug):
         reading_minutes=_reading_minutes(" ".join(memory["paragraphs"])),
         continue_reading=_interview_continue_reading(slug),
         related_links=INTERVIEW_RELATED_LINKS.get(slug, []),
-        structured_data=[memory_jsonld],
+        structured_data=[
+            memory_jsonld,
+            _breadcrumb_jsonld(
+                ("Home", "/"),
+                ("Stories", "/stories"),
+                ("Interviews", "/stories"),
+                (memory.get("title") or "Memory", f"/memories/{memory['slug']}"),
+            ),
+        ],
     )
 
 
@@ -4197,7 +4261,14 @@ def recorded_story_detail(slug):
         engagement=engagement,
         reading_minutes=_reading_minutes(body),
         related_links=ARCHIVE_RELATED_LINKS.get(slug, []),
-        structured_data=[_archive_story_jsonld(tale, "archive")],
+        structured_data=[
+            _archive_story_jsonld(tale, "archive"),
+            _breadcrumb_jsonld(
+                ("Home", "/"),
+                ("Stories", "/stories"),
+                (tale.get("title") or "Archive story", f"/stories/archive/{slug}"),
+            ),
+        ],
     )
 
 
@@ -4232,7 +4303,14 @@ def rajatarangini_story_detail(slug):
         og_image_width=local_og_image[1] if local_og_image else 1200,
         og_image_height=local_og_image[2] if local_og_image else 630,
         og_image_alt=tale.get("image_alt") or f"{tale.get('title') or 'Rajatarangini chronicle'} — Satisar Archives",
-        structured_data=[_archive_story_jsonld(tale, "rajatarangini")],
+        structured_data=[
+            _archive_story_jsonld(tale, "rajatarangini"),
+            _breadcrumb_jsonld(
+                ("Home", "/"),
+                ("Stories", "/stories"),
+                (tale.get("title") or "Rajatarangini chronicle", f"/stories/rajatarangini/{slug}"),
+            ),
+        ],
     )
 
 
@@ -4298,7 +4376,14 @@ def story_detail(slug):
     return render_template(
         "story_detail.html",
         active_path="/stories",
-        structured_data=[story_jsonld],
+        structured_data=[
+            story_jsonld,
+            _breadcrumb_jsonld(
+                ("Home", "/"),
+                ("Stories", "/stories"),
+                (story.get("title") or "Story", f"/stories/{story['slug']}"),
+            ),
+        ],
         story=story,
         paragraphs=paragraphs,
         stats=stats,
@@ -10373,7 +10458,7 @@ def og_card(kind, slug):
             abort(404)
         try:
             buffer = _io.BytesIO()
-            _og_card(kicker, title, "satisar-archives.onrender.com").save(buffer, "PNG")
+            _og_card(kicker, title, _public_host()).save(buffer, "PNG")
             cached = buffer.getvalue()
         except Exception:
             app.logger.exception("og: could not draw a card for %s/%s", kind, slug)
@@ -10533,7 +10618,14 @@ def festival_detail(slug):
         dates=ordered_dates,
         event_start=event_start,
         related_links=FESTIVAL_RELATED_LINKS.get(slug, []),
-        structured_data=[festival_jsonld],
+        structured_data=[
+            festival_jsonld,
+            _breadcrumb_jsonld(
+                ("Home", "/"),
+                ("Calendar", "/calendar"),
+                (entry.get("title") or "Observance", f"/festivals/{entry['slug']}"),
+            ),
+        ],
     )
 
 
@@ -10868,7 +10960,7 @@ def _build_archive_zip():
             "asked to be credited, otherwise \"from the archive desk\".",
             "",
             f"Exported: {date.today().isoformat()}",
-            "Source: https://satisar-archives.onrender.com",
+            f"Source: {_base_url()}",
             "",
         ]
         bundle.writestr("README.md", "\n".join(readme))

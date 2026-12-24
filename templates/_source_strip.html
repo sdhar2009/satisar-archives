@@ -8,9 +8,10 @@
 {%- set category_text = category | default('', true) | string | trim -%}
 {%- set ref_value = (ref | default('', true) | string | trim) or 'entry' -%}
 {%- set updated_label = (updated | month_year) if updated else '' -%}
+{%- set updated_iso = ((updated | default('', true) | string | trim)[:10]) -%}
 <aside class="source-attribution-strip" aria-label="Source and attribution">
   <p class="source-strip-line"><span class="source-strip-label">Source:</span> {{ source_text or 'Archival compilation — source note pending' }}</p>
-  <p class="source-strip-meta"><span>Compiled by: {{ compiled_text or 'Satisar Archives' }}</span><span class="source-strip-dot" aria-hidden="true"> · </span><span>Category: {{ category_text or 'Archive entry' }}</span>{% if updated_label %}<span class="source-strip-dot" aria-hidden="true"> · </span><span>Last updated: {{ updated_label }}</span>{% endif %}</p>
+  <p class="source-strip-meta"><span>Compiled by: {{ compiled_text or 'Satisar Archives' }}</span><span class="source-strip-dot" aria-hidden="true"> · </span><span>Category: {{ category_text or 'Archive entry' }}</span>{% if updated_label %}<span class="source-strip-dot" aria-hidden="true"> · </span><span>Last updated: <time datetime="{{ updated_iso }}">{{ updated_label }}</time></span>{% endif %}</p>
   <p class="source-strip-action"><a href="/contribute?ref={{ ref_value | urlencode }}">Spot an error or missing credit? Suggest a correction <span aria-hidden="true">→</span></a></p>
 </aside>
 {%- endmacro %}

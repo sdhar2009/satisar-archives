@@ -3917,15 +3917,15 @@ def main():
 
     archive_story = first_plain_archive()
     archive_html = guest.get(f"/stories/archive/{archive_story['id']}").get_data(as_text=True)
-    check("an archive story has its own canonical and default share card",
+    check("an archive story has its own canonical and per-entry share card",
           f'<link rel="canonical" href="http://localhost/stories/archive/{archive_story["id"]}"' in archive_html
-          and 'property="og:image" content="http://localhost/static/img/og-card.png"' in archive_html
+          and f'property="og:image" content="http://localhost/og/archive/{archive_story["id"]}.png"' in archive_html
           and '"@type": "Article"' in archive_html)
     chronicle = app_module.RAJATARANGINI_STORIES[0]
     chronicle_html = guest.get(f"/stories/rajatarangini/{chronicle['slug']}").get_data(as_text=True)
     expected_chronicle_image = (
         f"http://localhost{chronicle['image']}"
-        if chronicle.get("image") else "http://localhost/static/img/og-card.png"
+        if chronicle.get("image") else f"http://localhost/og/chronicle/{chronicle['slug']}.png"
     )
     check("a chronicle story has its own canonical and archival share image",
           f'<link rel="canonical" href="http://localhost/stories/rajatarangini/{chronicle["slug"]}"' in chronicle_html
@@ -3935,7 +3935,7 @@ def main():
     interview_html = guest.get(f"/memories/{interview['slug']}").get_data(as_text=True)
     check("an interview has its own canonical, share card and interviewer JSON-LD",
           f'<link rel="canonical" href="http://localhost/memories/{interview["slug"]}"' in interview_html
-          and 'property="og:image" content="http://localhost/static/img/og-card.png"' in interview_html
+          and f'property="og:image" content="http://localhost/og/interview/{interview["slug"]}.png"' in interview_html
           and '"@type": "Article"' in interview_html
           and interview.get("interviewer", "") in interview_html)
 

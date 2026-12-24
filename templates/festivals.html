@@ -26,7 +26,7 @@
           <li class="festival-row">
             <a class="festival-name" href="/festivals/{{ festival.slug }}">{{ festival.title }}</a>
             <span class="festival-when">
-              {% if festival.next %}next {{ festival.next | human_date }}{% else %}dates to be confirmed{% endif %}
+              {% if festival.next %}next <time datetime="{{ festival.next }}">{{ festival.next | human_date }}</time>{% else %}dates to be confirmed{% endif %}
             </span>
             <span class="festival-count">{{ festival.dates | length }} date{{ '' if festival.dates|length == 1 else 's' }}</span>
           </li>

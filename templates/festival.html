@@ -18,7 +18,7 @@
         <h1 class="page-title">{{ festival.title }}</h1>
         <p class="page-lead">{{ festival.tithi }}</p>
         {% if upcoming %}
-        <p class="festival-next">Next: <strong>{{ upcoming | human_date }}</strong></p>
+        <p class="festival-next">Next: <strong><time datetime="{{ upcoming }}">{{ upcoming | human_date }}</time></strong></p>
         {% endif %}
         <div class="button-row">
           <a class="button button-primary" href="/calendar/{{ upcoming or (dates[0].date if dates else '') }}.ics">Add to my calendar</a>
@@ -33,7 +33,7 @@
         <ul class="festival-dates">
           {% for d in dates %}
           <li>
-            <a href="/calendar?date={{ d.date }}">{{ d.date | human_date }}</a>
+            <a href="/calendar?date={{ d.date }}"><time datetime="{{ d.date }}">{{ d.date | human_date }}</time></a>
             {% if d.major %}<span class="festival-major">major</span>{% endif %}
             <a class="text-link" href="/calendar/{{ d.date }}.ics">.ics</a>
           </li>

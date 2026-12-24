@@ -78,7 +78,7 @@
             </a>
             <a class="memory-contributor-cue" href="{{ person.profile_url }}">View profile <span aria-hidden="true">→</span></a>
             <dl class="memory-contributor-facts">
-              {% if memory.date_label %}<div><dt>Contributed</dt><dd>{{ memory.date_label }}</dd></div>{% endif %}
+              {% if memory.date_label %}<div><dt>Contributed</dt><dd><time datetime="{{ memory.date }}">{{ memory.date_label }}</time></dd></div>{% endif %}
               <div><dt>Category</dt><dd>{{ memory.category }}</dd></div>
             </dl>
             <p class="memory-contributor-reviewed"><span aria-hidden="true">✳</span> Reviewed by a keeper</p>
@@ -94,7 +94,7 @@
               </span>
             </div>
             <dl class="memory-contributor-facts">
-              {% if memory.date_label %}<div><dt>Contributed</dt><dd>{{ memory.date_label }}</dd></div>{% endif %}
+              {% if memory.date_label %}<div><dt>Contributed</dt><dd><time datetime="{{ memory.date }}">{{ memory.date_label }}</time></dd></div>{% endif %}
               <div><dt>Category</dt><dd>{{ memory.category }}</dd></div>
             </dl>
             <p class="memory-contributor-reviewed"><span aria-hidden="true">✳</span> Reviewed by a keeper</p>

@@ -55,7 +55,7 @@
           <span class="archive-source-mark" aria-hidden="true">❧</span>
           <p>Shared by</p>
           <strong>{{ story_author(story) }}</strong>
-          <p class="community-index-meta">{{ story.published_at|timeago }} · {{ reading_minutes }} min read</p>
+          <p class="community-index-meta">{% if story.published_at %}<time datetime="{{ story.published_at[:10] }}">{{ story.published_at|timeago }}</time> · {% endif %}{{ reading_minutes }} min read</p>
         </div>
         <a class="archive-glossary-link" href="/glossary">Explore the glossary <span aria-hidden="true">→</span></a>
       </aside>
