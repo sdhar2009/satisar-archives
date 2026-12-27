@@ -6007,6 +6007,19 @@ body.dark-theme .hearth-storyteller-stage {
 .stories-section-heading h2 { margin: 8px 0 0; color: var(--ink); font: 500 clamp(26px, 3.7vw, 39px)/1.1 var(--font-display, Georgia, serif); letter-spacing: -.035em; }
 .stories-section-count { display: flex; align-items: baseline; gap: 6px; color: var(--accent); font: 500 27px/1 var(--font-display, Georgia, serif); white-space: nowrap; }
 .stories-section-count small { color: var(--subtle); font: 600 9px/1 var(--font-body, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
+.chronicle-dynasties { margin: 18px 0 26px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-soft); }
+.chronicle-dynasties-title { margin: 0 0 12px; color: var(--clay); font: 750 10px/1.2 var(--font-body, sans-serif); letter-spacing: .1em; text-transform: uppercase; }
+.chronicle-dynasty-list { display: grid; gap: 10px; margin: 0; }
+.chronicle-dynasty-row { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 4px 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+.chronicle-dynasty-row:first-child { padding-top: 0; border-top: 0; }
+.chronicle-dynasty-era { color: var(--ink); font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.chronicle-dynasty-names { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.chronicle-dynasty-names a { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.chronicle-dynasty-names a:hover, .chronicle-dynasty-names a:focus-visible { border-bottom-color: var(--accent); text-decoration: underline; }
+.chronicle-dynasty-note { display: block; margin-top: 4px; color: var(--subtle); font-size: 12px; }
+@media (max-width: 640px) {
+  .chronicle-dynasty-row { grid-template-columns: 1fr; }
+}
 .recorded-archive-intro { max-width: 660px; margin: 14px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .recorded-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .recorded-story-card {

@@ -14,7 +14,7 @@
         <h1 class="page-title">{% if query %}“{{ query }}”{% else %}Search{% endif %}</h1>
         <p class="page-lead">
           {% if query and total %}
-            {{ total }} result{{ '' if total == 1 else 's' }} across members, posts, stories, folktales, songs, interviews and places.
+            {{ total }} result{{ '' if total == 1 else 's' }} across members, posts, stories, chronicles, folktales, songs, interviews, festivals and places.
           {% elif query %}
             Nothing found for that. Try a place, a festival, a surname or a gotra.
           {% else %}
@@ -103,7 +103,7 @@
           <ul class="search-list">
             {% for tale in results.chronicle %}
             <li>
-              <a href="/stories#rajatarangini-collection">
+              <a href="/stories/rajatarangini/{{ tale.slug }}">
                 <strong>{{ tale.title }} <span class="search-tag">{{ tale.category }}</span></strong>
                 <span class="search-snippet">{{ tale.snippet }}</span>
               </a>
@@ -154,6 +154,22 @@
               <a href="/memories/{{ memory.slug }}">
                 <strong>{{ memory.title }}{% if memory.meta %} <span class="search-when">{{ memory.meta }}</span>{% endif %}</strong>
                 <span class="search-snippet">{{ memory.snippet }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+
+        {% if results.festivals %}
+        <section class="search-group" aria-labelledby="sg-festivals">
+          <h2 class="section-title" id="sg-festivals">Festivals</h2>
+          <ul class="search-list">
+            {% for entry in results.festivals %}
+            <li>
+              <a href="/festivals/{{ entry.slug }}">
+                <strong>{{ entry.title }} <span class="search-tag">{{ entry.category }}</span></strong>
+                <span class="search-snippet">{{ entry.snippet }}</span>
               </a>
             </li>
             {% endfor %}

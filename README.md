@@ -20,17 +20,17 @@ Every number below was counted from the data files and routes in this repository
 
 | Collection or measure | Verified count |
 | --- | --- |
-| Folktales | 7 |
-| Songs & chants | 10 (70 stanzas, 44 word notes) |
+| Folktales | 12 |
+| Songs & chants | 13 (82 stanzas, 56 word notes) |
 | Elder interviews | 5 |
 | Archive stories | 15 (11 standalone, 4 redirect to folktales) |
-| Rajatarangini chronicle chapters | 3 |
+| Rajatarangini chronicle chapters | 10 |
 | Festivals & calendar observances | 17 |
 | Sacred places | 15 |
 | Glossary terms | 35 in 6 groups |
-| Sitemap URLs | 68 |
+| Sitemap URLs | 83 |
 | Public GET routes | 44 (non-static GET rules, private/auth/API excluded) |
-| Automated checks | 1556 regression checks + 18 public-surface tests = 1574 |
+| Automated checks | 1967 regression checks + 23 public-surface tests = 1990 |
 
 Community stories, approved member memories, member profiles and family rooms add to these curated collections from the live database.
 
@@ -39,7 +39,7 @@ Community stories, approved member memories, member profiles and family rooms ad
 - **Flask + Supabase** — Python and Flask served with Waitress, Supabase PostgreSQL for hosted data and Supabase Storage for photographs, SQLite for local development.
 - **Structured data** — JSON-LD with `WebSite`, `Organization`, `Article`, `CreativeWork`, `MusicComposition` and `BreadcrumbList` nodes on every public page type.
 - **Dynamic Open Graph cards** — a per-entry share image generated on the fly for folktales, songs, interviews, stories, archive entries and chronicles, with absolute `https://` URLs and a canonical URL on every page.
-- **RSS feed and crawler map** — `/feed.xml` (RSS 2.0) lists the latest public stories and memories plus curated folktales, songs and chronicles; `/llms.txt` gives AI search crawlers a clean Markdown map of every collection.
+- **RSS feed and crawler map** — `/feed.xml` (RSS 2.0, also served at `/rss.xml`) lists the latest public stories and memories plus every public folktale, song, chronicle and observance; `/llms.txt` gives AI search crawlers a clean Markdown map of every collection and entry.
 - **One-click citations** — a "Cite entry" control on every detail page copies `"<Title>." Satisar Archives. <url>` with inline feedback and a clipboard fallback.
 - **Security headers** — `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options`, a Content-Security-Policy with `frame-ancestors`, Permissions-Policy and `noindex` on private and error routes.
 - **Automated test suite** — a full regression script and isolated public-surface unit tests cover routes, SEO metadata, JSON-LD, feeds, sitemap, contributor flows and input handling.
@@ -57,7 +57,7 @@ Community stories, approved member memories, member profiles and family rooms ad
 - `/community` — community notes, members and public profiles
 - `/contribute` and `/suggest` — share a memory or suggest a correction
 - `/about`, `/impact`, `/tour`, `/devlog` — sources, public numbers, a site tour and the build log
-- `/feed.xml`, `/llms.txt`, `/sitemap.xml`, `/robots.txt` — machine-readable surfaces
+- `/feed.xml`, `/rss.xml`, `/llms.txt`, `/sitemap.xml`, `/robots.txt` — machine-readable surfaces
 
 ## Run locally
 

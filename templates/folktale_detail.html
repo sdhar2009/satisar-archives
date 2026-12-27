@@ -66,6 +66,17 @@
       <a class="button button-primary" href="/contribute">Add your own story <span aria-hidden="true">→</span></a>
     </section>
 
+    {% if related_links %}
+    <section class="keep-reading-strip related-in-archive" aria-labelledby="related-in-archive-title">
+      <p class="eyebrow" id="related-in-archive-title">Related in the archive</p>
+      <div class="keep-reading-links">
+        {% for link in related_links %}
+        <a href="{{ link.href }}">{{ link.label }} <span aria-hidden="true">→</span></a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
     {% include "_continue_reading.html" %}
 
     {{ source_strip(

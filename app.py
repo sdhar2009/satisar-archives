@@ -93,7 +93,10 @@ def load_json(name):
         return json.load(fh)
 
 
-FOLKTALES = sorted(load_json("folktales.json"), key=lambda tale: tale.get("sortOrder", 0))
+FOLKTALES = sorted(
+    load_json("folktales.json"),
+    key=lambda tale: int(tale.get("sortOrder") or 0),
+)
 DEVLOG_ENTRIES = load_json("devlog.json")
 SONGS = sorted(load_json("songs.json"), key=lambda song: song.get("sortOrder", 0))
 RECORDED_ARCHIVE_STORIES = [
@@ -114,7 +117,7 @@ ARCHIVE_FOLKTALE_REDIRECTS = {
 }
 LIVENESS_PATH = "/livez"
 HEALTH_PING_PATH = "/health"
-COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/feed.xml", "/llms.txt",
+COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/feed.xml", "/rss.xml", "/llms.txt",
                     "/.well-known/security.txt", "/api/health/panchang",
                     LIVENESS_PATH, HEALTH_PING_PATH)
 
@@ -226,6 +229,85 @@ FESTIVAL_RELATED_LINKS = {
         {"kind": "Culture", "label": "Kashmiri culture & customs", "href": "/culture"},
     ],
 }
+# Return links from Rajatarangini chronicles to the chapters and places they
+# belong beside. Canonical URLs only.
+RAJATARANGINI_RELATED_LINKS = {
+    "suyya": [
+        {"kind": "Chronicle", "label": "King Avantivarman: The Ruler Who Chose Peace Over Conquest", "href": "/stories/rajatarangini/avantivarman"},
+        {"kind": "Place", "label": "Avantipora Ruins", "href": "/places#avantiswamin"},
+        {"kind": "Chronicle", "label": "Kalhana and the River of Kings", "href": "/stories/rajatarangini/kalhana-river-of-kings"},
+    ],
+    "avantivarman": [
+        {"kind": "Chronicle", "label": "Suyya: The Foundling Who Tamed the Vitasta", "href": "/stories/rajatarangini/suyya"},
+        {"kind": "Place", "label": "Avantipora Ruins", "href": "/places#avantiswamin"},
+    ],
+    "lalitaditya-muktapida": [
+        {"kind": "Place", "label": "Martand Sun Temple", "href": "/places#martand"},
+    ],
+    "queen-didda": [
+        {"kind": "Chronicle", "label": "Queen Sugandha: The Utpala Queen Caught Between Armies", "href": "/stories/rajatarangini/queen-sugandha"},
+    ],
+    "queen-sugandha": [
+        {"kind": "Chronicle", "label": "Queen Didda: The Queen Who Refused to Surrender Power", "href": "/stories/rajatarangini/queen-didda"},
+        {"kind": "Chronicle", "label": "King Harsha: The Scholar-King Who Undid His Own Reign", "href": "/stories/rajatarangini/king-harsha"},
+    ],
+    "king-harsha": [
+        {"kind": "Chronicle", "label": "Queen Sugandha: The Utpala Queen Caught Between Armies", "href": "/stories/rajatarangini/queen-sugandha"},
+        {"kind": "Chronicle", "label": "Kalhana and the River of Kings", "href": "/stories/rajatarangini/kalhana-river-of-kings"},
+    ],
+    "meghavahana": [
+        {"kind": "Chronicle", "label": "Mihirakula: The King Who Enjoyed an Elephant’s Suffering", "href": "/stories/rajatarangini/mihirakula"},
+    ],
+    "mihirakula": [
+        {"kind": "Chronicle", "label": "King Meghavahana: The King Who Forbade Slaughter", "href": "/stories/rajatarangini/meghavahana"},
+    ],
+    "kalhana-river-of-kings": [
+        {"kind": "Chronicle", "label": "King Harsha: The Scholar-King Who Undid His Own Reign", "href": "/stories/rajatarangini/king-harsha"},
+        {"kind": "Chronicle", "label": "Suyya: The Foundling Who Tamed the Vitasta", "href": "/stories/rajatarangini/suyya"},
+    ],
+}
+# Search-facing copy for observances whose common spellings and year-led
+# queries deserve exact wording. The 2026 date and tithi repeat the computed
+# panchang for that year (26 December 2026, Pausha Krishna Paksha Tritiya).
+FESTIVAL_SEO_COPY = {
+    "gaad-batt": {
+        "title": "Gaad Batt {year}: Gad Batta Date, Tithi & Ghar Devta Rite",
+        "description": "Gaad Batt {date}: {tithi}. Gad Batta is the Kashmiri fish-rice offering to the Ghar Devta, house guardian.",
+        "intro": "Gaad Batt {year} — also written Gad Batta or Gaad Bhatta — falls on {long_date}, on {tithi}. In this Poh Gattpachh rite, fish and rice are cooked and set first for the Ghar Devta, the guardian of the house, before the household eats.",
+    },
+    # The date, tithi and year placeholders below are filled at render time from
+    # the computed observances.rows() data, so no copy carries a stale date.
+    "herath-shivratri": {
+        "title": "Herath {year}: Maha Shivratri, Watuk Puja Date & Tithi",
+        "description": "Herath {date}: {tithi}. Kashmiri Maha Shivratri is kept at home with Watuk (Vatuk) Puja and walnuts in water.",
+        "intro": "Herath {year} — Kashmiri Maha Shivratri — falls on {long_date}, on {tithi}. In Kashmir it is kept at home as a family vigil, with the Watuk (Vatuk) Puja in the evening; some households keep the Chaturdashi night.",
+    },
+    "navreh-kashmiri-new-year": {
+        "title": "Navreh {year}: Kashmiri New Year Date, Tithi & Thaal",
+        "description": "Navreh {date}: Kashmiri New Year on {tithi}. Families open the day by looking at the Thaal of rice, coin and panchang.",
+        "intro": "Navreh {year}, the Kashmiri New Year, falls on {long_date}, on {tithi}. The day opens with the Thaal — rice, a silver coin, a mirror and the new panchang — uncovered on waking.",
+    },
+    "zyeth-atham-kheer-bhawani-mela": {
+        "title": "Zyeshtha Ashtami {year}: Kheer Bhawani Mela Date & Tithi",
+        "description": "Zyeshtha Ashtami {date}: {tithi}. Kheer Bhawani Mela at Tulmula falls in nija Jyeshtha, never Adhik Jyeshtha.",
+        "intro": "Zyeshtha Ashtami {year} falls on {long_date}, on {tithi}. The Kheer Bhawani Mela at Tulmula is kept in the nija Jyeshtha, never in an Adhik Jyeshtha.",
+    },
+    "pann-pooja-vinayak-tsoram": {
+        "title": "Pann {year}: Roth Pooja Date, Tithi & Bib Garab Maj",
+        "description": "Pann {date}: {tithi}. Roth Pooja offers roth to Ganesha and Bib Garab Maj; households share the roth with neighbours.",
+        "intro": "Pann {year} — also called Roth Pooja or Vinayak Tsoram — falls on {long_date}, on {tithi}. Roths are offered to Ganesha and Bib Garab Maj, and shared with neighbours.",
+    },
+    "kaw-punim": {
+        "title": "Kaw Punim {year}: Kava Punim Date, Tithi & Taher Ritual",
+        "description": "Kaw Punim {date}: {tithi}. Also called Kava Punim, this Magha Purnima offers taher (yellow rice) to the crows.",
+        "intro": "Kaw Punim {year} — also written Kava Punim — falls on {long_date}, on {tithi}. Taher, yellow rice, is offered to the crows on this Magha Purnima.",
+    },
+    "khetsimavas": {
+        "title": "Khichri Amavasya {year}: Khechmaavas Date & Yaksha Puja",
+        "description": "Khichri Amavasya {date}: {tithi}, also written Khechmaavas. Khichri is offered to the Yaksha on Pausha Krishna Amavasya.",
+        "intro": "Khichri Amavasya {year} — also written Khechmaavas or Khetsimavas — falls on {long_date}, on {tithi}. Khichri is offered to the Yaksha on this Pausha Krishna Amavasya.",
+    },
+}
 # Return links from recorded archive stories to their songs, places and culture.
 ARCHIVE_RELATED_LINKS = {
     "harmukh-ganga": [
@@ -257,11 +339,18 @@ INTERVIEW_RELATED_LINKS = {
         {"kind": "Song", "label": "Traditional Wanvun: Three Moments of a Wedding", "href": "/songs/traditional-wanvun-three-moments"},
     ],
 }
+# Return links from folktales to their songs, chronicles and places.
+FOLKTALE_RELATED_LINKS = {
+    "ragyna-devi-tulamulla": [
+        {"kind": "Song", "label": "Tulamulli Nagas Lagay Paer Paeri", "href": "/songs/tulamulli-nagas-lagay-paer-paeri"},
+    ],
+}
 PLACE_LINKS = {
     "martand": {"label": "Martand Sun Temple", "href": "/places#martand"},
     "hari-parbat": {"label": "Hari Parbat", "href": "/places#hari-parbat"},
     "sharda-peeth": {"label": "Sharada Peeth", "href": "/places#sharda-peeth"},
     "amarnath-cave": {"label": "Amarnath Cave", "href": "/places#amarnath-cave"},
+    "kheer-bhawani": {"label": "Kheer Bhawani Spring", "href": "/places#kheer-bhawani"},
 }
 CULTURE_THEMES = [
     {"id": "festivals", "number": "01", "icon": "☾", "title": "Festivals & observances", "text": "The calendar dates Kashmiri observances by lunar month, paksha and tithi. Each entry gives the day, its lunar detail and a short note on how it is kept.", "link": "/calendar", "action": "Explore the calendar"},
@@ -538,6 +627,16 @@ def _archive_story_jsonld(story, collection):
         path = f"/stories/archive/{slug_or_id}"
         image_name = "archive"
         section = "Folktales"
+    local_image = _static_og_image_info(story.get("image")) if collection == "rajatarangini" else None
+    if local_image:
+        image = {
+            "@type": "ImageObject",
+            "url": local_image[0],
+            "width": local_image[1],
+            "height": local_image[2],
+        }
+    else:
+        image = f"{base}/og/{image_name}/{slug_or_id}.png"
     return _article_jsonld(
         headline=story.get("title") or "",
         description=(
@@ -549,7 +648,7 @@ def _archive_story_jsonld(story, collection):
         ),
         url=f"{base}{path}",
         author=story.get("contributor") or story.get("author"),
-        image=f"{base}/og/{image_name}/{slug_or_id}.png",
+        image=image,
         published=story.get("published_at") or story.get("date"),
         modified=story.get("updated_at"),
         extra={"articleSection": section},
@@ -599,6 +698,36 @@ def _collection_jsonld(name, description, path, items):
             ],
         },
     }
+
+
+def _faq_jsonld(pairs):
+    """FAQPage from (question, answer) pairs drawn from the page's own fields."""
+    questions = [
+        {
+            "@type": "Question",
+            "name": str(question).strip(),
+            "acceptedAnswer": {"@type": "Answer", "text": str(answer).strip()},
+        }
+        for question, answer in pairs
+        if str(question).strip() and str(answer).strip()
+    ]
+    if len(questions) < 2:
+        return None
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": questions,
+    }
+
+
+def _rajatarangini_faq_jsonld(tale):
+    """FAQPage for a chronicle: subtitle, period and Kalhana source."""
+    title = tale.get("title") or "Chronicle"
+    return _faq_jsonld([
+        (f"What is {title} about?", tale.get("subtitle") or ""),
+        (f"When is {title} set?", tale.get("period") or ""),
+        (f"What source does the adaptation of {title} follow?", tale.get("source") or ""),
+    ])
 
 
 def _cookie_secure():
@@ -1806,7 +1935,7 @@ TRINITY_TABLE_COLUMNS = {
 # Bump this whenever seed_data.py is corrected. The seeder upserts the seed into
 # the tables once per version, so edits in the dataset reach a database that was
 # already populated without hand-deleting trinity.db.
-TRINITY_SEED_VERSION = "4"
+TRINITY_SEED_VERSION = "5"
 
 
 def init_trinity_db():
@@ -3470,6 +3599,7 @@ def folktale_detail(slug):
         engagement=engagement,
         reading_minutes=_reading_minutes(tale.get("storyText", "")),
         continue_reading=_folktale_continue_reading(slug),
+        related_links=FOLKTALE_RELATED_LINKS.get(slug, []),
         structured_data=[
             _article_jsonld(
                 headline=tale.get("title") or "",
@@ -4345,6 +4475,17 @@ def rajatarangini_story_detail(slug):
     finally:
         conn.close()
     local_og_image = _static_og_image_info(tale.get("image"))
+    structured_data = [
+        _archive_story_jsonld(tale, "rajatarangini"),
+        _breadcrumb_jsonld(
+            ("Home", "/"),
+            ("Stories", "/stories"),
+            (tale.get("title") or "Rajatarangini chronicle", f"/stories/rajatarangini/{slug}"),
+        ),
+    ]
+    faq_jsonld = _rajatarangini_faq_jsonld(tale)
+    if faq_jsonld:
+        structured_data.append(faq_jsonld)
     return render_template(
         "archive_story_detail.html",
         active_path="/stories",
@@ -4359,18 +4500,12 @@ def rajatarangini_story_detail(slug):
         engagement=engagement,
         reading_minutes=_reading_minutes(" ".join(tale["paragraphs"])),
         continue_reading=_rajatarangini_continue_reading(slug),
+        related_links=RAJATARANGINI_RELATED_LINKS.get(slug, []),
         og_image_url=local_og_image[0] if local_og_image else "",
         og_image_width=local_og_image[1] if local_og_image else 1200,
         og_image_height=local_og_image[2] if local_og_image else 630,
         og_image_alt=tale.get("image_alt") or f"{tale.get('title') or 'Rajatarangini chronicle'} — Satisar Archives",
-        structured_data=[
-            _archive_story_jsonld(tale, "rajatarangini"),
-            _breadcrumb_jsonld(
-                ("Home", "/"),
-                ("Stories", "/stories"),
-                (tale.get("title") or "Rajatarangini chronicle", f"/stories/rajatarangini/{slug}"),
-            ),
-        ],
+        structured_data=structured_data,
     )
 
 
@@ -5968,7 +6103,7 @@ def search():
     needle = _fold_text(query)
     results = {"members": [], "posts": [], "stories": [], "recorded": [],
                "chronicle": [], "folktales": [], "songs": [], "interviews": [],
-               "places": []}
+               "places": [], "festivals": []}
     if needle:
         conn = _connect_community()
         try:
@@ -6025,8 +6160,6 @@ def search():
                     "snippet": _snippet(tale.get("summary") or "", needle),
                     "meta": "Rajatarangini",
                 })
-                if len(results["chronicle"]) >= 8:
-                    break
 
         for tale in FOLKTALES:
             haystack = " ".join(str(tale.get(k) or "") for k in ("title", "summary", "category", "storyText"))
@@ -6038,8 +6171,6 @@ def search():
                     "snippet": _snippet(tale.get("summary") or tale.get("storyText", ""), needle),
                     "meta": tale.get("readingUrl") or "Folktale",
                 })
-                if len(results["folktales"]) >= 8:
-                    break
 
         for song in SONGS:
             haystack = " ".join(str(song.get(k) or "") for k in
@@ -6056,8 +6187,6 @@ def search():
                     "snippet": _snippet(song.get("excerpt") or "", needle),
                     "meta": song.get("when_sung") or "",
                 })
-                if len(results["songs"]) >= 8:
-                    break
 
         for memory in INTERVIEW_MEMORIES:
             haystack = " ".join(str(memory.get(k) or "") for k in
@@ -6085,6 +6214,22 @@ def search():
                 })
                 if len(results["places"]) >= 6:
                     break
+
+        for entry in sorted(_festival_index().values(), key=lambda item: item.get("title") or ""):
+            seo = _festival_seo_copy(entry["slug"], entry)
+            haystack = " ".join(str(part or "") for part in (
+                entry.get("title"), entry.get("tithi"), entry.get("note"),
+                seo.get("title"), seo.get("description"), seo.get("intro"),
+            ))
+            if _matches_query(haystack, needle):
+                results["festivals"].append({
+                    "slug": entry["slug"],
+                    "title": entry.get("title") or "Observance",
+                    "category": entry.get("tithi") or "Observance",
+                    "snippet": _snippet(entry.get("note") or seo.get("intro")
+                                       or entry.get("tithi") or "", needle),
+                    "meta": "Observance",
+                })
 
     total = sum(len(group) for group in results.values())
     return render_template(
@@ -10273,6 +10418,83 @@ def _next_festival_date(dates, today=None):
     return future[0] if future else (sorted(d["date"] for d in dates)[-1] if dates else None)
 
 
+def _festival_seo_copy(slug, entry):
+    """Resolve FESTIVAL_SEO_COPY placeholders from the computed rule rows.
+
+    The date, tithi and year come from observances.rows() through the same
+    computed rows the festival page prints, so the copy never carries a stale
+    date. The next upcoming date names the year; the page still lists every
+    recorded date.
+    """
+    template = FESTIVAL_SEO_COPY.get(slug)
+    if not template:
+        return {}
+    rows = sorted(
+        (row for row in _public_observance_rows() if row["slug"] == slug),
+        key=lambda row: row["date"],
+    )
+    if not rows:
+        return {}
+    today = date.today().isoformat()
+    upcoming = [row for row in rows if row["date"] >= today]
+    chosen = upcoming[0] if upcoming else rows[-1]
+    day = date.fromisoformat(chosen["date"])
+    values = {
+        "year": str(day.year),
+        "date": f"{day.day} {MONTH_NAMES[day.month - 1]} {day.year}",
+        "long_date": (
+            f"{WEEKDAY_NAMES[day.weekday()]}, {day.day} "
+            f"{MONTH_NAMES[day.month - 1]} {day.year}"
+        ),
+        "tithi": chosen["tithi"],
+    }
+    resolved = {}
+    for key, value in template.items():
+        if not isinstance(value, str):
+            continue
+        try:
+            resolved[key] = value.format(**values)
+        except (KeyError, IndexError, ValueError):
+            resolved[key] = value
+    return resolved
+
+
+def _festival_faq_jsonld(entry, seo_copy):
+    """FAQPage for a festival, built only from fields the page shows."""
+    title = entry.get("title") or "Observance"
+    dated = sorted(item["date"] for item in entry.get("dates") or [])
+    tithi_by_date = {
+        row["date"]: row["tithi"]
+        for row in _public_observance_rows()
+        if row["slug"] == entry.get("slug")
+    }
+    today = date.today().isoformat()
+    upcoming = [key for key in dated if key >= today]
+    chosen = upcoming[0] if upcoming else (dated[0] if dated else "")
+    pairs = []
+    if chosen:
+        day = date.fromisoformat(chosen)
+        long_day = (
+            f"{WEEKDAY_NAMES[day.weekday()]}, {day.day} "
+            f"{MONTH_NAMES[day.month - 1]} {day.year}"
+        )
+        chosen_tithi = tithi_by_date.get(chosen) or entry.get("tithi") or ""
+        pairs.append((
+            f"When is {title} in {day.year}?",
+            f"{title} falls on {long_day}, on {chosen_tithi}.",
+        ))
+    if seo_copy.get("intro"):
+        pairs.append((f"What is {title}?", seo_copy["intro"]))
+    else:
+        pairs.append((f"What tithi is {title} kept on?", entry.get("tithi") or ""))
+    pairs.append((
+        f"Do {title} dates differ by family tradition?",
+        "Dates follow Srinagar as the reference location. Panchang timings "
+        "can differ by family tradition.",
+    ))
+    return _faq_jsonld(pairs)
+
+
 @app.template_filter("human_date")
 def _human_date(value):
     """2026-01-02 -> 2 January 2026."""
@@ -10431,7 +10653,7 @@ def _rss_date(value):
     return format_datetime(parsed.astimezone(timezone.utc))
 
 
-def _feed_items(limit=50):
+def _feed_items(limit=100):
     """Public feed items: dated database entries first, then curated entries.
 
     The curated folktales, songs and chronicles are always present, so the
@@ -10485,41 +10707,36 @@ def _feed_items(limit=50):
     except Exception:
         app.logger.warning("feed: member memories unavailable", exc_info=True)
 
-    folktales_added = 0
     for tale in FOLKTALES:
-        if folktales_added >= 10:
-            break
         if _is_public_entry(tale) and tale.get("slug"):
             add(curated, tale.get("title"), f"{base}/folktales/{tale['slug']}",
                 _excerpt_of(tale.get("summary") or tale.get("subtitle") or "", limit=280),
                 category="Folktale")
-            folktales_added += 1
-    songs_added = 0
     for song in SONGS:
-        if songs_added >= 10:
-            break
         if _is_public_entry(song) and song.get("slug"):
             add(curated, song.get("title"), f"{base}/songs/{song['slug']}",
                 _excerpt_of(song.get("subtitle") or song.get("excerpt") or "", limit=280),
                 category="Song")
-            songs_added += 1
-    chronicles_added = 0
     for story in RAJATARANGINI_STORIES:
-        if chronicles_added >= 6:
-            break
         if _is_public_entry(story) and story.get("slug"):
             add(curated, story.get("title"),
                 f"{base}/stories/rajatarangini/{story['slug']}",
                 _excerpt_of(story.get("summary") or story.get("subtitle")
                             or story.get("excerpt") or "", limit=280),
                 category="Chronicle")
-            chronicles_added += 1
+    for entry in sorted(_festival_index().values(), key=lambda item: item.get("title") or ""):
+        if entry.get("slug"):
+            add(curated, entry.get("title"), f"{base}/festivals/{entry['slug']}",
+                _excerpt_of(entry.get("tithi") or entry.get("note") or "", limit=280),
+                category="Observance")
 
     dated.sort(key=lambda item: item["sort"], reverse=True)
-    return (dated + curated)[:limit]
+    kept_dated = dated[:max(0, limit - len(curated))]
+    return kept_dated + curated
 
 
 @app.get("/feed.xml")
+@app.get("/rss.xml")
 def feed_xml():
     """RSS 2.0 feed of the latest public items."""
     base = _rss_text(_base_url())
@@ -10582,11 +10799,40 @@ def llms_txt():
         f"- [About]({base}/about): who runs the archive and how its sources are"
         " reviewed.",
         "",
+    ]
+    lines += ["## Rajatarangini chronicles", ""]
+    for story in RAJATARANGINI_STORIES:
+        if _is_public_entry(story) and story.get("slug"):
+            lines.append(
+                f"- [{story.get('title') or story['slug']}]"
+                f"({base}/stories/rajatarangini/{story['slug']})"
+            )
+    lines += ["", "## Songs", ""]
+    for song in SONGS:
+        if _is_public_entry(song) and song.get("slug"):
+            lines.append(
+                f"- [{song.get('title') or song['slug']}]({base}/songs/{song['slug']})"
+            )
+    lines += ["", "## Folktales", ""]
+    for tale in FOLKTALES:
+        if _is_public_entry(tale) and tale.get("slug"):
+            lines.append(
+                f"- [{tale.get('title') or tale['slug']}]({base}/folktales/{tale['slug']})"
+            )
+    lines += ["", "## Festivals", ""]
+    for entry in sorted(_festival_index().values(), key=lambda item: item.get("title") or ""):
+        if entry.get("slug"):
+            lines.append(
+                f"- [{entry.get('title') or entry['slug']}]"
+                f"({base}/festivals/{entry['slug']})"
+            )
+    lines += [
+        "",
         "## Feeds and maps",
         "",
         f"- [Sitemap]({base}/sitemap.xml): every public page in the archive.",
         f"- [RSS feed]({base}/feed.xml): the latest public stories, memories,"
-        " folktales, songs and chronicles.",
+        " folktales, songs, chronicles and observances; also served at /rss.xml.",
         "",
     ]
     response = Response("\n".join(lines), mimetype="text/plain")
@@ -10843,8 +11089,20 @@ def festival_detail(slug):
     event_start = future_dates[0] if future_dates else (
         ordered_dates[0]["date"] if ordered_dates else ""
     )
+    today_year = date.today().year
+    summary_years = {str(today_year), str(today_year + 1)}
+    date_summary = sorted(
+        (row for row in _public_observance_rows()
+         if row["slug"] == slug and row["date"][:4] in summary_years),
+        key=lambda row: row["date"],
+    )
+    summary_years_present = sorted({row["date"][:4] for row in date_summary})
+    date_summary_label = (
+        " & ".join(summary_years_present) + " Dates" if summary_years_present else ""
+    )
     festival_base = _base_url().rstrip("/")
-    festival_description = (
+    seo_copy = _festival_seo_copy(slug, entry)
+    festival_description = seo_copy.get("description") or (
         f"{entry.get('title')} is a Kashmiri Pandit observance kept on {entry.get('tithi')}. "
         "Dates follow the Srinagar panchang, with differences by family tradition; "
         "see the upcoming dates and add them to your calendar."
@@ -10881,22 +11139,31 @@ def festival_detail(slug):
             },
         },
     )
+    structured_data = [
+        festival_jsonld,
+        _breadcrumb_jsonld(
+            ("Home", "/"),
+            ("Calendar", "/calendar"),
+            (entry.get("title") or "Observance", f"/festivals/{entry['slug']}"),
+        ),
+    ]
+    faq_jsonld = _festival_faq_jsonld(entry, seo_copy)
+    if faq_jsonld:
+        structured_data.append(faq_jsonld)
     return render_template(
         "festival.html",
         active_path="/calendar",
         festival=entry,
+        seo_title=seo_copy.get("title"),
+        seo_description=seo_copy.get("description"),
+        seo_intro=seo_copy.get("intro"),
         upcoming=upcoming,
         dates=ordered_dates,
+        date_summary=date_summary,
+        date_summary_label=date_summary_label,
         event_start=event_start,
         related_links=FESTIVAL_RELATED_LINKS.get(slug, []),
-        structured_data=[
-            festival_jsonld,
-            _breadcrumb_jsonld(
-                ("Home", "/"),
-                ("Calendar", "/calendar"),
-                (entry.get("title") or "Observance", f"/festivals/{entry['slug']}"),
-            ),
-        ],
+        structured_data=structured_data,
     )
 
 

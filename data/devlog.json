@@ -1,5 +1,29 @@
 [
   {
+    "id": "2026-12-27-content-seo-audit-ship",
+    "date": "2026-12-27",
+    "title": "Finishing the chronicle shelf and folktales, full-site audit and ship pass",
+    "category": "Archive",
+    "tier": "moderate",
+    "trigger": "The Rajatarangini shelf stood at seven chapters after the first expansion, the folktale shelf at ten, /rss.xml was missing, the RSS feed and llms.txt omitted newer curated entries, search had no festival group and hid newer chronicles behind caps, Rajatarangini Article JSON-LD fell back to generated cards, festival pages lacked a computed 2026 and 2027 summary, the audit found two links to the /folktales redirect, and the devlog needed a closing entry.",
+    "fix": "Completed the Rajatarangini shelf from three to ten chapters by adding King Meghavahana, Queen Sugandha and Kalhana and the River of Kings alongside Suyya, Lalitaditya Muktapida, King Avantivarman and King Harsha, with resized Wikimedia plates, a dynasty quick-reference block with a chronicler anchor, clarified Queen Didda lineage, per-entry OG and Article JSON-LD images, and reciprocal related links with matching places; brought folktales from seven to twelve by adding Ragyna Devi and the Spring of Tulamulla, The Sunken City of Wular, Shabrang, Prince of Thieves, Bombur and Lolar, and How the Wicked Sons Were Duped; kept the songbook at thirteen after adding Sahibo Sath Chum Mei Cheni, Rind Poshmaal and Lal Ded: Three Vakhs; added a /rss.xml alias, uncapped the feed so every public folktale, song, chronicle and observance appears, expanded llms.txt to every entry, added festival search and removed search caps, added a computed 2026 and 2027 date summary and year-aware SEO copy with FAQPage JSON-LD for major festivals alongside the aligned Gaad Batt 2026 date, wired chronicle Article JSON-LD to archival images, fixed the two /folktales links to /stories#folktales, compressed static images, removed unused data/stories.json, and audited all 83 sitemap pages for headings, image dimensions, JSON-LD and duplicate titles.",
+    "plain_trigger": "The history shelf and folktale shelf were still growing, feeds and search missed newer entries, festival pages lacked a clear two-year date list, some pages pointed at an old folktale redirect, and the closing devlog entry was missing.",
+    "plain_fix": "Finished the Rajatarangini shelf at ten chapters and folktales at twelve, kept all thirteen songs in the feed and crawler map, made search find festivals and every new entry, added computed 2026 and 2027 date summaries to festival pages, fixed the two internal links, and confirmed all sitemap pages pass the audit.",
+    "commits": []
+  },
+  {
+    "id": "2026-12-27-chronicles-songs-faq-schema-cross-links",
+    "date": "2026-12-27",
+    "title": "Growing the chronicle and songbook, festival FAQ schema and internal cross-links",
+    "category": "Archive",
+    "tier": "moderate",
+    "trigger": "The Rajatarangini shelf held only three chapters and the songbook held ten songs; the Gaad Batt seed row still carried a stale December date; major festival pages had no tuned year-aware search titles or FAQ answers; Suyya, Lalitaditya Muktapida, the new songs and the chronicles had no links to each other or to the Martand place; demo seeding tools and the oversized search thumbnail were still in the repository.",
+    "fix": "Added four Rajatarangini chapters — Suyya, Lalitaditya Muktapida, King Avantivarman and King Harsha — with resized Wikimedia plates, bringing the shelf from three to seven chapters; added three songs — Mahjoor's Sahibo Sath Chum Mei Cheni, Rasul Mir's Rind Poshmaal and Lal Ded: Three Vakhs — bringing the songbook from ten to thirteen; aligned the Gaad Batt seed row to 26 December 2026 and Pausha Krishna Tritiya with a TRINITY_SEED_VERSION bump; added computed year-aware SEO titles, descriptions and intros for Herath, Navreh, Zyeshtha Ashtami, Pann, Kaw Punim and Khichri Amavasya plus dynamic Gaad Batt copy; added FAQPage JSON-LD on festival and Rajatarangini detail pages; linked Suyya with King Avantivarman, linked Lalitaditya Muktapida to the Martand place, and added reciprocal related-song links; clarified Queen Didda's dynasty in her chapter; removed the demo seeding tools and replaced the search thumbnail with an optimized image.",
+    "plain_trigger": "The history shelf was small, the songbook stopped at ten songs, festival pages did not show dates or answers clearly in search, pages did not link to each other, and some demo files and a heavy thumbnail were still in the project.",
+    "plain_fix": "Added four new Rajatarangini chapters with pictures, added three songs, fixed the Gaad Batt date, made festival search titles and answers follow the calculated dates, linked related pages to each other, clarified Queen Didda's dynasty, removed the demo tools and optimized the thumbnail.",
+    "commits": []
+  },
+  {
     "id": "2026-12-24-seo-metadata-feeds-citations-readme",
     "date": "2026-12-24",
     "title": "Finishing SEO metadata, RSS feed, entry citations and the public README",

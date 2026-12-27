@@ -770,8 +770,8 @@ satisar_calendar = [
     {
         "id": "gaad-batt-2026",
         "festival_name": "Gaad Batt",
-        "gregorian_date": "Dec 8, 2026",
-        "lunar_tithi": "Pausha Krishna Chaturdashi",
+        "gregorian_date": "Dec 26, 2026",
+        "lunar_tithi": "Pausha Krishna Tritiya",
         "significance":
             "Fish-and-rice is cooked and placed first for the Ghar Devata, the house's guardian, "
             "in a winter rite of settling old accounts and feeding the unseen residents of the "

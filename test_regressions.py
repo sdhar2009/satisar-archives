@@ -2470,7 +2470,7 @@ def main():
     if parsed:
         check("songs.json parses as JSON", isinstance(raw_songs, list) and bool(raw_songs))
     published = [song for song in raw_songs if song.get("status") == "published"]
-    check("the songbook holds ten published songs", len(published) == 10, len(published))
+    check("the songbook holds thirteen published songs", len(published) == 13, len(published))
     check("the app serves the same songbook",
           [song.get("slug") for song in app_module.SONGS]
           == [song.get("slug") for song in sorted(raw_songs, key=lambda s: s.get("sortOrder", 0))])
@@ -2584,9 +2584,9 @@ def main():
               following.group(1) if following else None)
 
     tail = guest.get(f"/songs/{ordered[-1]['slug']}").get_data(as_text=True)
-    check(f"the last song is {ordered[-1]['slug']}", ordered[-1]["slug"] == "tulamulli-nagas-lagay-paer-paeri")
-    check("the last song links back to Be Maejey",
-          f'/songs/{ordered[-2]["slug"]}"' in tail and ordered[-2]["slug"] == "be-maejey-kyeh-ti-zaanay-ne-pooz-chaeni")
+    check(f"the last song is {ordered[-1]['slug']}", ordered[-1]["slug"] == "lal-ded-three-vakhs")
+    check("the last song links back to Rind Poshmaal",
+          f'/songs/{ordered[-2]["slug"]}"' in tail and ordered[-2]["slug"] == "rind-poshmaal")
     check("the last song has no Next step", "song-step-next" not in tail)
 
     for term in ("tulamulla", "kheer", "khrew"):
@@ -3001,17 +3001,67 @@ def main():
             "John Burke (1868) · British Library · Public Domain · Wikimedia Commons",
             "https://commons.wikimedia.org/wiki/File:Ruins_of_a_9th_century_Hindu_temple_in_Kashmir,_1868_photo.jpg",
         ),
+        "suyya": (
+            "/static/img/rajatarangini/suyya.jpg",
+            "Archival nineteenth-century photograph of a wooden bridge crossing the Jhelum (Vitasta) river at Baramulla in Kashmir",
+            "The Vitasta (Jhelum) at Baramulla (19th-century archival view)—near the gorge Suyya cleared to drain the valley.",
+            "Samuel Bourne / Wellcome Collection · CC BY 4.0 · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Baramula,_Kashmir;_a_bridge_over_the_river_Jehlum_with_a_Wellcome_V0037801.jpg",
+        ),
+        "lalitaditya-muktapida": (
+            "/static/img/rajatarangini/lalitaditya-muktapida.jpg",
+            "1864 archival photograph of the stone ruins of the Martand Sun Temple in Kashmir built by Lalitaditya Muktapida",
+            "Ruins of the Martand Sun Temple near Anantnag (c. 1864 archival photograph), raised by Lalitaditya Muktapida.",
+            "Attributed to Samuel Bourne / J. Paul Getty Museum · Public Domain (CC0) · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Martand_Sun_Temple_in_1864.jpg",
+        ),
+        "avantivarman": (
+            "/static/img/rajatarangini/avantivarman.jpg",
+            "1868 archival photograph by John Burke of the carved stone ruins of the Avantiswami Temple at Avantipura in Kashmir",
+            "Ruins of the Avantiswami Temple at Avantipura (1868 archival photograph by John Burke), raised by King Avantivarman.",
+            "John Burke / British Library (1868) · Public Domain (CC0) · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Avantiswami_temple_wall_ruins,_Avantipore_in_1868.jpg",
+        ),
+        "king-harsha": (
+            "/static/img/rajatarangini/king-harsha.jpg",
+            "Coin of King Harshadeva of Kashmir (1089–1101 CE) showing a mounted horseman with Sharada script inscription and a seated goddess",
+            "Coinage of King Harshadeva of Kashmir (1089–1101 CE), inscribed ‘Sri Harsadeva’ in Sharada script.",
+            "Classical Numismatic Group (CNG Coins) · CC BY-SA 3.0 · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Harshadeva_of_Kashmir_1089-1101_CE.jpg",
+        ),
+        "meghavahana": (
+            "/static/img/rajatarangini/meghavahana.jpg",
+            "Fourth-century moulded terracotta relief tile from Harwan, Kashmir, depicting a mounted archer",
+            "Fourth-century terracotta relief tile from Harwan, Kashmir (Cleveland Museum of Art)—from the early Kashmir era recalled in Book III.",
+            "Cleveland Museum of Art · Public Domain (CC0) · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:India,_Kashmir,_Harwan,_4th_century_-_Archer_on_Horse_-_1959.133_-_Cleveland_Museum_of_Art.jpg",
+        ),
+        "queen-sugandha": (
+            "/static/img/rajatarangini/queen-sugandha.jpg",
+            "1868 archival photograph of the carved stone ruins of the Sugandhesa Temple at Pattan in Kashmir",
+            "Ruins of the Sugandhesa Temple at Pattan (1868 archival photograph), founded by Queen Sugandha.",
+            "Archival 1868 photograph · Public Domain · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Sugandhesa_Temple.jpg",
+        ),
+        "kalhana-river-of-kings": (
+            "/static/img/rajatarangini/kalhana-river-of-kings.jpg",
+            "Folio of a seventeenth-century Sharada-script manuscript of Kalhana's Rajatarangini scribed by Rajanaka Ratnakantha around 1648–49",
+            "Sharada-script folio of Kalhana’s Rajatarangini scribed by Rajanaka Ratnakantha (c. 1648–49), preserved in Jammu.",
+            "Rajanaka Ratnakantha (c. 1648–49) · Public Domain · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Folio_of_a_manuscript_of_the_Rajatarangini_by_Kalhana,_scribed_by_R%C4%81j%C4%81naka_Ratnaka%E1%B9%87%E1%B9%ADha,_ca.1648%E2%80%9349.jpg",
+        ),
     }
     raja_fields = {tale["slug"]: tale for tale in app_module.RAJATARANGINI_STORIES}
     stories_page = guest.get("/stories")
     stories_html = stories_page.get_data(as_text=True)
     check("/stories returns 200 for the Rajatarangini shelf",
           stories_page.status_code == 200, stories_page.status_code)
-    check("the three Rajatarangini chronicles are present",
+    check("the ten Rajatarangini chronicles are present",
           set(raja_fields) == set(raja_expected), sorted(raja_fields))
     for slug, expected in raja_expected.items():
         tale = raja_fields.get(slug, {})
         image, alt, caption, credit, credit_url = expected
+        escaped_alt = alt.replace("'", "&#39;")
         escaped_caption = caption.replace("'", "&#39;")
         for field, value in (
             ("image", image), ("image_alt", alt), ("image_caption", caption),
@@ -3043,7 +3093,7 @@ def main():
         check(f"{slug} detail renders the archival plate",
               '<figure class="archive-plate">' in html)
         check(f"{slug} detail renders the image with non-empty alt",
-              f'<img src="{image}" alt="{alt}" width="{tale["image_width"]}" height="{tale["image_height"]}" loading="lazy" decoding="async" />' in html)
+              f'<img src="{image}" alt="{escaped_alt}" width="{tale["image_width"]}" height="{tale["image_height"]}" loading="lazy" decoding="async" />' in html)
         check(f"{slug} detail renders the caption",
               f'<span class="archive-plate-caption-text">{escaped_caption}</span>' in html)
         check(f"{slug} detail renders the Wikimedia credit link",
@@ -3070,13 +3120,41 @@ def main():
         check(f"{slug} detail zoom controls have no inline onclick",
               not re.search(r'<button[^>]*data-plate-(?:zoom|close)[^>]*onclick', html))
         check(f"/stories shelf renders the {slug} thumbnail with non-empty alt",
-              f'<img src="{image}" alt="{alt}" width="{tale["image_width"]}" height="{tale["image_height"]}" loading="lazy" decoding="async" />' in stories_html)
+              f'<img src="{image}" alt="{escaped_alt}" width="{tale["image_width"]}" height="{tale["image_height"]}" loading="lazy" decoding="async" />' in stories_html)
         check(f"/stories shelf renders the {slug} caption and Wikimedia credit link",
               escaped_caption in stories_html and credit_url in stories_html
               and credit in stories_html)
-    check("the Rajatarangini shelf renders three thumbnail figures",
-          stories_html.count('class="story-card-thumb"') == 3,
+    check("the Rajatarangini shelf renders every thumbnail figure",
+          stories_html.count('class="story-card-thumb"') == len(app_module.RAJATARANGINI_STORIES),
           stories_html.count('class="story-card-thumb"'))
+    check("the Rajatarangini shelf shows the dynasty quick-reference block",
+          'class="chronicle-dynasties"' in stories_html
+          and "Dynasties in Kalhana’s Chronicle" in stories_html
+          and stories_html.count('class="chronicle-dynasty-row"') == 4
+          and all(era in stories_html for era in (
+              "Early Kashmir · Gonanda era and Books I–III",
+              "Karkota Dynasty · 8th century",
+              "Utpala Dynasty · 9th–10th century",
+              "Utpala-successor and Lohara Dynasty · 10th–11th century",
+          )))
+    dynasty_start = stories_html.find('class="chronicle-dynasties"')
+    dynasty_end = stories_html.find('class="story-editorial-grid"', dynasty_start)
+    dynasty_links = re.findall(
+        r'href="(/stories/rajatarangini/[a-z0-9-]+)"',
+        stories_html[dynasty_start:dynasty_end],
+    )
+    check("the dynasty block links every adapted chapter",
+          set(dynasty_links) == {
+              f"/stories/rajatarangini/{tale['slug']}" for tale in app_module.RAJATARANGINI_STORIES
+          }, dynasty_links)
+    check("the dynasty block names Queen Sugandha and the chronicler anchor",
+          "Queen Sugandha</a>" in stories_html[dynasty_start:dynasty_end]
+          and "Kalhana &amp; the River of Kings</a>" in stories_html[dynasty_start:dynasty_end]
+          and "Chronicler’s anchor:" in stories_html)
+    for href in sorted(set(dynasty_links)):
+        check(f"dynasty link {href} returns 200", guest.get(href).status_code == 200)
+    check("the dynasty block keeps Gopaditya and Pravarasena II as plain text",
+          "King Gopaditya" in stories_html and "King Pravarasena II" in stories_html)
     check("shelf thumbnails use 16 / 10 cover framing",
           "background: var(--surface-soft); aspect-ratio: 16 / 10;" in css_text
           and "aspect-ratio: 16 / 10; object-fit: cover;" in css_text)
@@ -4363,7 +4441,7 @@ def main():
     check("/devlog sends X-Robots-Tag noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag") == "noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag"))
-    check("/devlog holds all 78 verified milestones", len(app_module.DEVLOG_ENTRIES) == 78,
+    check("/devlog holds all 80 verified milestones", len(app_module.DEVLOG_ENTRIES) == 80,
           len(app_module.DEVLOG_ENTRIES))
     required_devlog_keys = {
         "id", "date", "title", "category", "tier", "trigger", "fix",
@@ -4374,7 +4452,7 @@ def main():
     devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
     devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
     check("/devlog entries have the exact schema, unique slugs and valid categories",
-          len(set(devlog_ids)) == 78
+          len(set(devlog_ids)) == 80
           and all(re.fullmatch(r"[a-z0-9-]+", entry_id) for entry_id in devlog_ids)
           and all(set(entry) == required_devlog_keys for entry in app_module.DEVLOG_ENTRIES)
           and all(entry["category"] in valid_devlog_categories
@@ -4382,7 +4460,7 @@ def main():
           and all(isinstance(entry["commits"], list)
                   for entry in app_module.DEVLOG_ENTRIES)
           and devlog_dates == sorted(devlog_dates, reverse=True)
-          and devlog_dates[0] == "2026-12-24"
+          and devlog_dates[0] == "2026-12-27"
           and devlog_dates[-1] == "2026-09-24")
     check("/devlog entries all carry a valid weight tier",
           all(entry.get("tier") in valid_devlog_tiers
@@ -4440,7 +4518,7 @@ def main():
     check("/devlog has the live search input and match counter",
           'type="search"' in devlog_html
           and "data-devlog-search" in devlog_html
-          and "Showing 78 of 78 entries" in devlog_html
+          and f"Showing {len(app_module.DEVLOG_ENTRIES)} of {len(app_module.DEVLOG_ENTRIES)} entries" in devlog_html
           and "data-devlog-count" in devlog_html)
     devlog_js = (Path(__file__).resolve().parent / "static/js/site.js").read_text(encoding="utf-8")
     check("/devlog has an Expand all and Collapse all toggle with CSP-safe wiring",
@@ -4556,9 +4634,10 @@ def main():
           'id="2026-12-18-github-to-gitlab-migration"' in standalone_text
           and "expandFromHash" in standalone_text)
     check("the standalone devlog export collapses all but the latest entry",
-          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text)) == 78
+          len(re.findall(r'data-devlog-toggle[^>]*aria-expanded="(?:true|false)"', standalone_text))
+          == len(app_module.DEVLOG_ENTRIES)
           and standalone_text.count('aria-expanded="true"') == 1
-          and standalone_text.count('aria-expanded="false"') >= 77)
+          and standalone_text.count('aria-expanded="false"') >= len(app_module.DEVLOG_ENTRIES) - 3)
     standalone_article_tiers = re.findall(
         r'<article class="devlog-entry"[^>]*data-tier="(standard|moderate|major)"',
         standalone_text)
@@ -4884,6 +4963,284 @@ def main():
         for rate_key in [k for k in list(app_module._rate_log)
                          if str(k).startswith("contribution:")]:
             app_module._rate_log.pop(rate_key, None)
+
+    print("\nFestival search copy and FAQPage JSON-LD")
+    festival_keywords = {
+        "gaad-batt": ("Gaad Batt", "Gad Batta", "Ghar Devta"),
+        "herath-shivratri": ("Herath", "Maha Shivratri", "Watuk"),
+        "navreh-kashmiri-new-year": ("Navreh", "Kashmiri New Year", "Thaal"),
+        "zyeth-atham-kheer-bhawani-mela": ("Zyeshtha Ashtami", "Kheer Bhawani"),
+        "pann-pooja-vinayak-tsoram": ("Pann", "Roth Pooja", "Bib Garab Maj"),
+        "kaw-punim": ("Kaw Punim", "Kava Punim", "Taher"),
+        "khetsimavas": ("Khichri Amavasya", "Khechmaavas", "Yaksha"),
+    }
+    festival_index = app_module._festival_index()
+    for slug, keywords in festival_keywords.items():
+        check(f"{slug} is a computed observance with tuned copy",
+              slug in festival_index and slug in app_module.FESTIVAL_SEO_COPY,
+              (slug in festival_index, slug in app_module.FESTIVAL_SEO_COPY))
+        page = guest.get(f"/festivals/{slug}")
+        page_html = page.get_data(as_text=True)
+        check(f"/festivals/{slug} returns 200", page.status_code == 200, page.status_code)
+        title_match = re.search(r"<title>(.*?)</title>", page_html, re.S)
+        description_match = re.search(r'<meta name="description" content="([^"]*)"', page_html)
+        title_text = html_lib.unescape(title_match.group(1).strip()) if title_match else ""
+        description_text = html_lib.unescape(description_match.group(1)) if description_match else ""
+        check(f"{slug} SEO title is 65 characters or fewer",
+              0 < len(title_text) <= 65, len(title_text))
+        check(f"{slug} meta description is 155 characters or fewer",
+              0 < len(description_text) <= 155, len(description_text))
+        for keyword in keywords:
+            check(f"{slug} SEO copy names {keyword}",
+                  keyword in title_text or keyword in description_text)
+        blocks = [
+            json.loads(raw) for raw in re.findall(
+                r'<script type="application/ld\+json">(.*?)</script>', page_html, re.S
+            )
+        ]
+        faq = next((block for block in blocks if block.get("@type") == "FAQPage"), None)
+        check(f"{slug} emits FAQPage JSON-LD",
+              bool(faq and len(faq.get("mainEntity") or []) >= 2), bool(faq))
+    import datetime as _dt
+    for slug in festival_keywords:
+        page_html = guest.get(f"/festivals/{slug}").get_data(as_text=True)
+        title_match = re.search(r"<title>(.*?)</title>", page_html, re.S)
+        description_match = re.search(r'<meta name="description" content="([^"]*)"', page_html)
+        title_text = html_lib.unescape(title_match.group(1).strip()) if title_match else ""
+        description_text = html_lib.unescape(description_match.group(1)) if description_match else ""
+        upcoming_date = app_module._next_festival_date(festival_index[slug]["dates"]) or ""
+        upcoming_year = upcoming_date[:4]
+        check(f"{slug} SEO copy names the computed upcoming year",
+              bool(upcoming_year) and upcoming_year in title_text
+              and upcoming_year in description_text,
+              (upcoming_year, title_text, description_text))
+        check(f"{slug} shows the next upcoming date and its year",
+              '<p class="festival-next">' in page_html
+              and f'<time datetime="{upcoming_date}">' in page_html,
+              upcoming_date)
+        current_year = _dt.date.today().year
+        expected_dates = sorted(
+            row["date"] for row in app_module._public_observance_rows()
+            if row["slug"] == slug
+            and row["date"][:4] in {str(current_year), str(current_year + 1)}
+        )
+        summary_years = sorted({value[:4] for value in expected_dates})
+        expected_label = (" & ".join(summary_years) + " Dates") if summary_years else ""
+        summary_start = page_html.find('id="festival-date-summary-title"')
+        summary_end = page_html.find("Dates recorded", summary_start)
+        summary_html = page_html[summary_start:summary_end] if summary_start >= 0 else ""
+        check(f"{slug} shows a computed multi-year date summary",
+              bool(expected_label)
+              and f'id="festival-date-summary-title">{html_lib.escape(expected_label)}<' in page_html
+              and all(f'<time datetime="{value}">' in summary_html
+                      for value in expected_dates),
+              (expected_label, expected_dates))
+    for slug in ("meghavahana", "queen-sugandha", "kalhana-river-of-kings"):
+        tale = next(item for item in app_module.RAJATARANGINI_STORIES
+                    if item["slug"] == slug)
+        detail_html = guest.get(f"/stories/rajatarangini/{slug}").get_data(as_text=True)
+        blocks = [
+            json.loads(raw) for raw in re.findall(
+                r'<script type="application/ld\+json">(.*?)</script>', detail_html, re.S
+            )
+        ]
+        article = next((block for block in blocks if block.get("@type") == "Article"), {})
+        expected_image = f"http://localhost{tale['image']}"
+        image_node = article.get("image")
+        check(f"{slug} Article JSON-LD uses its own archival image and size",
+              isinstance(image_node, dict)
+              and image_node.get("url") == expected_image
+              and image_node.get("width") == tale.get("image_width")
+              and image_node.get("height") == tale.get("image_height"),
+              image_node)
+        og_match = re.search(r'<meta property="og:image" content="([^"]+)"', detail_html)
+        twitter_match = re.search(r'<meta name="twitter:image" content="([^"]+)"', detail_html)
+        check(f"{slug} og:image and twitter:image use the archival JPEG",
+              bool(og_match and twitter_match)
+              and og_match.group(1) == expected_image
+              and twitter_match.group(1) == expected_image,
+              (og_match.group(1) if og_match else None,
+               twitter_match.group(1) if twitter_match else None))
+    for tale in app_module.RAJATARANGINI_STORIES:
+        detail_html = guest.get(f"/stories/rajatarangini/{tale['slug']}").get_data(as_text=True)
+        blocks = [
+            json.loads(raw) for raw in re.findall(
+                r'<script type="application/ld\+json">(.*?)</script>', detail_html, re.S
+            )
+        ]
+        faq = next((block for block in blocks if block.get("@type") == "FAQPage"), None)
+        check(f"{tale['slug']} chronicle emits FAQPage JSON-LD",
+              bool(faq and 2 <= len(faq.get("mainEntity") or []) <= 3
+                   and all(q.get("acceptedAnswer", {}).get("text")
+                           for q in faq["mainEntity"])))
+
+    print("\nSearch coverage for the expanded archive")
+    search_expectations = {
+        "Lohara": "/stories/rajatarangini/queen-didda",
+        "Suyya": "/stories/rajatarangini/suyya",
+        "Kalhana": "/stories/rajatarangini/kalhana-river-of-kings",
+        "Sugandha": "/stories/rajatarangini/queen-sugandha",
+        "Mahjoor": "/songs/sahibo-sath-chum-mei-cheni",
+        "Rasul Mir": "/songs/rind-poshmaal",
+        "Lal Ded": "/songs/hukus-bukus",
+        "Gad Batta": "/festivals/gaad-batt",
+        "Tulamulla": "/folktales/ragyna-devi-tulamulla",
+        "Shabrang": "/folktales/shabrang-prince-of-thieves",
+    }
+    for term, expected_href in search_expectations.items():
+        found = guest.get("/search", query_string={"q": term})
+        found_html = found.get_data(as_text=True)
+        check(f"search '{term}' returns 200 with its relevant hit",
+              found.status_code == 200
+              and f'href="{expected_href}"' in found_html
+              and "Nothing under that stone" not in found_html,
+              found.status_code)
+
+    print("\nInternal cross-links")
+    rajata_links = app_module.RAJATARANGINI_RELATED_LINKS
+    for slug, links in rajata_links.items():
+        page_html = guest.get(f"/stories/rajatarangini/{slug}").get_data(as_text=True)
+        for link in links:
+            target = guest.get(link["href"])
+            check(f"{slug} related link {link['href']} returns 200",
+                  target.status_code == 200, target.status_code)
+            check(f"{slug} renders the related link to {link['href']}",
+                  f'href="{link["href"]}"' in page_html)
+    check("suyya and avantivarman link to each other",
+          any(link["href"] == "/stories/rajatarangini/avantivarman"
+              for link in rajata_links.get("suyya", []))
+          and any(link["href"] == "/stories/rajatarangini/suyya"
+                  for link in rajata_links.get("avantivarman", [])))
+    check("lalitaditya-muktapida links to the Martand place",
+          any(link["href"] == "/places#martand"
+              for link in rajata_links.get("lalitaditya-muktapida", [])))
+    def related_hrefs(slug):
+        return {link["href"] for link in rajata_links.get(slug, [])}
+    check("dynasty links connect Didda, Sugandha and Harsha both ways",
+          "/stories/rajatarangini/queen-sugandha" in related_hrefs("queen-didda")
+          and "/stories/rajatarangini/queen-didda" in related_hrefs("queen-sugandha")
+          and "/stories/rajatarangini/king-harsha" in related_hrefs("queen-sugandha")
+          and "/stories/rajatarangini/queen-sugandha" in related_hrefs("king-harsha"))
+    check("Meghavahana and Mihirakula link to each other",
+          "/stories/rajatarangini/mihirakula" in related_hrefs("meghavahana")
+          and "/stories/rajatarangini/meghavahana" in related_hrefs("mihirakula"))
+    check("Kalhana and the River of Kings is linked from related chapters",
+          any("/stories/rajatarangini/kalhana-river-of-kings" in related_hrefs(slug)
+              for slug in rajata_links if slug != "kalhana-river-of-kings"))
+    check("Avantivarman and Suyya link to the Avantipora place",
+          "/places#avantiswamin" in related_hrefs("avantivarman")
+          and "/places#avantiswamin" in related_hrefs("suyya"))
+    tulamulli_song = next(
+        song for song in app_module.SONGS
+        if song["slug"] == "tulamulli-nagas-lagay-paer-paeri"
+    )
+    check("Tulamulli song links to the Ragyna Devi folktale",
+          any(link.get("href") == "/folktales/ragyna-devi-tulamulla"
+              for link in tulamulli_song.get("related_links") or []))
+    for slug, links in app_module.FOLKTALE_RELATED_LINKS.items():
+        page_html = guest.get(f"/folktales/{slug}").get_data(as_text=True)
+        for link in links:
+            target = guest.get(link["href"])
+            check(f"{slug} related link {link['href']} returns 200",
+                  target.status_code == 200, target.status_code)
+            check(f"{slug} renders the related link to {link['href']}",
+                  f'href="{link["href"]}"' in page_html)
+    check("Ragyna Devi folktale links to the Tulamulli song",
+          '/songs/tulamulli-nagas-lagay-paer-paeri'
+          in {link["href"] for link in app_module.FOLKTALE_RELATED_LINKS.get("ragyna-devi-tulamulla", [])})
+    song_links = {
+        song["slug"]: [link.get("href") for link in song.get("related_links") or []]
+        for song in app_module.SONGS
+    }
+    for new_slug in ("sahibo-sath-chum-mei-cheni", "rind-poshmaal", "lal-ded-three-vakhs"):
+        backers = [slug for slug, hrefs in song_links.items()
+                   if slug != new_slug and f"/songs/{new_slug}" in hrefs]
+        check(f"{new_slug} is linked back from a related song",
+              bool(backers), backers)
+
+    print("\nFeeds and crawler map")
+    import xml.etree.ElementTree as ET
+    feed_response = guest.get("/feed.xml")
+    feed_body = feed_response.get_data(as_text=True)
+    rss_response = guest.get("/rss.xml")
+    rss_body = rss_response.get_data(as_text=True)
+    llms_body = guest.get("/llms.txt").get_data(as_text=True)
+    feed_links = re.findall(r'<guid isPermaLink="true">([^<]+)</guid>', feed_body)
+    check("/feed.xml serves valid RSS with unique item links",
+          feed_response.status_code == 200
+          and "application/rss+xml" in feed_response.content_type
+          and ET.fromstring(feed_body).tag == "rss"
+          and len(feed_links) == len(set(feed_links)),
+          feed_response.status_code)
+    check("/rss.xml serves the same public RSS feed",
+          rss_response.status_code == 200
+          and "application/rss+xml" in rss_response.content_type
+          and ET.fromstring(rss_body).tag == "rss"
+          and rss_body.count("<item>") == feed_body.count("<item>"),
+          rss_response.status_code)
+    curated_links = (
+        [f"/folktales/{tale['slug']}" for tale in app_module.FOLKTALES]
+        + [f"/songs/{song['slug']}" for song in app_module.SONGS]
+        + [f"/stories/rajatarangini/{story['slug']}"
+           for story in app_module.RAJATARANGINI_STORIES]
+        + [f"/festivals/{entry['slug']}"
+           for entry in app_module._festival_index().values()]
+    )
+    check("the RSS feed lists every public folktale, song, chronicle and festival",
+          all(link in feed_body for link in curated_links),
+          [link for link in curated_links if link not in feed_body])
+    check("llms.txt lists every public folktale, song, chronicle and festival",
+          all(link in llms_body for link in curated_links),
+          [link for link in curated_links if link not in llms_body])
+    check("llms.txt points at the /rss.xml alias", "/rss.xml" in llms_body)
+
+    print("\nFolktale collection integrity")
+    folktale_path = Path(__file__).resolve().parent / "data" / "folktales.json"
+    folktale_entries = json.loads(folktale_path.read_text(encoding="utf-8"))
+    check("the folktale shelf holds twelve published folktales",
+          len(folktale_entries) == 12
+          and all(entry.get("status") == "published" for entry in folktale_entries),
+          len(folktale_entries))
+    check("folktale sortOrder runs from 1 to 12",
+          [int(entry["sortOrder"]) for entry in folktale_entries] == list(range(1, 13)),
+          [entry.get("sortOrder") for entry in folktale_entries])
+    check("folktale slugs are unique",
+          len({entry["slug"] for entry in folktale_entries}) == len(folktale_entries))
+    place_slugs = {entry.get("placeSlug") for entry in folktale_entries if entry.get("placeSlug")}
+    check("every folktale placeSlug resolves to a place link",
+          place_slugs <= set(app_module.PLACE_LINKS), sorted(place_slugs))
+    new_folktales = ("ragyna-devi-tulamulla", "sunken-city-of-wular",
+                     "shabrang-prince-of-thieves")
+    check("the three new folktale summaries stay within 155 characters",
+          all(len(entry["summary"]) <= 155 for entry in folktale_entries
+              if entry["slug"] in new_folktales))
+    check("the Wular and Ragyna folktales carry no external source URLs",
+          all(entry["sourceUrl"] == "" and entry["readingUrl"] == ""
+              for entry in folktale_entries
+              if entry["slug"] in ("ragyna-devi-tulamulla", "sunken-city-of-wular")))
+    for slug in new_folktales:
+        page = guest.get(f"/folktales/{slug}")
+        check(f"/folktales/{slug} returns 200 with its paragraphs",
+              page.status_code == 200
+              and page.get_data(as_text=True).count("<p>") >= 6,
+              page.status_code)
+    folktales_by_slug = {entry["slug"]: entry for entry in folktale_entries}
+    latest_folktales = ("bombur-and-lolar", "how-the-wicked-sons-were-duped")
+    check("the two latest folktales carry summaries within 155 characters",
+          all(slug in folktales_by_slug
+              and len(folktales_by_slug[slug]["summary"]) <= 155
+              for slug in latest_folktales))
+    check("the Knowles wisdom tale reuses the verified Knowles source links",
+          folktales_by_slug["how-the-wicked-sons-were-duped"]["sourceUrl"]
+          == "https://en.wikisource.org/wiki/Folk-tales_of_Kashmir"
+          and folktales_by_slug["how-the-wicked-sons-were-duped"]["readingUrl"]
+          == "https://ikashmir.net/classics/docs/folktalesofkashmir-knowles.pdf")
+    for slug in latest_folktales:
+        page = guest.get(f"/folktales/{slug}")
+        check(f"/folktales/{slug} returns 200 with its paragraphs",
+              page.status_code == 200
+              and page.get_data(as_text=True).count("<p>") >= 6,
+              page.status_code)
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0

@@ -159,6 +159,11 @@
         "label": "Amarnath: the secret in the cave",
         "href": "/folktales/amarnath-cave",
         "kind": "Folktale"
+      },
+      {
+        "label": "Sahibo Sath Chum Mei Cheni",
+        "href": "/songs/sahibo-sath-chum-mei-cheni",
+        "kind": "Songs"
       }
     ]
   },
@@ -592,6 +597,11 @@
         "label": "Lalleshwari and the sudden emptiness",
         "href": "/stories/archive/lalleshwari-pot",
         "kind": "Folktales"
+      },
+      {
+        "label": "Lal Ded: Three Vakhs",
+        "href": "/songs/lal-ded-three-vakhs",
+        "kind": "Songs"
       }
     ]
   },
@@ -721,6 +731,11 @@
         "label": "Habba Khatoon, the poet-queen of Sopore",
         "href": "/stories/archive/habba-khatoon",
         "kind": "Folktales"
+      },
+      {
+        "label": "Rind Poshmaal",
+        "href": "/songs/rind-poshmaal",
+        "kind": "Songs"
       }
     ]
   },
@@ -1240,9 +1255,255 @@
         "kind": "Song & chant"
       },
       {
+        "label": "Ragyna Devi and the Spring of Tulamulla",
+        "href": "/folktales/ragyna-devi-tulamulla",
+        "kind": "Folktale"
+      },
+      {
         "label": "Explore the Kashmiri calendar",
         "href": "/calendar",
         "kind": "Calendar"
+      }
+    ]
+  },
+  {
+    "slug": "sahibo-sath-chum-mei-cheni",
+    "sortOrder": 11,
+    "status": "published",
+    "title": "Sahibo Sath Chum Mei Cheni",
+    "subtitle": "Mahjoor's morning prayer for light and compassion",
+    "category": "Devotional & prayer",
+    "when_sung": "Morning assembly · Personal prayer & reflection",
+    "attribution": "Ghulam Ahmad Mahjoor (1887–1952), Shair-e-Kashmir",
+    "excerpt": "A quiet, widely sung Kashmiri prayer asking for right guidance, courage, and speech that heals hatred with affection.",
+    "stanzas": [
+      {
+        "original": [
+          "Sahibo sath chum mei cheni",
+          "Wath mei aslich hawtam",
+          "Kuut kalah rozi bezaan",
+          "Zaneh hund mas chavtam"
+        ],
+        "meaning": [
+          "O Lord, my trust and dependence rest on You alone;",
+          "Show me and lead me along the true path.",
+          "How long shall I remain unknowing and unawakened?",
+          "Let me drink deeply from the cup of true knowing."
+        ],
+        "note": "The opening refrain—familiar across generations of Kashmiri households and morning school assemblies."
+      },
+      {
+        "original": [
+          "Boztam faryad va zari",
+          "Soztam dadyen dawa",
+          "Roztam hardam meherban",
+          "Zanh ti parrei mat paavtam"
+        ],
+        "meaning": [
+          "Hear my plea and quiet weeping,",
+          "Send a remedy for my hidden aches.",
+          "Remain merciful toward me at every moment,",
+          "And never let me fall into helplessness or despair."
+        ],
+        "note": "Mahjoor moves from seeking knowledge to asking for inner steadiness and mercy."
+      },
+      {
+        "original": [
+          "Kawhli, kam-himti, waswas nishi thavtam mei door",
+          "Walwala, josh ti arman dilas manz travtam"
+        ],
+        "meaning": [
+          "Keep me far from laziness, weak resolve, and nagging doubt;",
+          "Pour eagerness, spirit, and noble longing into my heart."
+        ],
+        "note": "Often recited by students as a prayer against hesitation and self-doubt."
+      },
+      {
+        "original": [
+          "Yim sukhan paida karan khalqan andar ulfat ti lol",
+          "Door yemi seeth gachhi nafrat, ti wanun hechnavtam"
+        ],
+        "meaning": [
+          "Words that awaken affection and love among all people,",
+          "Speech that drives away bitterness and hatred—teach me to speak like that."
+        ],
+        "note": "One of Mahjoor's most quoted couplets, placing ethical speech at the centre of devotion."
+      },
+      {
+        "original": [
+          "Door chhus piyomut lukov nish, chhum tavey Mahjoor naav",
+          "Tim agar dooran mei nish, tse ti door zanh mat travtam"
+        ],
+        "meaning": [
+          "I have been left estranged from people—that is why I bear the pen-name Mahjoor (the forsaken);",
+          "Even if they turn far away from me, You must never cast me away."
+        ],
+        "note": "The closing signature couplet (maqta), playing on the literal meaning of 'Mahjoor'—separated or forsaken."
+      }
+    ],
+    "history_and_tradition": [
+      "Written by Ghulam Ahmad Mahjoor, celebrated as Shair-e-Kashmir, Sahibo Sath Chum Mei Cheni is among the best-known prayers in the Kashmiri language. For decades it was sung in morning school assemblies across the valley and hummed quietly in kitchens and courtyards.",
+      "Its appeal lies in its directness: instead of asking for wealth or victory, the poem asks for clarity of path, strength against lethargy, and words capable of replacing hatred with warmth. Like much oral Kashmiri poetry, minor spelling and line-order variants circulate in print and song."
+    ],
+    "related_links": [
+      {
+        "label": "Aasay Sharan Kartam Daya",
+        "href": "/songs/aasay-sharan-kartam-daya",
+        "kind": "Songs"
+      }
+    ]
+  },
+  {
+    "slug": "rind-poshmaal",
+    "sortOrder": 12,
+    "status": "published",
+    "title": "Rind Poshmaal",
+    "subtitle": "Rasul Mir's ode to spring, grace, and play",
+    "category": "Folk & classical lyric",
+    "when_sung": "Gatherings · Folk & chakri evenings",
+    "attribution": "Rasul Mir (19th century), Kashmiri lyric poet",
+    "excerpt": "A celebrated Kashmiri lyric by Rasul Mir, sung at folk and chakri gatherings for its rhythm and image of a carefree young woman stepping out to play.",
+    "stanzas": [
+      {
+        "original": [
+          "Rinde poshmaal gindaney drayi lolo",
+          "Shubi shaanash chaani por chhayi lolo"
+        ],
+        "meaning": [
+          "The carefree lass, decked like a garland of flowers, has stepped out to play, O love;",
+          "Praise and splendour fall gracefully around her presence, O love."
+        ],
+        "note": "The buoyant opening refrain that anchors every stanza, carried by the traditional Kashmiri end-call 'lolo'."
+      },
+      {
+        "original": [
+          "Raza henziyani kyah naaz anzi gardan",
+          "Ya ilahi cheshmi bad-a nishi rachhtam",
+          "Henzi paaran chhotar tai dayi lolo",
+          "Rinde poshmaal gindaney drayi lolo"
+        ],
+        "meaning": [
+          "With what royal grace she carries her slender, swan-like neck;",
+          "O God, guard her and keep her safe from every envious eye.",
+          "Attendants and maids adorn her with care today, O love;",
+          "The carefree lass has stepped out to play, O love."
+        ],
+        "note": "Blends classical Persianate imagery with everyday Kashmiri idioms of blessing against the evil eye."
+      },
+      {
+        "original": [
+          "Ronyi godu koy yamath boozum saaz",
+          "Saaz bozni aamut shah Yandraz",
+          "Poshmaal chham posha tula dayi lolo",
+          "Rinde poshmaal gindaney drayi lolo"
+        ],
+        "meaning": [
+          "Whenever the soft chime of her anklets rang out like music,",
+          "Even King Indra himself came down to hear the melody.",
+          "She is so light and delicate she could be weighed against blossoms, O love;",
+          "The carefree lass has stepped out to play, O love."
+        ],
+        "note": "A hallmark of Rasul Mir's verse: pairing folk anklet-music with mythic wonder."
+      },
+      {
+        "original": [
+          "Halqu band tal shuban naari pistan",
+          "Ti deeshith aashqan dil loban",
+          "Wol Rasul Mir chaaney maayi lolo",
+          "Rinde poshmaal gindaney drayi lolo"
+        ],
+        "meaning": [
+          "Beneath her necklace her beauty glows with quiet radiance,",
+          "Drawing the hearts of all who look upon her.",
+          "Come, Rasul Mir belongs to your love and longing, O love;",
+          "The carefree lass has stepped out to play, O love."
+        ],
+        "note": "The closing signature stanza bearing Rasul Mir's name—sung with rising tempo in traditional folk performances."
+      }
+    ],
+    "history_and_tradition": [
+      "Composed by the nineteenth-century poet Rasul Mir—often called the Keats of Kashmir for his lyrical romance and musicality—Rind Poshmaal remains one of the most beloved songs in the Kashmiri repertoire.",
+      "Passed down through folk singers, chakri ensembles, and stage performances, the song is prized as much for its rolling acoustic cadence as for its imagery. Because it lives primarily in performance, singers often rearrange stanzas or adapt small dialect words to fit the rhythm."
+    ],
+    "related_links": [
+      {
+        "label": "Vwolo Myaani Poshe Madano",
+        "href": "/songs/vwolo-myaani-poshe-madano",
+        "kind": "Songs"
+      }
+    ]
+  },
+  {
+    "slug": "lal-ded-three-vakhs",
+    "sortOrder": 13,
+    "status": "published",
+    "title": "Lal Ded: Three Vakhs",
+    "subtitle": "Fourteenth-century Kashmiri verses on longing, unity, and inner stillness",
+    "category": "Devotional & mystic verse",
+    "when_sung": "Contemplation · Recitation & folk gatherings",
+    "attribution": "Lal Ded / Lalleshwari (c. 1320–1392 CE), Kashmiri Shaiva mystic",
+    "excerpt": "Three enduring four-line vakhs by Lal Ded—towing a boat with untwisted thread, finding Shiva everywhere, and turning the gaze inward.",
+    "stanzas": [
+      {
+        "original": [
+          "Ami pana sodras naavi chhas lamaan",
+          "Kati bozi day myon me ti diyi taar",
+          "Aamyan taakyan pony zan shamaan",
+          "Zuv chhum bramaan gara gatshaha"
+        ],
+        "meaning": [
+          "With a rope of raw, untwisted thread I am towing my boat across the ocean;",
+          "When will my Lord hear me and ferry even me across?",
+          "Like water seeping out of unbaked clay cups, I slowly waste away;",
+          "My soul whirls in restless longing—oh, that I might reach home."
+        ],
+        "note": "One of Lal Ded's most beloved vakhs (Vakh 106 in Grierson & Barnett's 1920 edition), turning fragile household images—raw thread and unbaked clay—into spiritual longing."
+      },
+      {
+        "original": [
+          "Shiva chuy thali thali rozaan",
+          "Mo zaan hyond ta musalmaan",
+          "Trukay chhukh ta pananuy paan parzaan",
+          "Soy chhay saahibas satiy zaani-zaan"
+        ],
+        "meaning": [
+          "Shiva abides in every place and every heart;",
+          "Do not divide Hindu from Muslim.",
+          "If you are truly wise, recognize your own innermost Self;",
+          "That recognition alone is true acquaintance with the Lord."
+        ],
+        "note": "Perhaps the most widely quoted vakh in Kashmir, grounding pluralistic harmony in Kashmir Shaivism's concept of pratyabhijna (self-recognition)."
+      },
+      {
+        "original": [
+          "Gwaran vonam kunuy vatsun",
+          "Nebry doupnam andaray atsun",
+          "Suy gav Lali vaakh ta vatsun",
+          "Tavay may hyotum nangay natsun"
+        ],
+        "meaning": [
+          "My guru gave me just one precept:",
+          "From the outside world, turn inward to the centre.",
+          "That single instruction became Lalla's word and path;",
+          "And from that day I shed convention and began to dance freely."
+        ],
+        "note": "Recalls the teaching of her guru, Siddha Srikantha—shifting from external ritual to inward awareness."
+      }
+    ],
+    "history_and_tradition": [
+      "Born in fourteenth-century Kashmir and revered as Lalleshwari by Hindus and Lalla Arifa by Muslims, Lal Ded shaped both the Kashmiri language and its spiritual vocabulary. Her four-line sayings, called vakhs (from Sanskrit vak, utterance), carried the ideas of Trika Kashmir Shaivism out of scholarly texts and into everyday speech.",
+      "Because vakhs were memorised and sung orally for centuries before being written down—most famously in Sir George Grierson and Lionel D. Barnett's 1920 Lalla-Vakyani—small spelling and word variations appear across families and regions."
+    ],
+    "related_links": [
+      {
+        "label": "Hukus Bukus",
+        "href": "/songs/hukus-bukus",
+        "kind": "Songs"
+      },
+      {
+        "label": "Lalleshwari and the sudden emptiness",
+        "href": "/stories/archive/lalleshwari-pot",
+        "kind": "Folktales"
       }
     ]
   }
