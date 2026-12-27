@@ -24,13 +24,13 @@ Every number below was counted from the data files and routes in this repository
 | Songs & chants | 13 (82 stanzas, 56 word notes) |
 | Elder interviews | 5 |
 | Archive stories | 15 (11 standalone, 4 redirect to folktales) |
-| Rajatarangini chronicle chapters | 10 |
+| Rajatarangini chronicle chapters | 12 |
 | Festivals & calendar observances | 17 |
 | Sacred places | 15 |
 | Glossary terms | 35 in 6 groups |
-| Sitemap URLs | 83 |
+| Sitemap URLs | 85 |
 | Public GET routes | 44 (non-static GET rules, private/auth/API excluded) |
-| Automated checks | 1967 regression checks + 23 public-surface tests = 1990 |
+| Automated checks | 2134 regression checks + 23 public-surface tests = 2157 |
 
 Community stories, approved member memories, member profiles and family rooms add to these curated collections from the live database.
 

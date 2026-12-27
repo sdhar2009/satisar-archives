@@ -265,6 +265,15 @@ RAJATARANGINI_RELATED_LINKS = {
         {"kind": "Chronicle", "label": "King Harsha: The Scholar-King Who Undid His Own Reign", "href": "/stories/rajatarangini/king-harsha"},
         {"kind": "Chronicle", "label": "Suyya: The Foundling Who Tamed the Vitasta", "href": "/stories/rajatarangini/suyya"},
     ],
+    "pravarasena-ii": [
+        {"kind": "Chronicle", "label": "King Gopaditya: The Keeper of Gopadri Hill", "href": "/stories/rajatarangini/gopaditya"},
+        {"kind": "Place", "label": "Hari Parbat", "href": "/places#hari-parbat"},
+        {"kind": "Place", "label": "Pandrethan Temple", "href": "/places#pandrethan"},
+    ],
+    "gopaditya": [
+        {"kind": "Chronicle", "label": "King Pravarasena II: The Ruler Who Founded Srinagar", "href": "/stories/rajatarangini/pravarasena-ii"},
+        {"kind": "Place", "label": "Shankaracharya Temple", "href": "/places#shankaracharya"},
+    ],
 }
 # Search-facing copy for observances whose common spellings and year-led
 # queries deserve exact wording. The 2026 date and tithi repeat the computed
@@ -697,6 +706,20 @@ def _collection_jsonld(name, description, path, items):
                 for position, (label, href) in enumerate(items, start=1)
             ],
         },
+    }
+
+
+def _webpage_jsonld(name, description, path, schema_type="WebPage"):
+    """Lightweight WebPage node tied to the Satisar Archives WebSite entity."""
+    base = _base_url().rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": schema_type,
+        "@id": f"{base}{path}#webpage",
+        "name": name,
+        "description": description,
+        "url": f"{base}{path}",
+        "isPartOf": {"@id": f"{base}/#website"},
     }
 
 
@@ -4316,6 +4339,17 @@ def memories_index():
         memories=memories,
         total_approved=total_approved,
         memories_count=len(matched_memories),
+        structured_data=[
+            _collection_jsonld(
+                "Memories — Satisar Archives",
+                "Elder oral-history interviews and approved member memories from "
+                "Kashmiri families, with photographs, puja notes, recipes and stories.",
+                "/memories",
+                [(memory.get("title") or memory["slug"], f"/memories/{memory['slug']}")
+                 for memory in INTERVIEW_MEMORIES],
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Memories", "/memories")),
+        ],
     )
 
 
@@ -6452,6 +6486,15 @@ def community():
         people=people,
         selected_topic=selected_topic,
         community_topics=(("memories", "Memories"), ("phrases", "Phrases"), ("recipes", "Recipes"), ("questions", "Questions")),
+        structured_data=[
+            _webpage_jsonld(
+                "Community Notes & Memories — Satisar Archives",
+                "The community table of Satisar Archives: short notes, questions and "
+                "remembered details shared by Kashmiri families, answered by others who remember.",
+                "/community",
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Community", "/community")),
+        ],
     )
 
 
@@ -8485,6 +8528,15 @@ def culture():
         "culture.html",
         active_path="/culture",
         themes=_culture_themes_with_content(),
+        structured_data=[
+            _webpage_jsonld(
+                "Kashmiri Culture, Customs & Language — Satisar Archives",
+                "Kashmiri festivals, home customs, language, food and songs remembered "
+                "in context, with links to archive stories, glossary and calendar observances.",
+                "/culture",
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Culture", "/culture")),
+        ],
     )
 
 
@@ -8693,6 +8745,17 @@ def calendar_view():
         # the top, and days already kept collapse into one quiet panel.
         ritual_upcoming=[node for node in ritual_timeline if node["days_until"] >= 0],
         ritual_past=[node for node in ritual_timeline if node["days_until"] < 0],
+        structured_data=[
+            _collection_jsonld(
+                "Kashmiri Lunar Calendar — Satisar Archives",
+                f"The traditional Kashmiri lunar calendar for Srinagar with daily "
+                f"tithi, lunar month and {len(_festival_index())} computed observances.",
+                "/calendar",
+                [(entry.get("title") or slug, f"/festivals/{slug}")
+                 for slug, entry in _festival_index().items()],
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Calendar", "/calendar")),
+        ],
     )
 
 # The ritual timeline carries hand-written prose, but never a hand-typed date:
@@ -8839,6 +8902,15 @@ def contribute():
         contribution_steps=CONTRIBUTION_STEPS,
         images_enabled=_images_enabled(),
         contributor_profile=contributor_profile,
+        structured_data=[
+            _webpage_jsonld(
+                "Contribute a Memory, Recipe, Story or Song — Satisar Archives",
+                "Share a Kashmiri memory, recipe, story, song or bhajan with Satisar "
+                "Archives. The team reviews every submission privately before publication.",
+                "/contribute",
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Contribute", "/contribute")),
+        ],
     )
 
 
@@ -9705,6 +9777,15 @@ def suggest_correction():
         errors=errors,
         sent=sent,
         current=current,
+        structured_data=[
+            _webpage_jsonld(
+                "Suggest a Correction — Satisar Archives",
+                "Suggest a correction to a story, place, date or name in Satisar "
+                "Archives. Every suggestion is reviewed by the archive team before publication.",
+                "/suggest",
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Suggest a correction", "/suggest")),
+        ],
     )
 
 
@@ -9919,6 +10000,15 @@ def impact():
         active_path="/impact",
         counts=_impact_counts(),
         growth=_impact_growth(),
+        structured_data=[
+            _webpage_jsonld(
+                "Archive Impact & Public Numbers — Satisar Archives",
+                "Aggregate numbers from Satisar Archives: curated entries, community "
+                "stories, approved submissions, members and monthly growth, counted from the database.",
+                "/impact",
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Impact", "/impact")),
+        ],
     )
 
 
@@ -11785,6 +11875,15 @@ def tour_page():
         steps=TOUR_STEPS,
         total=len(TOUR_STEPS),
         done=done,
+        structured_data=[
+            _webpage_jsonld(
+                "Explore the Website — Satisar Archives",
+                "A page-by-page tour of Satisar Archives: the Kashmiri panchang, "
+                "folktales, interviews, places, the community and how to add a memory to the collection.",
+                "/tour",
+            ),
+            _breadcrumb_jsonld(("Home", "/"), ("Tour", "/tour")),
+        ],
     )
 
 

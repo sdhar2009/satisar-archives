@@ -2083,8 +2083,11 @@ def main():
     print("\n20. The ritual timeline is dated by the engine, not by its prose")
     page = member.get("/calendar?year=2026&month=12").get_data(as_text=True)
     check("the calendar page carries no Tiky Mavas card", "Tiky Mavas" not in page)
+    calendar_visible = re.sub(
+        r'<script type="application/ld\+json">.*?</script>', "", page, flags=re.S
+    )
     check("no Khetsimavas card claims January 2026",
-          "18 January 2026" not in page and "Khetsimavas" not in page)
+          "18 January 2026" not in page and "Khetsimavas" not in calendar_visible)
     check("the timeline dates Gaad Batt to 26 December 2026",
           "Saturday, 26 December 2026" in page)
     check("the timeline dates Herath 2026 to 14 February (Trayodashi night)",
@@ -3050,13 +3053,27 @@ def main():
             "Rajanaka Ratnakantha (c. 1648–49) · Public Domain · Wikimedia Commons",
             "https://commons.wikimedia.org/wiki/File:Folio_of_a_manuscript_of_the_Rajatarangini_by_Kalhana,_scribed_by_R%C4%81j%C4%81naka_Ratnaka%E1%B9%87%E1%B9%ADha,_ca.1648%E2%80%9349.jpg",
         ),
+        "pravarasena-ii": (
+            "/static/img/rajatarangini/pravarasena-ii.jpg",
+            "1868 archival photograph by John Burke of the ancient stone temple at Pandrethan near Srinagar, site of Puranadhisthana",
+            "The ancient temple at Pandrethan (1868 archival photograph by John Burke)—standing on the site of Puranadhisthana, the old capital before Pravarasena II built Pravarapura.",
+            "John Burke / British Library (1868) · Public Domain (CC0) · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Ruins_of_a_10th_century_Hindu_temple_at_Pandrethan_near_Srinagar_Kashmir,_1868_photo.jpg",
+        ),
+        "gopaditya": (
+            "/static/img/rajatarangini/gopaditya.jpg",
+            "1868 archival photograph by John Burke of the Jyeshteshvara (Shankaracharya) stone temple atop Gopadri Hill overlooking Srinagar",
+            "The Jyeshteshvara (Shankaracharya) temple on Gopadri Hill near Srinagar (1868 archival photograph by John Burke), linked by Kalhana to King Gopaditya.",
+            "John Burke / British Library (1868) · Public Domain (CC0) · Wikimedia Commons",
+            "https://commons.wikimedia.org/wiki/File:Shankaracharya_temple.jpg",
+        ),
     }
     raja_fields = {tale["slug"]: tale for tale in app_module.RAJATARANGINI_STORIES}
     stories_page = guest.get("/stories")
     stories_html = stories_page.get_data(as_text=True)
     check("/stories returns 200 for the Rajatarangini shelf",
           stories_page.status_code == 200, stories_page.status_code)
-    check("the ten Rajatarangini chronicles are present",
+    check("the twelve Rajatarangini chronicles are present",
           set(raja_fields) == set(raja_expected), sorted(raja_fields))
     for slug, expected in raja_expected.items():
         tale = raja_fields.get(slug, {})
@@ -3153,8 +3170,10 @@ def main():
           and "Chronicler’s anchor:" in stories_html)
     for href in sorted(set(dynasty_links)):
         check(f"dynasty link {href} returns 200", guest.get(href).status_code == 200)
-    check("the dynasty block keeps Gopaditya and Pravarasena II as plain text",
-          "King Gopaditya" in stories_html and "King Pravarasena II" in stories_html)
+    check("the dynasty block links Gopaditya and Pravarasena II as chapters",
+          "/stories/rajatarangini/gopaditya" in stories_html[dynasty_start:dynasty_end]
+          and "/stories/rajatarangini/pravarasena-ii" in stories_html[dynasty_start:dynasty_end]
+          and "not yet adapted" not in stories_html)
     check("shelf thumbnails use 16 / 10 cover framing",
           "background: var(--surface-soft); aspect-ratio: 16 / 10;" in css_text
           and "aspect-ratio: 16 / 10; object-fit: cover;" in css_text)
@@ -5035,7 +5054,8 @@ def main():
               and all(f'<time datetime="{value}">' in summary_html
                       for value in expected_dates),
               (expected_label, expected_dates))
-    for slug in ("meghavahana", "queen-sugandha", "kalhana-river-of-kings"):
+    for slug in ("meghavahana", "queen-sugandha", "kalhana-river-of-kings",
+                 "pravarasena-ii", "gopaditya"):
         tale = next(item for item in app_module.RAJATARANGINI_STORIES
                     if item["slug"] == slug)
         detail_html = guest.get(f"/stories/rajatarangini/{slug}").get_data(as_text=True)
@@ -5130,6 +5150,14 @@ def main():
     check("Avantivarman and Suyya link to the Avantipora place",
           "/places#avantiswamin" in related_hrefs("avantivarman")
           and "/places#avantiswamin" in related_hrefs("suyya"))
+    check("Pravarasena II and Gopaditya link to each other",
+          "/stories/rajatarangini/gopaditya" in related_hrefs("pravarasena-ii")
+          and "/stories/rajatarangini/pravarasena-ii" in related_hrefs("gopaditya"))
+    check("Gopaditya links to the Shankaracharya place",
+          "/places#shankaracharya" in related_hrefs("gopaditya"))
+    check("Pravarasena II links to the Hari Parbat and Pandrethan places",
+          "/places#hari-parbat" in related_hrefs("pravarasena-ii")
+          and "/places#pandrethan" in related_hrefs("pravarasena-ii"))
     tulamulli_song = next(
         song for song in app_module.SONGS
         if song["slug"] == "tulamulli-nagas-lagay-paer-paeri"
@@ -5193,6 +5221,65 @@ def main():
           all(link in llms_body for link in curated_links),
           [link for link in curated_links if link not in llms_body])
     check("llms.txt points at the /rss.xml alias", "/rss.xml" in llms_body)
+
+    print("\nStructured data across the sitemap")
+    sitemap_html = guest.get("/sitemap.xml").get_data(as_text=True)
+    sitemap_locs = re.findall(r"<loc>([^<]+)</loc>", sitemap_html)
+    check("the sitemap lists at least 85 URLs for the JSON-LD check",
+          len(sitemap_locs) >= 85, len(sitemap_locs))
+    for loc in sitemap_locs:
+        path = urllib.parse.urlsplit(loc).path or "/"
+        response = guest.get(path)
+        page_html = response.get_data(as_text=True)
+        raw_blocks = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', page_html, re.S
+        )
+        valid_jsonld = bool(raw_blocks)
+        for raw in raw_blocks:
+            try:
+                json.loads(raw)
+            except (TypeError, ValueError):
+                valid_jsonld = False
+        check(f"{path} returns 200 with valid JSON-LD",
+              response.status_code == 200 and valid_jsonld,
+              (response.status_code, bool(raw_blocks)))
+    structured_pages = ("/calendar", "/memories", "/culture", "/community",
+                        "/contribute", "/impact", "/suggest", "/tour")
+    for path in structured_pages:
+        page_html = guest.get(path).get_data(as_text=True)
+        blocks = []
+        valid_jsonld = True
+        for raw in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', page_html, re.S
+        ):
+            try:
+                blocks.append(json.loads(raw))
+            except (TypeError, ValueError):
+                valid_jsonld = False
+        types = {block.get("@type") for block in blocks if isinstance(block, dict)}
+        page_nodes = [
+            block for block in blocks
+            if isinstance(block, dict)
+            and block.get("@type") in ("WebPage", "CollectionPage")
+        ]
+        expected_type = ("CollectionPage" if path in ("/calendar", "/memories")
+                         else "WebPage")
+        og_title = re.search(r'<meta property="og:title" content="([^"]+)"', page_html)
+        og_description = re.search(r'<meta property="og:description" content="([^"]+)"', page_html)
+        og_image = re.search(r'<meta property="og:image" content="([^"]+)"', page_html)
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', page_html)
+        check(f"{path} emits {expected_type} with BreadcrumbList and website link",
+              valid_jsonld and expected_type in types and "BreadcrumbList" in types
+              and any(node.get("name") and node.get("description")
+                      and str(node.get("url") or "").endswith(path)
+                      and (node.get("isPartOf") or {}).get("@id") == "http://localhost/#website"
+                      for node in page_nodes))
+        check(f"{path} has valid og:title, og:description, og:image and canonical",
+              bool(og_title and og_title.group(1).strip()
+                   and og_description and og_description.group(1).strip()
+                   and og_image and og_image.group(1).startswith("http://localhost/")
+                   and canonical and canonical.group(1) == f"http://localhost{path}"),
+              (bool(og_title), bool(og_description), bool(og_image), bool(canonical)))
 
     print("\nFolktale collection integrity")
     folktale_path = Path(__file__).resolve().parent / "data" / "folktales.json"

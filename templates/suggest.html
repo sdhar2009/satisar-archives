@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% from "_jsonld.html" import jsonld_scripts %}
 
 {% block title %}Suggest a correction · Satisar Archives{% endblock %}
 {% block meta_description %}Suggest a correction to a story, place, date or name in Satisar Archives. Every suggestion is reviewed by the archive team before publication.{% endblock %}
+
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <div class="site-page">

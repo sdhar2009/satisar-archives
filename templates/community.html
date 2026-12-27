@@ -1,8 +1,11 @@
 {% extends "base.html" %}
+{% from "_jsonld.html" import jsonld_scripts %}
 {% from "_avatar.html" import avatar %}
 
 {% block title %}Community Notes & Memories · Satisar Archives{% endblock %}
 {% block meta_description %}The community table of Satisar Archives: short notes, questions and remembered details shared by Kashmiri families, answered by others who remember.{% endblock %}
+
+{% block jsonld %}{{ jsonld_scripts(structured_data) }}{% endblock %}
 
 {% block body %}
 <div class="site-page community-page">
