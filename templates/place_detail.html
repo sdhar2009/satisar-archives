@@ -16,7 +16,7 @@
 {% block body %}
 <div class="site-page">
   <main>
-    <article class="site-shell story-detail-shell">
+    <article class="site-shell story-detail-shell place-detail-shell">
       <a href="/places" class="story-back-link">← All places</a>
       <header class="story-detail-header">
         <p class="eyebrow">{{ place.category }} <span aria-hidden="true">·</span> Sacred Geography</p>
@@ -36,10 +36,23 @@
         <aside class="story-source-card">
           <p class="eyebrow">Place card</p>
           <h2>Kind &amp; location</h2>
-          <dl class="archive-quick-facts">
-            <dt>Category</dt><dd>{{ place.category }}</dd>
-            {% if place.kashmiri_name %}<dt>Kashmiri name</dt><dd>{{ place.kashmiri_name }}</dd>{% endif %}
-            {% if place.coordinates %}<dt>Coordinates</dt><dd>{{ place.coordinates }}</dd>{% endif %}
+          <dl class="archive-quick-facts" aria-label="Place quick facts">
+            <div>
+              <dt>Category</dt>
+              <dd>{{ place.category }}</dd>
+            </div>
+            {% if place.kashmiri_name %}
+            <div>
+              <dt>Kashmiri name</dt>
+              <dd>{{ place.kashmiri_name }}</dd>
+            </div>
+            {% endif %}
+            {% if place.coordinates %}
+            <div>
+              <dt>Coordinates</dt>
+              <dd>{{ place.coordinates }}</dd>
+            </div>
+            {% endif %}
           </dl>
           <div class="story-source-links">
             <a class="story-place-link" href="{{ map_url }}" target="_blank" rel="noopener noreferrer">Find on map ↗</a>
