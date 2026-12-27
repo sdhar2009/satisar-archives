@@ -3179,10 +3179,9 @@ PRIVATE_ROBOTS_PREFIXES = ("/admin", "/review", "/profile", "/rooms", "/auth", "
 def _security_headers(response):
     """Central, low-risk security headers on every response.
 
-    The CSP allows the site's own scripts plus the Google Fonts stylesheet and
-    font files; inline styles are allowed because two templates set style
-    attributes. There are no inline <script> blocks, so script-src stays strict
-    apart from the Cloudflare Web Analytics beacon module.
+    The CSP allows the site's own scripts, Google Tag Manager and Google
+    Analytics, plus Google Fonts. Inline styles are allowed because two
+    templates set style attributes.
     """
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -3212,11 +3211,11 @@ def _security_headers(response):
     response.headers.setdefault(
         "Content-Security-Policy",
         "default-src 'self'; "
-        "script-src 'self' https://static.cloudflareinsights.com; "
+        "script-src 'self' 'sha256-ncN3GiMXXUNS5+4lYiHaTmEmdKZkqNRyoFhUZpR8Bco=' https://static.cloudflareinsights.com https://www.googletagmanager.com; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
-        f"img-src {image_sources}; "
-        "connect-src 'self' https://cloudflareinsights.com; "
+        f"img-src {image_sources} https://*.google-analytics.com https://*.analytics.google.com; "
+        "connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; "
         "form-action 'self'; "
         "base-uri 'self'; "
         "frame-ancestors 'self'; "
