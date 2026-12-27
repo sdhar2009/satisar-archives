@@ -43,7 +43,7 @@
           {% if place.kashmiri_name %}
           <p class="place-kashmiri"><em>{{ place.kashmiri_name }}</em></p>
           {% endif %}
-          <h2><a class="place-card-link" href="#{{ place.id }}">{{ place.name }}</a></h2>
+          <h2><a class="place-card-link" href="/places/{{ place.id }}">{{ place.name }}</a></h2>
           <p class="place-region">{{ place.region }}</p>
           {# Every entry carries 450+ characters of history. On a phone that is
              the whole card; the name, category, coordinates and links stay out
@@ -67,6 +67,7 @@
           </div>
           {% endif %}
           <div class="place-card-links">
+            <a class="text-link" href="/places/{{ place.id }}">Open the place page →</a>
             <a class="text-link" href="{{ place.map_url }}" target="_blank" rel="noopener noreferrer">Find on map ↗</a>
             {% if place.sourceUrl %}
             <a class="text-link" href="{{ place.sourceUrl }}" target="_blank" rel="noopener noreferrer">Source: {{ place.source }} ↗</a>

@@ -122,6 +122,11 @@ COOKIELESS_PATHS = ("/robots.txt", "/sitemap.xml", "/feed.xml", "/rss.xml", "/ll
                     LIVENESS_PATH, HEALTH_PING_PATH)
 
 
+def _is_cookieless_path(path):
+    """Machine surfaces and the static place detail pages set no cookies."""
+    return path in COOKIELESS_PATHS or str(path or "").startswith("/places/")
+
+
 def _archive_story_href(story_id):
     folktale_slug = ARCHIVE_FOLKTALE_REDIRECTS.get(story_id)
     if folktale_slug:
@@ -238,7 +243,7 @@ FESTIVAL_RELATED_LINKS = {
     ],
     "zyeth-atham-kheer-bhawani-mela": [
         {"kind": "Song", "label": "Tulamulli Nagas Lagay Paer Paeri", "href": "/songs/tulamulli-nagas-lagay-paer-paeri"},
-        {"kind": "Place", "label": "Kheer Bhawani Spring", "href": "/places#kheer-bhawani"},
+        {"kind": "Place", "label": "Kheer Bhawani Spring", "href": "/places/kheer-bhawani"},
     ],
     "navreh-kashmiri-new-year": [
         {"kind": "Folktale", "label": "Satisar: the lake before Kashmir", "href": "/folktales/satisar"},
@@ -250,15 +255,15 @@ FESTIVAL_RELATED_LINKS = {
 RAJATARANGINI_RELATED_LINKS = {
     "suyya": [
         {"kind": "Chronicle", "label": "King Avantivarman: The Ruler Who Chose Peace Over Conquest", "href": "/stories/rajatarangini/avantivarman"},
-        {"kind": "Place", "label": "Avantipora Ruins", "href": "/places#avantiswamin"},
+        {"kind": "Place", "label": "Avantipora Ruins", "href": "/places/avantiswamin"},
         {"kind": "Chronicle", "label": "Kalhana and the River of Kings", "href": "/stories/rajatarangini/kalhana-river-of-kings"},
     ],
     "avantivarman": [
         {"kind": "Chronicle", "label": "Suyya: The Foundling Who Tamed the Vitasta", "href": "/stories/rajatarangini/suyya"},
-        {"kind": "Place", "label": "Avantipora Ruins", "href": "/places#avantiswamin"},
+        {"kind": "Place", "label": "Avantipora Ruins", "href": "/places/avantiswamin"},
     ],
     "lalitaditya-muktapida": [
-        {"kind": "Place", "label": "Martand Sun Temple", "href": "/places#martand"},
+        {"kind": "Place", "label": "Martand Sun Temple", "href": "/places/martand"},
     ],
     "queen-didda": [
         {"kind": "Chronicle", "label": "Queen Sugandha: The Utpala Queen Caught Between Armies", "href": "/stories/rajatarangini/queen-sugandha"},
@@ -283,12 +288,12 @@ RAJATARANGINI_RELATED_LINKS = {
     ],
     "pravarasena-ii": [
         {"kind": "Chronicle", "label": "King Gopaditya: The Keeper of Gopadri Hill", "href": "/stories/rajatarangini/gopaditya"},
-        {"kind": "Place", "label": "Hari Parbat", "href": "/places#hari-parbat"},
-        {"kind": "Place", "label": "Pandrethan Temple", "href": "/places#pandrethan"},
+        {"kind": "Place", "label": "Hari Parbat", "href": "/places/hari-parbat"},
+        {"kind": "Place", "label": "Pandrethan Temple", "href": "/places/pandrethan"},
     ],
     "gopaditya": [
         {"kind": "Chronicle", "label": "King Pravarasena II: The Ruler Who Founded Srinagar", "href": "/stories/rajatarangini/pravarasena-ii"},
-        {"kind": "Place", "label": "Shankaracharya Temple", "href": "/places#shankaracharya"},
+        {"kind": "Place", "label": "Shankaracharya Temple", "href": "/places/shankaracharya"},
     ],
 }
 # Search-facing copy for observances whose common spellings and year-led
@@ -405,7 +410,7 @@ ARCHIVE_RELATED_LINKS = {
         {"kind": "Culture", "label": "Kashmiri home & traditions", "href": "/culture"},
     ],
     "vitasta-spring": [
-        {"kind": "Place", "label": "Verinag Spring", "href": "/places#verinag"},
+        {"kind": "Place", "label": "Verinag Spring", "href": "/places/verinag"},
     ],
 }
 # Return links from interview memories to related archive entries.
@@ -421,11 +426,11 @@ FOLKTALE_RELATED_LINKS = {
     ],
 }
 PLACE_LINKS = {
-    "martand": {"label": "Martand Sun Temple", "href": "/places#martand"},
-    "hari-parbat": {"label": "Hari Parbat", "href": "/places#hari-parbat"},
-    "sharda-peeth": {"label": "Sharada Peeth", "href": "/places#sharda-peeth"},
-    "amarnath-cave": {"label": "Amarnath Cave", "href": "/places#amarnath-cave"},
-    "kheer-bhawani": {"label": "Kheer Bhawani Spring", "href": "/places#kheer-bhawani"},
+    "martand": {"label": "Martand Sun Temple", "href": "/places/martand"},
+    "hari-parbat": {"label": "Hari Parbat", "href": "/places/hari-parbat"},
+    "sharda-peeth": {"label": "Sharada Peeth", "href": "/places/sharda-peeth"},
+    "amarnath-cave": {"label": "Amarnath Cave", "href": "/places/amarnath-cave"},
+    "kheer-bhawani": {"label": "Kheer Bhawani Spring", "href": "/places/kheer-bhawani"},
 }
 CULTURE_THEMES = [
     {"id": "festivals", "number": "01", "icon": "☾", "title": "Festivals & observances", "text": "The calendar dates Kashmiri observances by lunar month, paksha and tithi. Each entry gives the day, its lunar detail and a short note on how it is kept.", "link": "/calendar", "action": "Explore the calendar"},
@@ -783,7 +788,7 @@ def _places_jsonld(cards):
         place_id = card.get("id") or ""
         if not place_id:
             continue
-        url = f"{base}/places#{place_id}"
+        url = f"{base}/places/{place_id}"
         place_type = (
             "LandmarksOrHistoricalBuildings"
             if card.get("category") == "Ruin"
@@ -1096,6 +1101,11 @@ def _set_csrf_cookie(response):
     elif request.path.startswith(API_CACHEABLE_PREFIXES) and request.method == "GET":
         # Read-only feeds: cheap to serve, and a few minutes of staleness is fine.
         response.headers.setdefault("Cache-Control", "public, max-age=300")
+    elif request.path.startswith("/places/") and request.method == "GET":
+        # Public, static place detail pages: safe for a shared cache, but only
+        # successful pages are kept.
+        if response.status_code == 200:
+            response.headers.setdefault("Cache-Control", "public, max-age=3600")
     elif request.path.startswith(DYNAMIC_DETAIL_PREFIXES):
         response.headers["Cache-Control"] = "private, no-store"
     # Anything that answers to a person — a profile, the keeper's desk, a form
@@ -1104,7 +1114,7 @@ def _set_csrf_cookie(response):
     elif request.path.startswith(PRIVATE_PAGE_PREFIXES):
         response.headers["Cache-Control"] = "private, no-store"
     token = getattr(g, "csrf_token", None)
-    if token and request.path not in COOKIELESS_PATHS and request.cookies.get(CSRF_COOKIE) != token:
+    if token and not _is_cookieless_path(request.path) and request.cookies.get(CSRF_COOKIE) != token:
         response.set_cookie(
             CSRF_COOKIE,
             token,
@@ -1181,7 +1191,7 @@ def _csrf_protect():
     if request.method in CSRF_SAFE_METHODS:
         if (not request.path.startswith("/static/")
                 and request.path != HEALTH_PATH
-                and request.path not in COOKIELESS_PATHS):
+                and not _is_cookieless_path(request.path)):
             _csrf_token()
         return None
     expected = request.cookies.get(CSRF_COOKIE)
@@ -2998,7 +3008,7 @@ def _remember_visitor():
 
 @app.after_request
 def _set_visitor_cookie(response):
-    if request.path in COOKIELESS_PATHS:
+    if _is_cookieless_path(request.path):
         return response
     if getattr(g, "new_visitor", None):
         response.set_cookie(
@@ -6350,7 +6360,8 @@ def search():
                     break
 
         for place in _trinity_records("places"):
-            haystack = f"{place.get('name', '')} {place.get('description', '')} {place.get('category', '')}"
+            haystack = " ".join(str(place.get(k) or "") for k in
+                                ("name", "kashmiri_name", "description", "category", "coordinates"))
             if _matches_query(haystack, needle):
                 results["places"].append({
                     "slug": place.get("id"),
@@ -6359,8 +6370,6 @@ def search():
                     "snippet": _snippet(place.get("description") or "", needle),
                     "meta": "Places",
                 })
-                if len(results["places"]) >= 6:
-                    break
 
         for entry in sorted(_festival_index().values(), key=lambda item: item.get("title") or ""):
             seo = _festival_seo_copy(entry["slug"], entry)
@@ -8653,6 +8662,74 @@ def culture():
     )
 
 
+def _clip_meta_text(value, limit=155):
+    """One concise meta-description line, safe inside an HTML attribute."""
+    text = " ".join(str(value or "").split()).replace("'", "\u2019")
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1].rstrip()
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:.-") + "\u2026"
+
+
+def _place_archive_links(place_id):
+    """Every archive entry that mentions a place, deduplicated by URL."""
+    links, seen = [], set()
+
+    def add(kind, label, href):
+        if href and href not in seen:
+            seen.add(href)
+            links.append({"kind": kind, "label": label, "href": href})
+
+    for item in PLACE_ARCHIVE_LINKS.get(place_id, []):
+        add(item.get("kind"), item.get("label"), item.get("href"))
+    for tale in FOLKTALES:
+        if _is_public_entry(tale) and tale.get("placeSlug") == place_id and tale.get("slug"):
+            add("Folktale", tale.get("title") or tale["slug"], f"/folktales/{tale['slug']}")
+    return links
+
+
+def _place_detail_jsonld(place):
+    """Place or LandmarksOrHistoricalBuildings node for one Sacred Geography site."""
+    base = _base_url().rstrip("/")
+    slug = place.get("id") or ""
+    url = f"{base}/places/{slug}"
+    node = {
+        "@context": "https://schema.org",
+        "@type": (
+            "LandmarksOrHistoricalBuildings"
+            if place.get("category") == "Ruin"
+            else "Place"
+        ),
+        "@id": f"{url}#place",
+        "name": place.get("name") or slug,
+        "description": place.get("description") or "",
+        "url": url,
+        "isPartOf": {"@id": f"{base}/#website"},
+        "address": {
+            "@type": "PostalAddress",
+            "addressRegion": "Jammu and Kashmir",
+            "addressCountry": "IN",
+        },
+    }
+    if place.get("kashmiri_name"):
+        node["alternateName"] = place["kashmiri_name"]
+    if place.get("category"):
+        node["keywords"] = place["category"]
+    coords = re.search(
+        r"(\d+(?:\.\d+)?)\s*N.*?(\d+(?:\.\d+)?)\s*E",
+        place.get("coordinates") or "",
+    )
+    if coords:
+        node["geo"] = {
+            "@type": "GeoCoordinates",
+            "latitude": float(coords.group(1)),
+            "longitude": float(coords.group(2)),
+        }
+    return node
+
+
 @app.route("/places")
 def places():
     cards = []
@@ -8675,6 +8752,46 @@ def places():
         place_cards=cards,
         category_counts=counts,
         structured_data=[_places_jsonld(cards)],
+    )
+
+
+@app.route("/places/<slug>")
+def place_detail(slug):
+    place = next((p for p in _trinity_records("places") if p.get("id") == slug), None)
+    if place is None:
+        return render_template("404.html", active_path=""), 404
+    name = place.get("name") or slug
+    base = _base_url().rstrip("/")
+    path = f"/places/{slug}"
+    seo_title = f"{name} — Satisar Archives"
+    if len(seo_title) > 65:
+        seo_title = name[:65].rstrip()
+    seo_description = _clip_meta_text(place.get("description"), 155)
+    structured_data = [
+        {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": f"{base}{path}#webpage",
+            "name": seo_title,
+            "description": seo_description,
+            "url": f"{base}{path}",
+            "isPartOf": {"@id": f"{base}/#website"},
+            "about": {"@id": f"{base}{path}#place"},
+        },
+        _place_detail_jsonld(place),
+        _breadcrumb_jsonld(("Home", "/"), ("Places", "/places"), (name, path)),
+    ]
+    return render_template(
+        "place_detail.html",
+        active_path="/places",
+        place=place,
+        place_type=place.get("category") or "Place",
+        symbol="⌖",
+        map_url=_map_url_for(name),
+        archive_links=_place_archive_links(slug),
+        seo_title=seo_title,
+        seo_description=seo_description,
+        structured_data=structured_data,
     )
 
 
@@ -10796,6 +10913,9 @@ def _sitemap_entries():
     ):
         add(path, priority, changefreq)
 
+    for place in TRINITY_PLACE_SEED:
+        if place.get("id"):
+            add(f"/places/{place['id']}", "0.7", "monthly")
     for song in SONGS:
         if _is_public_entry(song) and song.get("slug"):
             add(f"/songs/{song['slug']}", "0.7")
@@ -11020,6 +11140,13 @@ def llms_txt():
             lines.append(
                 f"- [{story.get('title') or story['slug']}]"
                 f"({base}/stories/rajatarangini/{story['slug']})"
+            )
+    lines += ["", "## Places", ""]
+    for place in TRINITY_PLACE_SEED:
+        if place.get("id"):
+            lines.append(
+                f"- [{place.get('name') or place['id']}]"
+                f"({base}/places/{place['id']})"
             )
     lines += ["", "## Songs", ""]
     for song in SONGS:

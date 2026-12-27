@@ -183,7 +183,7 @@
           <ul class="search-list">
             {% for place in results.places %}
             <li>
-              <a href="/places#{{ place.slug }}">
+              <a href="/places/{{ place.slug }}">
                 <strong>{{ place.title }} <span class="search-tag">{{ place.category }}</span></strong>
                 <span class="search-snippet">{{ place.snippet }}</span>
               </a>

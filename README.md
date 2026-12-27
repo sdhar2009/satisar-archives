@@ -26,11 +26,11 @@ Every number below was counted from the data files and routes in this repository
 | Archive stories | 15 (11 standalone, 4 redirect to folktales) |
 | Rajatarangini chronicle chapters | 12 |
 | Festivals & calendar observances | 17 |
-| Sacred places | 15 |
+| Sacred places | 15 (+ 15 dedicated `/places/<slug>` pages) |
 | Glossary terms | 35 in 6 groups |
-| Sitemap URLs | 87 |
-| Public GET routes | 44 (non-static GET rules, private/auth/API excluded) |
-| Automated checks | 2318 regression checks + 23 public-surface tests = 2341 |
+| Sitemap URLs | 102 |
+| Public GET routes | 45 (non-static GET rules, private/auth/API excluded) |
+| Automated checks | 2472 regression checks + 23 public-surface tests = 2495 |
 
 Community stories, approved member memories, member profiles and family rooms add to these curated collections from the live database.
 
@@ -52,7 +52,8 @@ Community stories, approved member memories, member profiles and family rooms ad
 - `/songs` — Kashmiri songs, bhajans and chants with lyrics and meanings
 - `/memories` — interviews with elders and approved Member Memories
 - `/festivals` and `/calendar` — named observances, the Kashmiri tithi calendar and ICS feeds
-- `/places` — shrines, springs, temples and neighbourhoods
+- `/places` — directory of shrines, springs, temples and neighbourhoods
+- `/places/<slug>` — dedicated page for each of the 15 Sacred Geography sites
 - `/culture` and `/glossary` — customs, language and word meanings
 - `/community` — community notes, members and public profiles
 - `/contribute` and `/suggest` — share a memory or suggest a correction

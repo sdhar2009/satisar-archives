@@ -2629,7 +2629,7 @@ def main():
     check("site.js links Ganga Ashtami to Harmukh Bartal and Gangabal",
           '"ganga ashtami", "haramukh", "gangabal"' in site_js
           and '"/songs/harmukh-bartal"' in site_js
-          and '"/places#gangabal"' in site_js)
+          and '"/places/gangabal"' in site_js)
     check("the Gangabal anchor exists on /places",
           'id="gangabal"' in guest.get("/places").get_data(as_text=True))
 
@@ -4172,7 +4172,7 @@ def main():
             "/songs/shiv-chamar-stotram", "/folktales/amarnath-cave", "/culture",
         ],
         "zyeth-atham-kheer-bhawani-mela": [
-            "/songs/tulamulli-nagas-lagay-paer-paeri", "/places#kheer-bhawani",
+            "/songs/tulamulli-nagas-lagay-paer-paeri", "/places/kheer-bhawani",
         ],
         "navreh-kashmiri-new-year": ["/folktales/satisar", "/culture"],
     }
@@ -4200,7 +4200,7 @@ def main():
         "dum-aloo-wedding": [
             "/songs/traditional-wanvun-three-moments", "/culture",
         ],
-        "vitasta-spring": ["/places#verinag"],
+        "vitasta-spring": ["/places/verinag"],
     }
     for archive_id, expected_hrefs in archive_return_links.items():
         html = guest.get(f"/stories/archive/{archive_id}").get_data(as_text=True)
@@ -4226,8 +4226,8 @@ def main():
           'href="/folktales/sharada-spring"' in places_html_all)
     check("/places Verinag entry links back to its story",
           'href="/stories/archive/vitasta-spring"' in places_html_all)
-    for folktale_slug, href in (("martand-sun-temple", "/places#martand"),
-                                ("sharada-spring", "/places#sharda-peeth")):
+    for folktale_slug, href in (("martand-sun-temple", "/places/martand"),
+                                ("sharada-spring", "/places/sharda-peeth")):
         html = guest.get(f"/folktales/{folktale_slug}").get_data(as_text=True)
         check(f"/folktales/{folktale_slug} links to {href}",
               f'href="{href}"' in html, href)
@@ -5182,7 +5182,7 @@ def main():
           and any(link["href"] == "/stories/rajatarangini/suyya"
                   for link in rajata_links.get("avantivarman", [])))
     check("lalitaditya-muktapida links to the Martand place",
-          any(link["href"] == "/places#martand"
+          any(link["href"] == "/places/martand"
               for link in rajata_links.get("lalitaditya-muktapida", [])))
     def related_hrefs(slug):
         return {link["href"] for link in rajata_links.get(slug, [])}
@@ -5198,16 +5198,16 @@ def main():
           any("/stories/rajatarangini/kalhana-river-of-kings" in related_hrefs(slug)
               for slug in rajata_links if slug != "kalhana-river-of-kings"))
     check("Avantivarman and Suyya link to the Avantipora place",
-          "/places#avantiswamin" in related_hrefs("avantivarman")
-          and "/places#avantiswamin" in related_hrefs("suyya"))
+          "/places/avantiswamin" in related_hrefs("avantivarman")
+          and "/places/avantiswamin" in related_hrefs("suyya"))
     check("Pravarasena II and Gopaditya link to each other",
           "/stories/rajatarangini/gopaditya" in related_hrefs("pravarasena-ii")
           and "/stories/rajatarangini/pravarasena-ii" in related_hrefs("gopaditya"))
     check("Gopaditya links to the Shankaracharya place",
-          "/places#shankaracharya" in related_hrefs("gopaditya"))
+          "/places/shankaracharya" in related_hrefs("gopaditya"))
     check("Pravarasena II links to the Hari Parbat and Pandrethan places",
-          "/places#hari-parbat" in related_hrefs("pravarasena-ii")
-          and "/places#pandrethan" in related_hrefs("pravarasena-ii"))
+          "/places/hari-parbat" in related_hrefs("pravarasena-ii")
+          and "/places/pandrethan" in related_hrefs("pravarasena-ii"))
     tulamulli_song = next(
         song for song in app_module.SONGS
         if song["slug"] == "tulamulli-nagas-lagay-paer-paeri"
@@ -5439,10 +5439,10 @@ def main():
            len(place_elements)))
     place_seed_ids = {entry["id"] for entry in app_module.TRINITY_PLACE_SEED}
     place_items = {
-        (element.get("item") or {}).get("url", "").rsplit("#", 1)[-1]: element
+        (element.get("item") or {}).get("url", "").rsplit("/", 1)[-1]: element
         for element in place_elements
     }
-    check("/places ItemList entries are typed Place nodes with fragment URLs",
+    check("/places ItemList entries are typed Place nodes with /places/<slug> URLs",
           set(place_items) == place_seed_ids
           and all(
               isinstance(element.get("item"), dict)
@@ -5450,8 +5450,8 @@ def main():
               and element["item"].get("name")
               and element["item"].get("description")
               and element["item"].get("url", "").startswith("http")
-              and element["item"].get("url", "").endswith(f"/places#{place_id}")
-              and element.get("url", "").endswith(f"/places#{place_id}")
+              and element["item"].get("url", "").endswith(f"/places/{place_id}")
+              and element.get("url", "").endswith(f"/places/{place_id}")
               for place_id, element in place_items.items()
           ),
           sorted(place_items))
@@ -5535,6 +5535,92 @@ def main():
           any(loc.endswith("/places") and stamp == "2026-12-27"
               for loc, stamp in lastmod_rows),
           [stamp for loc, stamp in lastmod_rows if loc.endswith("/places")])
+
+    print("\nDedicated /places/<slug> detail pages")
+    detail_titles, detail_descriptions = {}, {}
+    sitemap_for_places = guest.get("/sitemap.xml").get_data(as_text=True)
+    llms_for_places = guest.get("/llms.txt").get_data(as_text=True)
+    places_index_html = guest.get("/places").get_data(as_text=True)
+    for entry in app_module.TRINITY_PLACE_SEED:
+        slug = entry["id"]
+        path = f"/places/{slug}"
+        response = guest.get(path)
+        page_html = response.get_data(as_text=True)
+        check(f"{path} returns 200", response.status_code == 200, response.status_code)
+        check(f"{path} has a single <h1>", page_html.count("<h1") == 1,
+              page_html.count("<h1"))
+        title_match = re.search(r"<title>([^<]+)</title>", page_html)
+        desc_match = re.search(r'<meta name="description" content="([^"]*)"', page_html)
+        title_text = html_lib.unescape(title_match.group(1).strip()) if title_match else ""
+        desc_text = html_lib.unescape(desc_match.group(1).strip()) if desc_match else ""
+        detail_titles[slug] = title_text
+        detail_descriptions[slug] = desc_text
+        check(f"{path} has a dedicated title within 65 characters",
+              0 < len(title_text) <= 65, (len(title_text), title_text))
+        check(f"{path} has a dedicated description within 155 characters",
+              0 < len(desc_text) <= 155, (len(desc_text), desc_text))
+        blocks = []
+        valid_jsonld = True
+        for raw in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', page_html, re.S
+        ):
+            try:
+                blocks.append(json.loads(raw))
+            except (TypeError, ValueError):
+                valid_jsonld = False
+        place_nodes = [
+            block for block in blocks
+            if isinstance(block, dict)
+            and block.get("@type") in ("Place", "LandmarksOrHistoricalBuildings")
+        ]
+        crumbs = [
+            block for block in blocks
+            if isinstance(block, dict) and block.get("@type") == "BreadcrumbList"
+        ]
+        expected_type = (
+            "LandmarksOrHistoricalBuildings" if entry["category"] == "Ruin" else "Place"
+        )
+        check(f"{path} emits valid Place schema and BreadcrumbList JSON-LD",
+              valid_jsonld
+              and any(node.get("@type") == expected_type
+                      and node.get("name") == entry["name"]
+                      and str(node.get("url", "")).endswith(path)
+                      for node in place_nodes)
+              and bool(crumbs)
+              and [crumb.get("name") for crumb in (crumbs[0].get("itemListElement") or [])]
+                  == ["Home", "Places", entry["name"]],
+              sorted({block.get("@type") for block in blocks if isinstance(block, dict)}))
+        og_title = re.search(r'<meta property="og:title" content="([^"]+)"', page_html)
+        og_desc = re.search(r'<meta property="og:description" content="([^"]+)"', page_html)
+        og_img = re.search(r'<meta property="og:image" content="([^"]+)"', page_html)
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', page_html)
+        check(f"{path} has og:* tags and canonical URL",
+              bool(og_title and og_title.group(1).strip()
+                   and og_desc and og_desc.group(1).strip()
+                   and og_img and og_img.group(1).startswith("http://localhost/")
+                   and canonical and canonical.group(1) == f"http://localhost{path}"),
+              (bool(og_title), bool(og_desc), bool(og_img), bool(canonical)))
+        check(f"{path} is listed in /sitemap.xml and /llms.txt",
+              f"<loc>http://localhost{path}</loc>" in sitemap_for_places
+              and f"http://localhost{path})" in llms_for_places)
+        check(f"/places card links to {path}",
+              f'href="{path}"' in places_index_html)
+        check(f"/places keeps the #{slug} anchor",
+              f'id="{slug}"' in places_index_html)
+    check("all 15 place detail titles are unique",
+          len(set(detail_titles.values())) == 15, len(set(detail_titles.values())))
+    check("all 15 place detail descriptions are unique",
+          len(set(detail_descriptions.values())) == 15,
+          len(set(detail_descriptions.values())))
+    missing_place = guest.get("/places/not-a-place")
+    check("unknown /places/<slug> returns 404",
+          missing_place.status_code == 404, missing_place.status_code)
+    place_search_html = guest.get(
+        "/search", query_string={"q": "Martand"}
+    ).get_data(as_text=True)
+    check("search links a place straight to /places/<slug>",
+          'href="/places/martand"' in place_search_html
+          and 'href="/places#martand"' not in place_search_html)
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0

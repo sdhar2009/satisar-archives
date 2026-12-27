@@ -234,7 +234,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ]},
     { match: ["ganga ashtami", "haramukh", "gangabal"], links: [
       { href: "/songs/harmukh-bartal", label: "Harmukh Bartal", kind: "Song" },
-      { href: "/places#gangabal", label: "Gangabal Lakes", kind: "Place" }
+      { href: "/places/gangabal", label: "Gangabal Lakes", kind: "Place" }
     ]},
     // Nine nights, one songbook: the Devi hymns carry the whole run.
     { match: ["navratri", "navaratri", "mahanavami"], links: [
