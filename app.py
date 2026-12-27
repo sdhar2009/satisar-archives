@@ -12633,6 +12633,9 @@ def upload_image():
         "error": "Add photographs with the form, then submit it. This upload step is closed."
     }), 410
 
+@app.route("/a8c5cf2ac7c0421c8f60da489dd2abe9.txt")
+def indexnow_key():
+    return "a8c5cf2ac7c0421c8f60da489dd2abe9", 200, {"Content-Type": "text/plain"}
 
 if __name__ == "__main__":
     _start_dev_server()
