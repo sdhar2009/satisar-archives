@@ -178,5 +178,35 @@
     "placeSlug": null,
     "sortOrder": "12",
     "status": "published"
+  },
+  {
+    "slug": "gulala-shah",
+    "title": "Gulala Shah",
+    "category": "Love & wonder",
+    "kind": "Folktale",
+    "subtitle": "The merchant’s son who crossed into the fairy realm",
+    "summary": "From J. Hinton Knowles’s 1888 collection, a merchant’s son wins the friendship of a fairy princess, faces impossible trials, and returns home.",
+    "storyText": "Among the long wonder-tales recorded by J. Hinton Knowles in nineteenth-century Kashmir, few carried listeners as far beyond the valley as the story of Gulala Shah—the bright, restless son of a Srinagar merchant whose fortunes turned on a single unexpected kindness.\r\n\r\nWhen his father’s trade faltered and jealous rivals pushed the family aside, Gulala Shah set out to mend their luck with nothing more than his wits and a calm heart. Along the road he met a mysterious stranger who tested his patience and generosity—and rewarded him with passage to a hidden realm beyond the high mountain passes, where fairies kept gardens untouched by winter.\r\n\r\nIn that bright kingdom, Gulala Shah won the affection of a fairy princess, yet happiness in Kashmiri folklore rarely goes untested. When the princess’s elders learned a mortal had entered their court, they set steep trials before him—tasks meant to break anyone who relied on brute force or pride.\r\n\r\nGuided by the princess’s quiet counsel and his own refusal to panic, Gulala Shah answered riddles, endured exile, and survived betrayals from companions who coveted his gifts. Each setback stripped away youthful haste until he learned the patience needed to keep what he had won.\r\n\r\nEven in a palace of marvels, memory pulled him back toward the human world—toward his ageing parents and the familiar lanes he had left behind. Winning leave to return, he discovered that the hardest journey was not reaching the fairy realm, but bringing loyalty safely home.\r\n\r\nTold around winter kangris across long evenings, Gulala Shah was prized for its blend of adventure and constancy: a reminder that cleverness may open hidden doors, yet only steadiness carries a traveller back through them.",
+    "sourceLabel": "Adapted from J. Hinton Knowles, Folk-Tales of Kashmir (1888)",
+    "sourceUrl": "https://en.wikisource.org/wiki/Folk-tales_of_Kashmir",
+    "readingUrl": "https://ikashmir.net/classics/docs/folktalesofkashmir-knowles.pdf",
+    "placeSlug": null,
+    "sortOrder": "13",
+    "status": "published"
+  },
+  {
+    "slug": "ivory-city-fairy-princess",
+    "title": "The Ivory City and Its Fairy Princess",
+    "category": "Love & wonder",
+    "kind": "Folktale",
+    "subtitle": "A prince’s quest for a hidden city carved in white",
+    "summary": "From J. Hinton Knowles’s 1888 collection, a wandering prince searches for a fabled city of ivory and learns that steady friendship beats royal pride.",
+    "storyText": "In one of the most vivid romances collected by J. Hinton Knowles in Kashmir, a young prince hears a passing mention of the Ivory City—a distant, shining capital whose walls and towers were said to be carved from white ivory, ruled by a princess no suitor had ever managed to reach.\r\n\r\nThe single name takes hold of him like a spell. Unable to rest in his father’s court, the prince sets out with only his closest companion, the vizier’s son—a sharp-minded friend who carries none of the prince’s impatience and twice his practical sense.\r\n\r\nTheir road winds through dense forests, strange roadside inns, and towns where every rumour of the Ivory City contradicts the last. Time and again, the prince’s eagerness leads him straight into traps laid by cunning hosts and jealous rivals, and time and again it is the vizier’s son who reads the danger early and pulls them both clear.\r\n\r\nWhen they at last reach the gleam of the Ivory City, the gates do not open to royal titles. Reaching the princess demands nerve, disguise, and trust—qualities that force the prince to listen rather than command.\r\n\r\nYet the true test of the story comes after the city is won. When misunderstanding threatens to turn the prince against the very friend who had watched over him through every dark pass, the princess helps uncover the truth before loyalty is repaid with injustice.\r\n\r\nLike many traditional Kashmiri qissas, the tale lingers less on the splendour of the white towers than on the bond that made the journey survivable—teaching listeners that a crown travels poorly without a faithful friend beside it.",
+    "sourceLabel": "Adapted from J. Hinton Knowles, Folk-Tales of Kashmir (1888)",
+    "sourceUrl": "https://en.wikisource.org/wiki/Folk-tales_of_Kashmir",
+    "readingUrl": "https://ikashmir.net/classics/docs/folktalesofkashmir-knowles.pdf",
+    "placeSlug": null,
+    "sortOrder": "14",
+    "status": "published"
   }
 ]

@@ -40,6 +40,23 @@
       </div>
     </header>
 
+    {% if collection == "rajatarangini" and story.dynasty is defined %}
+    <dl class="archive-quick-facts" aria-label="Quick facts">
+      <div>
+        <dt>Era / Dynasty</dt>
+        <dd>{{ story.dynasty }}</dd>
+      </div>
+      <div>
+        <dt>Period</dt>
+        <dd>{{ story.period }}</dd>
+      </div>
+      <div>
+        <dt>Chronicle Source</dt>
+        <dd>{{ story.source }}</dd>
+      </div>
+    </dl>
+    {% endif %}
+
     {# Slim reading utility strip: close to the sheet it changes, above the
        story, never between the story and the reader's controls. #}
     {% set reading_minutes = ((paragraphs|join(' ')).split()|length // 180 + 1) %}

@@ -4992,8 +4992,25 @@ def main():
         "pann-pooja-vinayak-tsoram": ("Pann", "Roth Pooja", "Bib Garab Maj"),
         "kaw-punim": ("Kaw Punim", "Kava Punim", "Taher"),
         "khetsimavas": ("Khichri Amavasya", "Khechmaavas", "Yaksha"),
+        "hur-ashtami": ("Hur Ashtami", "Hur Aetham", "Herath"),
+        "zang-trai": ("Zang Trai", "Kashmiri New Year"),
+        "haar-atham": ("Haar Atham", "Ashadha Shukla Ashtami", "Har"),
+        "shravan-punim-raksha-bandhan": ("Shravan Punim", "Raksha Bandhan", "Shravana Purnima"),
+        "zarmae-satam-janmashtami": ("Zarmae Satam", "Janmashtami", "nishita"),
+        "kambari-mavas": ("Kambari Mavas", "ancestors", "Ashwin Krishna Amavasya"),
+        "diwali": ("Diwali", "Pradosh", "Kartika"),
+        "monjehar-taher": ("Monjehar Taher", "Matrikas", "Poh"),
+        "tiky-tsoram-gauri-tsoram": ("Tiky Tsoram", "Gauri Tsoram", "Gauri"),
+        "doon-mavas-duni-amavasi": ("Doon Mavas", "Duni Amavasi", "walnuts"),
     }
     festival_index = app_module._festival_index()
+    check("all 17 computed observances have tuned SEO copy",
+          len(festival_index) == 17
+          and set(app_module.FESTIVAL_SEO_COPY) == set(festival_index),
+          (len(festival_index),
+           sorted(set(festival_index) - set(app_module.FESTIVAL_SEO_COPY))))
+    festival_titles = {}
+    festival_descriptions = {}
     for slug, keywords in festival_keywords.items():
         check(f"{slug} is a computed observance with tuned copy",
               slug in festival_index and slug in app_module.FESTIVAL_SEO_COPY,
@@ -5005,6 +5022,8 @@ def main():
         description_match = re.search(r'<meta name="description" content="([^"]*)"', page_html)
         title_text = html_lib.unescape(title_match.group(1).strip()) if title_match else ""
         description_text = html_lib.unescape(description_match.group(1)) if description_match else ""
+        festival_titles[slug] = title_text
+        festival_descriptions[slug] = description_text
         check(f"{slug} SEO title is 65 characters or fewer",
               0 < len(title_text) <= 65, len(title_text))
         check(f"{slug} meta description is 155 characters or fewer",
@@ -5020,6 +5039,14 @@ def main():
         faq = next((block for block in blocks if block.get("@type") == "FAQPage"), None)
         check(f"{slug} emits FAQPage JSON-LD",
               bool(faq and len(faq.get("mainEntity") or []) >= 2), bool(faq))
+    check("all 17 observances have unique SEO titles",
+          len(festival_titles) == 17
+          and len(set(festival_titles.values())) == 17,
+          len(festival_titles))
+    check("all 17 observances have unique SEO descriptions",
+          len(festival_descriptions) == 17
+          and len(set(festival_descriptions.values())) == 17,
+          len(festival_descriptions))
     import datetime as _dt
     for slug in festival_keywords:
         page_html = guest.get(f"/festivals/{slug}").get_data(as_text=True)
@@ -5090,9 +5117,32 @@ def main():
         ]
         faq = next((block for block in blocks if block.get("@type") == "FAQPage"), None)
         check(f"{tale['slug']} chronicle emits FAQPage JSON-LD",
-              bool(faq and 2 <= len(faq.get("mainEntity") or []) <= 3
+              bool(faq and 2 <= len(faq.get("mainEntity") or []) <= 4
                    and all(q.get("acceptedAnswer", {}).get("text")
                            for q in faq["mainEntity"])))
+        strip_start = detail_html.find('class="archive-quick-facts"')
+        strip_html = (
+            detail_html[strip_start:detail_html.find("</dl>", strip_start)]
+            if strip_start >= 0 else ""
+        )
+        check(f"{tale['slug']} renders the Quick Facts strip",
+              strip_start >= 0
+              and "<dt>Era / Dynasty</dt>" in strip_html
+              and "<dt>Period</dt>" in strip_html
+              and "<dt>Chronicle Source</dt>" in strip_html
+              and html_lib.escape(tale["dynasty"]) in strip_html
+              and html_lib.escape(tale["period"]) in strip_html
+              and html_lib.escape(tale["source"]) in strip_html,
+              strip_html[:120])
+        faq_text = " ".join(
+            q.get("acceptedAnswer", {}).get("text", "")
+            for q in ((faq or {}).get("mainEntity") or [])
+        )
+        check(f"{tale['slug']} FAQPage repeats the visible Quick Facts answers",
+              tale["dynasty"] in faq_text
+              and tale["period"] in faq_text
+              and tale["source"] in faq_text,
+              faq_text)
 
     print("\nSearch coverage for the expanded archive")
     search_expectations = {
@@ -5225,8 +5275,8 @@ def main():
     print("\nStructured data across the sitemap")
     sitemap_html = guest.get("/sitemap.xml").get_data(as_text=True)
     sitemap_locs = re.findall(r"<loc>([^<]+)</loc>", sitemap_html)
-    check("the sitemap lists at least 85 URLs for the JSON-LD check",
-          len(sitemap_locs) >= 85, len(sitemap_locs))
+    check("the sitemap lists at least 87 URLs for the JSON-LD check",
+          len(sitemap_locs) >= 87, len(sitemap_locs))
     for loc in sitemap_locs:
         path = urllib.parse.urlsplit(loc).path or "/"
         response = guest.get(path)
@@ -5284,12 +5334,12 @@ def main():
     print("\nFolktale collection integrity")
     folktale_path = Path(__file__).resolve().parent / "data" / "folktales.json"
     folktale_entries = json.loads(folktale_path.read_text(encoding="utf-8"))
-    check("the folktale shelf holds twelve published folktales",
-          len(folktale_entries) == 12
+    check("the folktale shelf holds fourteen published folktales",
+          len(folktale_entries) == 14
           and all(entry.get("status") == "published" for entry in folktale_entries),
           len(folktale_entries))
-    check("folktale sortOrder runs from 1 to 12",
-          [int(entry["sortOrder"]) for entry in folktale_entries] == list(range(1, 13)),
+    check("folktale sortOrder runs from 1 to 14",
+          [int(entry["sortOrder"]) for entry in folktale_entries] == list(range(1, 15)),
           [entry.get("sortOrder") for entry in folktale_entries])
     check("folktale slugs are unique",
           len({entry["slug"] for entry in folktale_entries}) == len(folktale_entries))
@@ -5328,6 +5378,163 @@ def main():
               page.status_code == 200
               and page.get_data(as_text=True).count("<p>") >= 6,
               page.status_code)
+    newest_folktales = ("gulala-shah", "ivory-city-fairy-princess")
+    check("the two newest folktales use the verified Knowles 1888 source links",
+          all(slug in folktales_by_slug
+              and folktales_by_slug[slug].get("sourceUrl")
+              == "https://en.wikisource.org/wiki/Folk-tales_of_Kashmir"
+              and folktales_by_slug[slug].get("readingUrl")
+              == "https://ikashmir.net/classics/docs/folktalesofkashmir-knowles.pdf"
+              for slug in newest_folktales))
+    check("the two newest folktales use sortOrder 13 and 14",
+          [folktales_by_slug.get(slug, {}).get("sortOrder")
+           for slug in newest_folktales] == ["13", "14"],
+          [folktales_by_slug.get(slug, {}).get("sortOrder")
+           for slug in newest_folktales])
+    check("the two newest folktales carry summaries within 155 characters",
+          all(slug in folktales_by_slug
+              and 0 < len(folktales_by_slug[slug]["summary"]) <= 155
+              and folktales_by_slug[slug].get("placeSlug") is None
+              and folktales_by_slug[slug].get("status") == "published"
+              for slug in newest_folktales))
+    for slug in newest_folktales:
+        page = guest.get(f"/folktales/{slug}")
+        page_html = page.get_data(as_text=True)
+        blocks = []
+        valid_jsonld = True
+        for raw in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', page_html, re.S
+        ):
+            try:
+                blocks.append(json.loads(raw))
+            except (TypeError, ValueError):
+                valid_jsonld = False
+        types = {block.get("@type") for block in blocks if isinstance(block, dict)}
+        check(f"/folktales/{slug} returns 200 with valid JSON-LD",
+              page.status_code == 200 and valid_jsonld and bool(blocks)
+              and "BreadcrumbList" in types
+              and page_html.count("<p>") >= 6,
+              (page.status_code, sorted(types)))
+
+    print("\nPlaces structured data, reciprocal links and sitemap lastmod")
+    places_page = guest.get("/places")
+    places_html = places_page.get_data(as_text=True)
+    check("/places returns 200", places_page.status_code == 200, places_page.status_code)
+    place_blocks = [
+        json.loads(raw) for raw in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', places_html, re.S
+        )
+    ]
+    place_collection = next(
+        (block for block in place_blocks if block.get("@type") == "CollectionPage"),
+        None,
+    )
+    place_item_list = (place_collection or {}).get("mainEntity") or {}
+    place_elements = place_item_list.get("itemListElement") or []
+    check("/places JSON-LD ItemList lists all 15 Sacred Geography sites",
+          place_item_list.get("@type") == "ItemList"
+          and place_item_list.get("numberOfItems") == 15
+          and len(place_elements) == 15,
+          (place_item_list.get("@type"), place_item_list.get("numberOfItems"),
+           len(place_elements)))
+    place_seed_ids = {entry["id"] for entry in app_module.TRINITY_PLACE_SEED}
+    place_items = {
+        (element.get("item") or {}).get("url", "").rsplit("#", 1)[-1]: element
+        for element in place_elements
+    }
+    check("/places ItemList entries are typed Place nodes with fragment URLs",
+          set(place_items) == place_seed_ids
+          and all(
+              isinstance(element.get("item"), dict)
+              and element["item"].get("@type") in ("Place", "LandmarksOrHistoricalBuildings")
+              and element["item"].get("name")
+              and element["item"].get("description")
+              and element["item"].get("url", "").startswith("http")
+              and element["item"].get("url", "").endswith(f"/places#{place_id}")
+              and element.get("url", "").endswith(f"/places#{place_id}")
+              for place_id, element in place_items.items()
+          ),
+          sorted(place_items))
+    expected_place_links = {
+        "martand": [
+            "/stories/rajatarangini/lalitaditya-muktapida",
+            "/folktales/martand-sun-temple",
+        ],
+        "shankaracharya": ["/stories/rajatarangini/gopaditya"],
+        "avantiswamin": [
+            "/stories/rajatarangini/avantivarman",
+            "/stories/rajatarangini/suyya",
+        ],
+        "kheer-bhawani": [
+            "/folktales/ragyna-devi-tulamulla",
+            "/songs/tulamulli-nagas-lagay-paer-paeri",
+            "/festivals/zyeth-atham-kheer-bhawani-mela",
+        ],
+        "hari-parbat": [
+            "/folktales/sharika-hari-parbat",
+            "/stories/rajatarangini/pravarasena-ii",
+        ],
+        "pandrethan": ["/stories/rajatarangini/pravarasena-ii"],
+        "amarnath-cave": ["/folktales/amarnath-cave"],
+        "sharda-peeth": ["/folktales/sharada-spring"],
+    }
+    for place_id, hrefs in expected_place_links.items():
+        linked = {
+            item["href"] for item in app_module.PLACE_ARCHIVE_LINKS.get(place_id, [])
+        }
+        check(f"{place_id} place card links its expected archive entries",
+              all(href in linked for href in hrefs),
+              sorted(linked))
+        marker = f'id="{place_id}"'
+        start = places_html.find(marker)
+        end = places_html.find("</article>", start) if start >= 0 else -1
+        card_html = places_html[start:end] if start >= 0 and end > start else ""
+        check(f"{place_id} card shows Mentioned in the Archive links",
+              "Mentioned in the Archive" in card_html
+              and all(f'href="{href}"' in card_html for href in hrefs),
+              place_id)
+    all_place_hrefs = sorted({
+        item["href"]
+        for items in app_module.PLACE_ARCHIVE_LINKS.values()
+        for item in items
+    })
+    for href in all_place_hrefs:
+        place_link = guest.get(href)
+        check(f"place archive link {href} returns 200",
+              place_link.status_code == 200, place_link.status_code)
+    lastmod_sitemap = guest.get("/sitemap.xml")
+    lastmod_root = ET.fromstring(lastmod_sitemap.get_data(as_text=True))
+    lastmod_ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    lastmod_rows = [
+        (
+            node.findtext("sm:loc", default="", namespaces=lastmod_ns),
+            node.findtext("sm:lastmod", default="", namespaces=lastmod_ns),
+        )
+        for node in lastmod_root.findall("sm:url", lastmod_ns)
+    ]
+    check("/sitemap.xml gives every URL a lastmod",
+          bool(lastmod_rows) and all(stamp for _, stamp in lastmod_rows),
+          [loc for loc, stamp in lastmod_rows if not stamp][:5])
+    valid_lastmods = True
+    for _, stamp in lastmod_rows:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", stamp):
+            valid_lastmods = False
+            break
+        try:
+            _dt.date.fromisoformat(stamp)
+        except ValueError:
+            valid_lastmods = False
+            break
+    check("/sitemap.xml lastmod values are valid ISO dates", valid_lastmods,
+          [stamp for _, stamp in lastmod_rows if not stamp][:5])
+    check("/sitemap.xml lastmod dates are never in the future",
+          all(stamp <= app_module.SITEMAP_LASTMOD for _, stamp in lastmod_rows),
+          [stamp for _, stamp in lastmod_rows
+           if stamp > app_module.SITEMAP_LASTMOD][:5])
+    check("/sitemap.xml /places lastmod uses the archive update date",
+          any(loc.endswith("/places") and stamp == "2026-12-27"
+              for loc, stamp in lastmod_rows),
+          [stamp for loc, stamp in lastmod_rows if loc.endswith("/places")])
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0

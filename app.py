@@ -186,8 +186,30 @@ HOME_PATHS = [
 # places whose own account points at a published song or tale carry a row.
 PLACE_ARCHIVE_LINKS = {
     "hari-parbat": [
+        {"kind": "Folktale", "label": "Sharika and the stone at Hari Parbat", "href": "/folktales/sharika-hari-parbat"},
         {"kind": "Song", "label": "Maej Sharikay Kar Daya", "href": "/songs/maej-sharikay-kar-daya"},
+        {"kind": "Chronicle", "label": "King Pravarasena II: The Ruler Who Founded Srinagar", "href": "/stories/rajatarangini/pravarasena-ii"},
         {"kind": "Story", "label": "Sharika and the demon of Hari Parbat", "href": "/stories/archive/sharika-jatru"},
+    ],
+    "kheer-bhawani": [
+        {"kind": "Folktale", "label": "Ragyna Devi and the Spring of Tulamulla", "href": "/folktales/ragyna-devi-tulamulla"},
+        {"kind": "Song", "label": "Tulamulli Nagas Lagay Paer Paeri", "href": "/songs/tulamulli-nagas-lagay-paer-paeri"},
+        {"kind": "Festival", "label": "Zyeth Atham / Kheer Bhawani Mela", "href": "/festivals/zyeth-atham-kheer-bhawani-mela"},
+    ],
+    "martand": [
+        {"kind": "Chronicle", "label": "Lalitaditya Muktapida: The Emperor Who Built Martand", "href": "/stories/rajatarangini/lalitaditya-muktapida"},
+        {"kind": "Folktale", "label": "Martand: the Sun temple on the plateau", "href": "/folktales/martand-sun-temple"},
+    ],
+    "shankaracharya": [
+        {"kind": "Chronicle", "label": "King Gopaditya: The Keeper of Gopadri Hill", "href": "/stories/rajatarangini/gopaditya"},
+    ],
+    "avantiswamin": [
+        {"kind": "Chronicle", "label": "King Avantivarman: The Ruler Who Chose Peace Over Conquest", "href": "/stories/rajatarangini/avantivarman"},
+        {"kind": "Chronicle", "label": "Suyya: The Foundling Who Tamed the Vitasta", "href": "/stories/rajatarangini/suyya"},
+    ],
+    "pandrethan": [
+        {"kind": "Chronicle", "label": "King Pravarasena II: The Ruler Who Founded Srinagar", "href": "/stories/rajatarangini/pravarasena-ii"},
+        {"kind": "Story", "label": "Lalleshwari and the sudden emptiness", "href": "/stories/archive/lalleshwari-pot"},
     ],
     "amarnath-cave": [
         {"kind": "Folktale", "label": "Amarnath: the secret in the cave", "href": "/folktales/amarnath-cave"},
@@ -196,14 +218,8 @@ PLACE_ARCHIVE_LINKS = {
     "gangabal": [
         {"kind": "Story", "label": "The ice-tears of Harmukh", "href": "/stories/archive/harmukh-ganga"},
     ],
-    "kheer-bhawani": [
-        {"kind": "Song", "label": "Tulamulli Nagas Lagay Paer Paeri", "href": "/songs/tulamulli-nagas-lagay-paer-paeri"},
-    ],
     "jwala-mukhi": [
         {"kind": "Song", "label": "Tulamulli Nagas Lagay Paer Paeri", "href": "/songs/tulamulli-nagas-lagay-paer-paeri"},
-    ],
-    "martand": [
-        {"kind": "Folktale", "label": "Martand: the Sun temple on the plateau", "href": "/folktales/martand-sun-temple"},
     ],
     "sharda-peeth": [
         {"kind": "Folktale", "label": "Sharada and the bowl from the spring", "href": "/folktales/sharada-spring"},
@@ -315,6 +331,56 @@ FESTIVAL_SEO_COPY = {
         "title": "Khichri Amavasya {year}: Khechmaavas Date & Yaksha Puja",
         "description": "Khichri Amavasya {date}: {tithi}, also written Khechmaavas. Khichri is offered to the Yaksha on Pausha Krishna Amavasya.",
         "intro": "Khichri Amavasya {year} — also written Khechmaavas or Khetsimavas — falls on {long_date}, on {tithi}. Khichri is offered to the Yaksha on this Pausha Krishna Amavasya.",
+    },
+    "hur-ashtami": {
+        "title": "Hur Ashtami {year}: Hur Aetham Date, Tithi & Herath Cleaning",
+        "description": "Hur Ashtami {date}: {tithi}. Hur Aetham opens the Herath cleaning in Phalguna Krishna Paksha.",
+        "intro": "Hur Ashtami {year} — also written Hur Aetham — falls on {long_date}, on {tithi}. It is the Phalguna Krishna Ashtami, the day the Herath cleaning begins.",
+    },
+    "zang-trai": {
+        "title": "Zang Trai {year}: Date, Tithi & Kashmiri New Year Rite",
+        "description": "Zang Trai {date}: {tithi}. Kept as the household's first ritual of the Kashmiri new year.",
+        "intro": "Zang Trai {year} falls on {long_date}, on {tithi}. The third of the bright half of Chaitra is kept with the household's first ritual of the new year.",
+    },
+    "haar-atham": {
+        "title": "Haar Atham {year}: Ashadha Shukla Ashtami Date & Tithi",
+        "description": "Haar Atham {date}: {tithi}. Kept on Ashadha Shukla Ashtami, in the Kashmiri month of Har.",
+        "intro": "Haar Atham {year} falls on {long_date}, on {tithi}. It is kept on Ashadha Shukla Ashtami, in the Kashmiri month of Har.",
+    },
+    "shravan-punim-raksha-bandhan": {
+        "title": "Shravan Punim {year}: Raksha Bandhan Date & Tithi",
+        "description": "Shravan Punim {date}: {tithi}. Raksha Bandhan on Shravana Purnima; a kshaya Purnima is kept on the day it begins.",
+        "intro": "Shravan Punim {year} — Raksha Bandhan — falls on {long_date}, on {tithi}. Shravana Purnima is kept in the Kashmiri month of Shravun; a kshaya Purnima is kept on the day it begins.",
+    },
+    "zarmae-satam-janmashtami": {
+        "title": "Zarmae Satam {year}: Kashmiri Janmashtami Date & Tithi",
+        "description": "Zarmae Satam {date}: {tithi}. Kashmiri Janmashtami at nishita; the fast is broken after midnight.",
+        "intro": "Zarmae Satam {year} falls on {long_date}, on {tithi}. It is the Kashmiri Janmashtami, kept at nishita (the night rule); the fast is broken after midnight.",
+    },
+    "kambari-mavas": {
+        "title": "Kambari Mavas {year}: Date, Tithi & Ancestor Rite",
+        "description": "Kambari Mavas {date}: {tithi}. Kept for the ancestors on the Ashwin Krishna Amavasya.",
+        "intro": "Kambari Mavas {year} falls on {long_date}, on {tithi}. The Ashwin Krishna Amavasya is kept for the ancestors.",
+    },
+    "diwali": {
+        "title": "Diwali {year}: Kashmiri Diwali Date, Tithi & Pradosh",
+        "description": "Diwali {date}: {tithi}. Kashmiri Diwali is fixed at pradosh, when the Kartika Amavasya holds from dusk.",
+        "intro": "Diwali {year} — Kashmiri Diwali or Prakash Diwas — falls on {long_date}, on {tithi}. The date is fixed at pradosh (dusk, sunset to about 2h24m after), so the day can print Chaturdashi in the sunrise column.",
+    },
+    "monjehar-taher": {
+        "title": "Monjehar Taher {year}: Poh Date, Tithi & Matrika Puja",
+        "description": "Monjehar Taher {date}: {tithi}. First day of Poh, when the Matrikas are worshipped; some keep Shukla Pratipada.",
+        "intro": "Monjehar Taher {year} falls on {long_date}, on {tithi}. It is the first day of Poh — Pausha Krishna Pratipada — when the Matrikas are worshipped; some households keep the Shukla Pratipada instead.",
+    },
+    "tiky-tsoram-gauri-tsoram": {
+        "title": "Tiky Tsoram {year}: Gauri Tsoram Date, Tithi & Puja",
+        "description": "Tiky Tsoram {date}: {tithi}. Also called Gauri Tsoram, this Magha Shukla Chaturthi is kept for Gauri.",
+        "intro": "Tiky Tsoram {year} — also called Gauri Tsoram — falls on {long_date}, on {tithi}. The Magha Shukla Chaturthi is kept for Gauri.",
+    },
+    "doon-mavas-duni-amavasi": {
+        "title": "Doon Mavas {year}: Duni Amavasi Date, Tithi & Walnuts",
+        "description": "Doon Mavas {date}: {tithi}. Also called Duni Amavasi, kept with walnuts; Herath's Duni Amavasi is this day.",
+        "intro": "Doon Mavas {year} — also called Duni Amavasi — falls on {long_date}, on {tithi}. The Phalguna Krishna Amavasya is kept with walnuts in old households, and is Herath's Duni Amavasi.",
     },
 }
 # Return links from recorded archive stories to their songs, places and culture.
@@ -709,6 +775,50 @@ def _collection_jsonld(name, description, path, items):
     }
 
 
+def _places_jsonld(cards):
+    """CollectionPage whose ItemList describes every Sacred Geography site."""
+    base = _base_url().rstrip("/")
+    elements = []
+    for position, card in enumerate(cards, start=1):
+        place_id = card.get("id") or ""
+        if not place_id:
+            continue
+        url = f"{base}/places#{place_id}"
+        place_type = (
+            "LandmarksOrHistoricalBuildings"
+            if card.get("category") == "Ruin"
+            else "Place"
+        )
+        elements.append({
+            "@type": "ListItem",
+            "position": position,
+            "name": card.get("name") or place_id,
+            "url": url,
+            "item": {
+                "@type": place_type,
+                "@id": url,
+                "name": card.get("name") or place_id,
+                "description": card.get("description") or "",
+                "url": url,
+            },
+        })
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": f"{base}/places#collection",
+        "name": "Places — Satisar Archives",
+        "description": "Shrines, springs, temples and neighbourhoods that hold Kashmiri memory.",
+        "url": f"{base}/places",
+        "isPartOf": {"@id": f"{base}/#website"},
+        "mainEntity": {
+            "@type": "ItemList",
+            "name": "Sacred Geography sites",
+            "numberOfItems": len(elements),
+            "itemListElement": elements,
+        },
+    }
+
+
 def _webpage_jsonld(name, description, path, schema_type="WebPage"):
     """Lightweight WebPage node tied to the Satisar Archives WebSite entity."""
     base = _base_url().rstrip("/")
@@ -744,13 +854,16 @@ def _faq_jsonld(pairs):
 
 
 def _rajatarangini_faq_jsonld(tale):
-    """FAQPage for a chronicle: subtitle, period and Kalhana source."""
+    """FAQPage for a chronicle: subtitle, dynasty, period and Kalhana source."""
     title = tale.get("title") or "Chronicle"
-    return _faq_jsonld([
-        (f"What is {title} about?", tale.get("subtitle") or ""),
+    pairs = [(f"What is {title} about?", tale.get("subtitle") or "")]
+    if tale.get("dynasty"):
+        pairs.append((f"Which era or dynasty does {title} belong to?", tale.get("dynasty")))
+    pairs.extend([
         (f"When is {title} set?", tale.get("period") or ""),
         (f"What source does the adaptation of {title} follow?", tale.get("source") or ""),
     ])
+    return _faq_jsonld(pairs)
 
 
 def _cookie_secure():
@@ -8561,13 +8674,7 @@ def places():
         active_path="/places",
         place_cards=cards,
         category_counts=counts,
-        structured_data=[_collection_jsonld(
-            "Places — Satisar Archives",
-            "Shrines, springs, temples and neighbourhoods that hold Kashmiri memory.",
-            "/places",
-            [(card.get("name") or card["id"], f"/places#{card['id']}")
-             for card in cards if card.get("id")],
-        )],
+        structured_data=[_places_jsonld(cards)],
     )
 
 
@@ -10639,6 +10746,23 @@ def _is_public_entry(item):
     return str(item.get("status") or "published").strip().lower() == "published"
 
 
+# The archive's last editorial update (the top devlog entry). Sitemap entries
+# carry this date unless the record itself has a valid, no-later date.
+SITEMAP_LASTMOD = "2026-12-27"
+
+
+def _sitemap_lastmod(value=None):
+    """A valid ISO YYYY-MM-DD date no later than the archive update date."""
+    text = str(value or "").strip()[:10]
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text) and text <= SITEMAP_LASTMOD:
+        try:
+            date.fromisoformat(text)
+            return text
+        except ValueError:
+            pass
+    return SITEMAP_LASTMOD
+
+
 def _sitemap_entries():
     entries = []
 
@@ -10647,7 +10771,7 @@ def _sitemap_entries():
             "loc": f"{_base_url()}{path}",
             "priority": priority,
             "changefreq": changefreq,
-            "lastmod": lastmod,
+            "lastmod": _sitemap_lastmod(lastmod),
         })
 
     for path, priority, changefreq in (

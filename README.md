@@ -20,7 +20,7 @@ Every number below was counted from the data files and routes in this repository
 
 | Collection or measure | Verified count |
 | --- | --- |
-| Folktales | 12 |
+| Folktales | 14 |
 | Songs & chants | 13 (82 stanzas, 56 word notes) |
 | Elder interviews | 5 |
 | Archive stories | 15 (11 standalone, 4 redirect to folktales) |
@@ -28,9 +28,9 @@ Every number below was counted from the data files and routes in this repository
 | Festivals & calendar observances | 17 |
 | Sacred places | 15 |
 | Glossary terms | 35 in 6 groups |
-| Sitemap URLs | 85 |
+| Sitemap URLs | 87 |
 | Public GET routes | 44 (non-static GET rules, private/auth/API excluded) |
-| Automated checks | 2134 regression checks + 23 public-surface tests = 2157 |
+| Automated checks | 2318 regression checks + 23 public-surface tests = 2341 |
 
 Community stories, approved member memories, member profiles and family rooms add to these curated collections from the live database.
 

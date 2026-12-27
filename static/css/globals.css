@@ -1381,6 +1381,15 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 480; }
 .archive-story-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px 20px; margin-top: 24px; color: var(--subtle); font-size: 11px; }
 .archive-story-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .archive-story-meta .icon-inline { color: var(--clay); }
+.archive-quick-facts { display: grid; max-width: 800px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 30px auto 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.archive-quick-facts > div { min-width: 0; padding: 14px 18px; }
+.archive-quick-facts > div + div { border-left: 1px solid var(--line); }
+.archive-quick-facts dt { color: var(--subtle); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.archive-quick-facts dd { margin: 6px 0 0; color: var(--muted); font: 400 13px/1.55 var(--font-display, Georgia, serif); }
+@media (max-width: 720px) {
+  .archive-quick-facts { grid-template-columns: 1fr; }
+  .archive-quick-facts > div + div { border-left: 0; border-top: 1px solid var(--line); }
+}
 .archive-favorite { margin: 24px auto 0; }
 .archive-favorite[disabled] { cursor: wait; opacity: .65; }
 .favorite-status { min-height: 1em; margin: 6px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
