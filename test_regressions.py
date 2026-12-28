@@ -4460,7 +4460,7 @@ def main():
     check("/devlog sends X-Robots-Tag noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag") == "noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag"))
-    check("/devlog holds all 81 verified milestones", len(app_module.DEVLOG_ENTRIES) == 81,
+    check("/devlog holds all 82 verified milestones", len(app_module.DEVLOG_ENTRIES) == 82,
           len(app_module.DEVLOG_ENTRIES))
     required_devlog_keys = {
         "id", "date", "title", "category", "tier", "trigger", "fix",
@@ -4471,7 +4471,7 @@ def main():
     devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
     devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
     check("/devlog entries have the exact schema, unique slugs and valid categories",
-          len(set(devlog_ids)) == 81
+          len(set(devlog_ids)) == 82
           and all(re.fullmatch(r"[a-z0-9-]+", entry_id) for entry_id in devlog_ids)
           and all(set(entry) == required_devlog_keys for entry in app_module.DEVLOG_ENTRIES)
           and all(entry["category"] in valid_devlog_categories
@@ -5621,6 +5621,336 @@ def main():
     check("search links a place straight to /places/<slug>",
           'href="/places/martand"' in place_search_html
           and 'href="/places#martand"' not in place_search_html)
+
+    print("\n31. Security hardening: ownership, notes, limits, PDF cap")
+    app_module._rate_log.clear()
+
+    def sec_sql(statement, params=()):
+        sec_conn = app_module._connect_community()
+        try:
+            sec_conn.execute(statement, params)
+            sec_conn.commit()
+        finally:
+            sec_conn.close()
+
+    sec_owner = make_member(
+        "sec_owner@example.com", "sec_owner", "Sec Owner", "vid-sec-owner-01"
+    )
+    sec_attacker = make_member(
+        "sec_attacker@example.com", "sec_attacker", "Sec Attacker", "vid-sec-attacker-02"
+    )
+    sec_stamp = app_module._iso_now()
+    sec_post_id = "sec-post-01"
+    sec_comment_id = "sec-comment-01"
+    sec_sql(
+        "insert into community_posts (id, visitor_id, body, created_at) values (?,?,?,?)",
+        (sec_post_id, "vid-sec-owner-01", "Security cascade target", sec_stamp),
+    )
+    sec_sql(
+        "insert into post_likes (post_id, visitor_id, created_at) values (?,?,?)",
+        (sec_post_id, "vid-sec-attacker-02", sec_stamp),
+    )
+    sec_sql(
+        "insert into post_comments"
+        " (id, post_id, visitor_id, author_name, body, created_at)"
+        " values (?,?,?,?,?,?)",
+        (sec_comment_id, sec_post_id, "vid-sec-attacker-02", "Sec Attacker",
+         "Security cascade reply", sec_stamp),
+    )
+    sec_sql(
+        "insert into post_comment_likes (comment_id, visitor_id, created_at)"
+        " values (?,?,?)",
+        (sec_comment_id, "vid-sec-attacker-02", sec_stamp),
+    )
+    forged_delete = sec_attacker.post(
+        f"/community/{sec_post_id}/delete",
+        data={"csrf_token": CSRF}, headers={"X-CSRF-Token": CSRF},
+    )
+    check("a non-owner community post delete is refused with 403",
+          forged_delete.status_code == 403, forged_delete.status_code)
+    check("a refused post delete touches no likes, replies or comment likes",
+          bool(rows("select 1 from community_posts where id = ?", (sec_post_id,)))
+          and rows("select count(*) n from post_likes where post_id = ?",
+                   (sec_post_id,))[0]["n"] == 1
+          and rows("select count(*) n from post_comments where post_id = ?",
+                   (sec_post_id,))[0]["n"] == 1
+          and rows("select count(*) n from post_comment_likes where comment_id = ?",
+                   (sec_comment_id,))[0]["n"] == 1)
+    missing_delete = sec_attacker.post(
+        "/community/no-such-post-sec/delete",
+        data={"csrf_token": CSRF}, headers={"X-CSRF-Token": CSRF},
+    )
+    check("deleting a missing community post is refused with 404",
+          missing_delete.status_code == 404, missing_delete.status_code)
+    owner_delete = sec_owner.post(
+        f"/community/{sec_post_id}/delete",
+        data={"csrf_token": CSRF}, headers={"X-CSRF-Token": CSRF},
+    )
+    check("the owner's post delete removes its cascade",
+          owner_delete.status_code in (302, 303)
+          and not rows("select 1 from community_posts where id = ?", (sec_post_id,))
+          and not rows("select 1 from post_likes where post_id = ?", (sec_post_id,))
+          and not rows("select 1 from post_comments where post_id = ?", (sec_post_id,))
+          and not rows("select 1 from post_comment_likes where comment_id = ?",
+                       (sec_comment_id,)),
+          owner_delete.status_code)
+
+    app_module._rate_log.clear()
+    sec_sender = make_member(
+        "sec_sender@example.com", "sec_sender", "Sec Sender", "vid-sec-sender-03"
+    )
+    sec_public = make_member(
+        "sec_public@example.com", "sec_public", "Sec Public", "vid-sec-public-04"
+    )
+    make_member(
+        "sec_private@example.com", "sec_private", "Sec Private", "vid-sec-private-05"
+    )
+    make_member(
+        "sec_hidden@example.com", "sec_hidden", "Sec Hidden", "vid-sec-hidden-06"
+    )
+    sec_sql("update profiles set is_public = 0 where handle = ?", ("sec_private",))
+    sec_sql("update profiles set is_hidden = 1 where handle = ?", ("sec_hidden",))
+    private_note = sec_sender.post(
+        "/api/profiles/sec_private/note",
+        data={"csrf_token": CSRF, "body": "A note for a private profile"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    hidden_note = sec_sender.post(
+        "/api/profiles/sec_hidden/note",
+        data={"csrf_token": CSRF, "body": "A note for a hidden profile"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check("private profiles refuse unsolicited notes",
+          private_note.status_code == 403
+          and not rows("select 1 from notifications where kind = 'note'"
+                       " and excerpt = ?", ("A note for a private profile",)),
+          private_note.status_code)
+    check("hidden profiles refuse unsolicited notes as missing",
+          hidden_note.status_code == 404
+          and not rows("select 1 from notifications where kind = 'note'"
+                       " and excerpt = ?", ("A note for a hidden profile",)),
+          hidden_note.status_code)
+    public_note = sec_sender.post(
+        "/api/profiles/sec_public/note",
+        data={"csrf_token": CSRF, "body": "A note for a public profile"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    note_rows = rows(
+        "select * from notifications where kind = 'note' and excerpt = ?",
+        ("A note for a public profile",),
+    )
+    check("a public profile can receive a private note",
+          public_note.status_code == 200 and len(note_rows) == 1
+          and note_rows[0]["recipient_key"] == "vid-sec-public-04"
+          and note_rows[0]["actor_key"] == "vid-sec-sender-03",
+          (public_note.status_code, note_rows))
+    note_id = note_rows[0]["id"] if note_rows else "missing-note"
+    recipient_items = sec_public.get("/api/notifications").get_json().get("items", [])
+    sender_items = sec_sender.get("/api/notifications").get_json().get("items", [])
+    check("a note notification is visible only to its recipient",
+          any(item.get("id") == note_id and item.get("kind") == "note"
+              and item.get("excerpt") == "A note for a public profile"
+              for item in recipient_items)
+          and not any(item.get("id") == note_id for item in sender_items),
+          (recipient_items, sender_items))
+    sec_sender.post(
+        "/api/notifications/read",
+        data={"csrf_token": CSRF}, headers={"X-CSRF-Token": CSRF},
+    )
+    still_unread = rows(
+        "select read_at from notifications where id = ?", (note_id,)
+    )[0]["read_at"]
+    sec_public.post(
+        "/api/notifications/read",
+        data={"csrf_token": CSRF}, headers={"X-CSRF-Token": CSRF},
+    )
+    now_read = rows(
+        "select read_at from notifications where id = ?", (note_id,)
+    )[0]["read_at"]
+    check("only the recipient can mark a note notification read",
+          still_unread is None and now_read is not None,
+          (still_unread, now_read))
+
+    app_module._rate_log.clear()
+    login_client = app_module.app.test_client()
+    login_client.set_cookie("satisar_csrf", CSRF)
+    login_failures = [
+        login_client.post(
+            "/admin/login",
+            data={"csrf_token": CSRF, "key": "not-the-keeper-key", "next": "/review"},
+        ).status_code
+        for _ in range(10)
+    ]
+    login_blocked = login_client.post(
+        "/admin/login",
+        data={"csrf_token": CSRF, "key": app_module._admin_key(), "next": "/review"},
+    )
+    check("admin login is limited to 10 attempts per 15 minutes",
+          login_failures == [401] * 10 and login_blocked.status_code == 429
+          and "Too many sign-in attempts" in login_blocked.get_data(as_text=True),
+          (login_failures, login_blocked.status_code))
+
+    app_module._rate_log.clear()
+    sec_digest = make_member(
+        "sec_digest@example.com", "sec_digest", "Sec Digest", "vid-sec-digest-07"
+    )
+    sec_date = app_module._ist_now().date() + app_module.timedelta(days=1)
+    sec_sql(
+        "insert into personal_dates"
+        " (id, visitor_id, title, month, day, remind, days_before, is_public)"
+        " values (?,?,?,?,?,?,?,?)",
+        ("sec-date-01", "vid-sec-digest-07", "Security digest date",
+         sec_date.month, sec_date.day, 1, 1, 0),
+    )
+    digest_statuses = [
+        sec_digest.post(
+            "/api/profile/digest-test", json={}, headers={"X-CSRF-Token": CSRF}
+        ).status_code
+        for _ in range(3)
+    ]
+    digest_blocked = sec_digest.post(
+        "/api/profile/digest-test", json={}, headers={"X-CSRF-Token": CSRF}
+    )
+    check("digest preview is limited to 3 per member per hour",
+          digest_statuses == [200, 200, 200] and digest_blocked.status_code == 429,
+          (digest_statuses, digest_blocked.status_code))
+
+    app_module._rate_log.clear()
+    room_creator = make_member(
+        "sec_rooms@example.com", "sec_rooms", "Sec Rooms", "vid-sec-rooms-08"
+    )
+    room_create_statuses = [
+        room_creator.post(
+            "/rooms",
+            data={"csrf_token": CSRF, "name": f"Security Room {index}",
+                  "description": "Limit test room."},
+        ).status_code
+        for index in range(10)
+    ]
+    room_create_blocked = room_creator.post(
+        "/rooms",
+        data={"csrf_token": CSRF, "name": "Security Room Blocked"},
+    )
+    own_rooms = rows(
+        "select count(*) n from family_rooms where owner_key = ?",
+        ("vid-sec-rooms-08",),
+    )[0]["n"]
+    check("family room creation is limited to 10 per 15 minutes",
+          room_create_statuses == [302] * 10
+          and room_create_blocked.status_code == 429 and own_rooms == 10,
+          (room_create_statuses, room_create_blocked.status_code, own_rooms))
+    invite_code = rows(
+        "select invite_code from family_rooms where owner_key = ? limit 1",
+        ("vid-sec-rooms-08",),
+    )[0]["invite_code"]
+    app_module._rate_log.clear()
+    room_joiner = make_member(
+        "sec_joiner@example.com", "sec_joiner", "Sec Joiner", "vid-sec-joiner-09"
+    )
+    join_attempts = [
+        room_joiner.post(
+            "/rooms/join",
+            data={"csrf_token": CSRF, "code": f"ZZZZ{index}Z"},
+        ).status_code
+        for index in range(10)
+    ]
+    join_blocked = room_joiner.post(
+        "/rooms/join",
+        data={"csrf_token": CSRF, "code": invite_code},
+    )
+    joined = rows(
+        "select 1 from family_room_members m join family_rooms r on r.id = m.room_id"
+        " where r.invite_code = ? and m.visitor_id = ?",
+        (invite_code, "vid-sec-joiner-09"),
+    )
+    check("family room invite attempts are limited to 10 per 15 minutes",
+          join_attempts == [302] * 10 and join_blocked.status_code == 429
+          and not joined,
+          (join_attempts, join_blocked.status_code, joined))
+
+    app_module._rate_log.clear()
+    original_images_enabled = app_module._images_enabled
+    original_process = app_module._process_upload_image
+    original_upload = app_module._storage_upload
+    original_delete = app_module._storage_delete
+    try:
+        app_module._images_enabled = lambda: True
+        app_module._process_upload_image = lambda raw, edge: b"webp"
+        app_module._storage_upload = lambda path, payload: True
+        app_module._storage_delete = lambda path: None
+        avatar_statuses = [
+            member.post(
+                "/api/profile/photo",
+                data={"csrf_token": CSRF,
+                      "avatar_image": (BytesIO(b"fake-image"), f"pic{index}.jpg")},
+                headers={"X-CSRF-Token": CSRF},
+                content_type="multipart/form-data",
+            ).status_code
+            for index in range(app_module.IMAGE_UPLOAD_LIMIT)
+        ]
+        avatar_blocked = member.post(
+            "/api/profile/photo",
+            data={"csrf_token": CSRF,
+                  "avatar_image": (BytesIO(b"fake-image"), "overflow.jpg")},
+            headers={"X-CSRF-Token": CSRF},
+            content_type="multipart/form-data",
+        )
+        profile_avatar_blocked = member.post(
+            "/profile",
+            data={"csrf_token": CSRF, "display_name": "Wave One",
+                  "handle": "wave_one",
+                  "avatar_image": (BytesIO(b"fake-image"), "overflow.jpg")},
+            headers={"X-CSRF-Token": CSRF},
+            content_type="multipart/form-data",
+        )
+        check("profile photo uploads share a 12-per-hour limit on both endpoints",
+              avatar_statuses == [200] * app_module.IMAGE_UPLOAD_LIMIT
+              and avatar_blocked.status_code == 429
+              and profile_avatar_blocked.status_code == 429,
+              (avatar_statuses, avatar_blocked.status_code,
+               profile_avatar_blocked.status_code))
+    finally:
+        app_module._images_enabled = original_images_enabled
+        app_module._process_upload_image = original_process
+        app_module._storage_upload = original_upload
+        app_module._storage_delete = original_delete
+
+    app_module._rate_log.clear()
+    from pypdf import PdfWriter
+    over_writer = PdfWriter()
+    for _ in range(app_module.PDF_PAGE_LIMIT + 1):
+        over_writer.add_blank_page(width=200, height=200)
+    over_buffer = BytesIO()
+    over_writer.write(over_buffer)
+    over_pdf = member.post(
+        "/api/extract-story-doc",
+        data={"csrf_token": CSRF,
+              "document": (BytesIO(over_buffer.getvalue()), "too-many-pages.pdf")},
+        headers={"X-CSRF-Token": CSRF},
+        content_type="multipart/form-data",
+    )
+    over_json = over_pdf.get_json() or {}
+    check("a PDF over the 50-page cap gets a clean 400 error",
+          over_pdf.status_code == 400
+          and str(app_module.PDF_PAGE_LIMIT) in over_json.get("error", "")
+          and "split" in over_json.get("error", "").lower(),
+          (over_pdf.status_code, over_json))
+    small_writer = PdfWriter()
+    small_writer.add_blank_page(width=200, height=200)
+    small_buffer = BytesIO()
+    small_writer.write(small_buffer)
+    small_pdf = member.post(
+        "/api/extract-story-doc",
+        data={"csrf_token": CSRF,
+              "document": (BytesIO(small_buffer.getvalue()), "small.pdf")},
+        headers={"X-CSRF-Token": CSRF},
+        content_type="multipart/form-data",
+    )
+    small_json = small_pdf.get_json() or {}
+    check("a small PDF still extracts under the page cap",
+          small_pdf.status_code == 200 and small_json.get("ok") is True
+          and small_json.get("page_count") == 1,
+          (small_pdf.status_code, small_json))
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0

@@ -40,6 +40,7 @@ import re
 import secrets
 import smtplib
 import sqlite3
+import ssl
 import threading
 import time
 import unicodedata
@@ -519,11 +520,48 @@ def _env_flag(name, default=False):
 
 
 # Debug mode is OFF unless FLASK_DEBUG is set — never enable it in production.
-FLASK_DEBUG = _env_flag("FLASK_DEBUG", False)
+IS_RENDER = (os.environ.get("RENDER") or "").strip().lower() == "true"
+FLASK_DEBUG_REQUESTED = _env_flag("FLASK_DEBUG", False)
+# Render serves the public site over HTTPS; debug mode is refused there.
+FLASK_DEBUG = FLASK_DEBUG_REQUESTED and not IS_RENDER
 PRODUCTION_BASE_URL = "https://satisar-archives.onrender.com"
 PRODUCTION_SITEMAP_URL = f"{PRODUCTION_BASE_URL}/sitemap.xml"
 _base_url_warned = False
 _base_url_scheme_warned = False
+
+
+def _url_hostname(value):
+    """Lower-case hostname from a URL or bare host, or '' on bad input."""
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    try:
+        parsed = urllib.parse.urlsplit(raw if "://" in raw else "//" + raw)
+    except ValueError:
+        return ""
+    return (parsed.hostname or "").strip().lower()
+
+
+def _trusted_hosts():
+    """Hostnames the app answers to in production (BASE_URL + Render hosts)."""
+    hosts = []
+    for name in ("BASE_URL", "SITE_URL"):
+        host = _url_hostname(os.environ.get(name))
+        if host:
+            hosts.append(host)
+    if IS_RENDER:
+        for name in ("RENDER_EXTERNAL_HOSTNAME", "RENDER_EXTERNAL_URL"):
+            host = _url_hostname(os.environ.get(name))
+            if host:
+                hosts.append(host)
+        production_host = _url_hostname(PRODUCTION_BASE_URL)
+        if production_host:
+            hosts.append(production_host)
+    unique = []
+    for host in hosts:
+        if host and host not in unique:
+            unique.append(host)
+    return unique
 
 
 def _base_url():
@@ -536,12 +574,26 @@ def _base_url():
     global _base_url_warned, _base_url_scheme_warned
     configured = (os.environ.get("BASE_URL") or os.environ.get("SITE_URL") or "").strip().rstrip("/")
     if configured:
-        if not FLASK_DEBUG and not configured.startswith("https://") and not _base_url_scheme_warned:
+        if (not FLASK_DEBUG and not IS_RENDER
+                and not configured.startswith("https://")
+                and not _base_url_scheme_warned):
             _base_url_scheme_warned = True
             app.logger.warning(
-                "BASE_URL is set to %s without HTTPS; secure cookies stay off.", configured
+                "BASE_URL is set to %s without HTTPS; set BASE_URL to its https:// address.",
+                configured,
             )
         return configured
+    if IS_RENDER:
+        # Render knows its public host. Never take a canonical host from the
+        # request (or an X-Forwarded-Host header) on Render.
+        render_url = (os.environ.get("RENDER_EXTERNAL_URL") or "").strip().rstrip("/")
+        if render_url:
+            scheme, sep, rest = render_url.partition("://")
+            return render_url if sep and scheme == "https" else "https://" + (rest if sep else render_url)
+        render_host = _url_hostname(os.environ.get("RENDER_EXTERNAL_HOSTNAME") or "")
+        if render_host:
+            return f"https://{render_host}"
+        return PRODUCTION_BASE_URL
     if has_request_context():
         try:
             root = (request.url_root or "").strip().rstrip("/")
@@ -549,8 +601,10 @@ def _base_url():
             root = ""
         if root:
             host = (urllib.parse.urlsplit(root).hostname or "").lower()
+            allowed_hosts = set(_trusted_hosts())
             if (host and host not in ("localhost", "127.0.0.1", "::1")
-                    and root.startswith("https://")):
+                    and root.startswith("https://")
+                    and (not allowed_hosts or host in allowed_hosts)):
                 return root
     if not FLASK_DEBUG and not _base_url_warned:
         _base_url_warned = True
@@ -872,7 +926,12 @@ def _rajatarangini_faq_jsonld(tale):
 
 
 def _cookie_secure():
-    """Mark cookies Secure whenever the request or BASE_URL is HTTPS."""
+    """Mark cookies Secure whenever the request or BASE_URL is HTTPS.
+
+    On Render every cookie is always Secure, even if a probe arrives over HTTP.
+    """
+    if IS_RENDER:
+        return True
     try:
         if request.is_secure:
             return True
@@ -965,7 +1024,7 @@ def _configure_logging():
 
 def _configure_app():
     """Apply the small set of production settings the app actually relies on."""
-    if os.environ.get("RENDER", "").strip().lower() == "true":
+    if IS_RENDER:
         required = ("DATABASE_URL", "APP_SECRET_KEY", "ADMIN_KEY")
         missing = [name for name in required if not (os.environ.get(name) or "").strip()]
         if missing:
@@ -973,8 +1032,13 @@ def _configure_app():
                 "Persistent Supabase storage on Render requires these private settings: "
                 + ", ".join(missing)
             )
+        if FLASK_DEBUG_REQUESTED:
+            app.logger.warning(
+                "FLASK_DEBUG is refused when RENDER=true; debug mode stays off."
+            )
     app.secret_key = _app_secret()
-    https = _base_url().startswith("https://")
+    https = IS_RENDER or _base_url().startswith("https://")
+    trusted_hosts = [] if FLASK_DEBUG else _trusted_hosts()
     app.config.update(
         # Reject absurd request bodies (the contribute form is the biggest).
         MAX_CONTENT_LENGTH=MAX_CONTENT_LENGTH_BYTES,
@@ -988,6 +1052,8 @@ def _configure_app():
         PREFERRED_URL_SCHEME="https" if https else "http",
         JSON_SORT_KEYS=False,
     )
+    if trusted_hosts:
+        app.config["TRUSTED_HOSTS"] = trusted_hosts
 
 
 def _configure_logging_and_app():
@@ -997,7 +1063,7 @@ def _configure_logging_and_app():
 
 _configure_logging_and_app()
 
-if _env_flag("TRUST_PROXY", False) or os.environ.get("RENDER", "").strip().lower() == "true":
+if _env_flag("TRUST_PROXY", False) or IS_RENDER:
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 
@@ -3142,13 +3208,21 @@ def _gate_admin():
     if _is_admin():
         return None
     return render_template(
-        "admin_gate.html", active_path="", wanted_path=request.path, key_error=False
+        "admin_gate.html", active_path="", wanted_path=request.path,
+        key_error=False, rate_limited=False,
     ), 401
 
 
 @app.post(ADMIN_LOGIN_PATH)
 def admin_login():
     """Exchange the keeper key (posted, never in the URL) for a session token."""
+    if _rate_limited(f"admin-login:{_client_ip()}", 10, 15 * 60):
+        response = make_response(render_template(
+            "admin_gate.html", active_path="", wanted_path="/review",
+            key_error=False, rate_limited=True,
+        ), 429)
+        response.headers["Retry-After"] = "900"
+        return response
     supplied = (request.form.get("key") or "").strip()
     wanted = request.form.get("next") or "/review"
     if (
@@ -3159,7 +3233,8 @@ def admin_login():
     if supplied and secrets.compare_digest(supplied, _admin_key()):
         return _set_admin_session_cookie(redirect(wanted), _create_admin_session())
     return render_template(
-        "admin_gate.html", active_path="", wanted_path=wanted, key_error=True
+        "admin_gate.html", active_path="", wanted_path=wanted,
+        key_error=True, rate_limited=False,
     ), 401
 
 
@@ -5354,17 +5429,48 @@ def profile_delete():
         # Every table that keys off this profile. Each statement names a table
         # in the schema, so a failure here is a real error and gets logged
         # instead of quietly orphaning the member's data.
+        handle_key = (profile["handle"] or "").strip().lower()
         cleanups = (
             ("device bindings", "delete from device_bindings where profile_visitor_id = ? or visitor_id = ?", (owner_id, visitor)),
             ("personal dates", "delete from personal_dates where visitor_id = ?", (owner_id,)),
             ("follows", "delete from follows where follower_key = ? or followee_key = ?", (owner_id, owner_id)),
             ("saved stories", "delete from story_favorites where profile_visitor_id = ?", (owner_id,)),
+            ("notifications", "delete from notifications where recipient_key = ? or actor_key = ?", (owner_id, owner_id)),
+            ("story likes", "delete from story_likes where profile_visitor_id = ?", (owner_id,)),
+            ("story reflections", "delete from story_comments where profile_visitor_id = ?", (owner_id,)),
+            ("story reactions", "delete from reactions where visitor_id = ?", (owner_id,)),
+            ("story views", "delete from story_views where visitor_id = ?", (owner_id,)),
+            ("story comments", "delete from comments where visitor_id = ?", (owner_id,)),
+            ("community post likes", "delete from post_likes where post_id in (select id from community_posts where visitor_id = ?)", (owner_id,)),
+            ("community comment likes", "delete from post_comment_likes where comment_id in (select id from post_comments where post_id in (select id from community_posts where visitor_id = ?))", (owner_id,)),
+            ("community post comments", "delete from post_comments where post_id in (select id from community_posts where visitor_id = ?)", (owner_id,)),
+            ("community posts", "delete from community_posts where visitor_id = ?", (owner_id,)),
+            ("post likes", "delete from post_likes where visitor_id = ?", (owner_id,)),
+            ("post comment likes", "delete from post_comment_likes where visitor_id = ? or comment_id in (select id from post_comments where visitor_id = ?)", (owner_id, owner_id)),
+            ("post comments", "delete from post_comments where visitor_id = ?", (owner_id,)),
+            ("family room memberships", "delete from family_room_members where visitor_id = ?", (owner_id,)),
         )
+        if email_key:
+            cleanups += (
+                ("subscribers", "delete from subscribers where lower(email) = ?", (email_key,)),
+                ("email outbox", "delete from email_outbox where lower(to_email) = ?", (email_key,)),
+            )
         for label, sql, params in cleanups:
             try:
                 conn.execute(sql, params)
             except Exception as exc:
                 app.logger.error("Profile delete: could not clear %s: %s", label, exc)
+        if handle_key:
+            # Approved stories stay in the archive, but the link back to the
+            # deleted profile is removed so the old handle is not advertised.
+            try:
+                conn.execute(
+                    "update published_stories set author_handle = null"
+                    " where lower(author_handle) = ?",
+                    (handle_key,),
+                )
+            except Exception as exc:
+                app.logger.error("Profile delete: could not unlink published stories: %s", exc)
         if email_key:
             # Leave no live sign-in or registration code pointing at a
             # profile that no longer exists.
@@ -5592,6 +5698,10 @@ def profile_page():
             if avatar_upload is not None and avatar_upload.filename:
                 if not _images_enabled():
                     return _render(error="Profile photos are not switched on yet."), 503
+                if _rate_limited(f"image-upload:{owner_id}", IMAGE_UPLOAD_LIMIT, 3600):
+                    return _render(
+                        error="You have uploaded several photos recently. Please try again in an hour."
+                    ), 429
                 raw_avatar = avatar_upload.read(IMAGE_MAX_BYTES + 1)
                 try:
                     avatar_payload = _process_upload_image(raw_avatar, PROFILE_AVATAR_EDGE)
@@ -5851,6 +5961,11 @@ def profile_photo_save():
                     "ok": False,
                     "error": "Profile photos are not switched on yet.",
                 }), 503
+            if _rate_limited(f"image-upload:{owner_id}", IMAGE_UPLOAD_LIMIT, 3600):
+                return jsonify({
+                    "ok": False,
+                    "error": "You have uploaded several photos recently. Please try again in an hour.",
+                }), 429
             raw_avatar = upload.read(IMAGE_MAX_BYTES + 1)
             try:
                 avatar_payload = _process_upload_image(raw_avatar, PROFILE_AVATAR_EDGE)
@@ -7045,9 +7160,19 @@ def community_post_delete(post_id):
         if profile is None:
             return redirect(url_for("profile_page"))
         owner = _profile_owner_id(conn, visitor)
-        conn.execute(
+        post = conn.execute(
+            "select visitor_id from community_posts where id = ?", (post_id,)
+        ).fetchone()
+        if post is None:
+            abort(404)
+        if post["visitor_id"] != owner:
+            abort(403)
+        deleted_post = conn.execute(
             "delete from community_posts where id = ? and visitor_id = ?", (post_id, owner)
         )
+        if deleted_post.rowcount != 1:
+            conn.rollback()
+            abort(404)
         conn.execute("delete from post_likes where post_id = ?", (post_id,))
         for item in conn.execute(
             "select id from post_comments where post_id = ?", (post_id,)
@@ -7164,6 +7289,10 @@ def profile_note(handle):
             return jsonify({"error": "No such member."}), 404
         if target["visitor_id"] == viewer["visitor_id"]:
             return jsonify({"error": "That's your own page — no note needed."}), 400
+        if not target["is_public"]:
+            return jsonify({
+                "error": "This member keeps their profile private and cannot receive notes.",
+            }), 403
 
         body = " ".join((request.form.get("body") or "").split())
         if len(body) < 2:
@@ -7337,8 +7466,10 @@ def _send_email(to_email, subject, body_text, kind="general"):
                 message["Subject"] = subject
                 message.set_content(body_text)
                 if config["secure"] == "ssl":
+                    tls_context = ssl.create_default_context()
                     with smtplib.SMTP_SSL(
-                        config["host"], config["port"], timeout=SMTP_TIMEOUT_SECONDS
+                        config["host"], config["port"], timeout=SMTP_TIMEOUT_SECONDS,
+                        context=tls_context,
                     ) as server:
                         server.ehlo()
                         if config["user"]:
@@ -7350,7 +7481,7 @@ def _send_email(to_email, subject, body_text, kind="general"):
                     ) as server:
                         server.ehlo()
                         if config["secure"] != "none":
-                            server.starttls()
+                            server.starttls(context=ssl.create_default_context())
                             server.ehlo()
                         if config["user"]:
                             server.login(config["user"], config["password"])
@@ -8110,6 +8241,10 @@ def profile_digest_test():
         profile = _get_profile(conn, visitor)
         if profile is None:
             return jsonify({"error": "Create your profile first."}), 403
+        if _rate_limited(f"digest-test:{profile['visitor_id']}", 3, 3600):
+            return jsonify({
+                "error": "You have sent several previews recently. Please try again in an hour.",
+            }), 429
         if not profile["email"]:
             return jsonify({"error": "Add your email above first — the preview is sent to it."}), 400
         due, soon = _digest_items_for(profile["visitor_id"])
@@ -9150,6 +9285,7 @@ SUBSCRIBE_RATE_LIMIT = _int_env("SUBSCRIBE_RATE_LIMIT", 10)
 # written to disk or Supabase Storage: they go straight to the archive desk's
 # Apps Script webhook, untouched, and only its reference URL is kept.
 DOCUMENT_MAX_BYTES = 25 * 1024 * 1024
+PDF_PAGE_LIMIT = _int_env("PDF_PAGE_LIMIT", 50)
 DOCUMENT_RATE_LIMIT = _int_env("DOCUMENT_RATE_LIMIT", 20)
 DOCUMENT_MIME_TYPES = {
     ".pdf": "application/pdf",
@@ -9217,7 +9353,19 @@ def _extract_document(raw, extension):
             from pypdf import PdfReader
 
             reader = PdfReader(io.BytesIO(raw))
-            pages = []
+            page_count = len(reader.pages)
+        except Exception as exc:
+            app.logger.info("PDF text extraction failed: %s", exc)
+            raise ValueError(
+                "This PDF could not be read. It may be password-protected or damaged."
+            )
+        if page_count > PDF_PAGE_LIMIT:
+            raise ValueError(
+                f"This PDF has {page_count} pages; the limit is {PDF_PAGE_LIMIT}. "
+                "Please split it and upload a smaller part."
+            )
+        pages = []
+        try:
             for page in reader.pages:
                 try:
                     pages.append(page.extract_text() or "")
@@ -9228,7 +9376,6 @@ def _extract_document(raw, extension):
             raise ValueError(
                 "This PDF could not be read. It may be password-protected or damaged."
             )
-        page_count = len(reader.pages)
         text = _clean_document_text("\n\n".join(pages))
         compact = re.sub(r"\s+", "", text)
         # A scan carries almost no selectable text. The threshold stays low so a
@@ -12233,14 +12380,20 @@ ROOM_NAME_MAX = 60
 ROOM_DESCRIPTION_MAX = 300
 ROOM_STORY_MAX = 12000
 ROOM_INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+ROOM_CREATE_RATE_LIMIT = _int_env("ROOM_CREATE_RATE_LIMIT", 10)
+ROOM_JOIN_RATE_LIMIT = _int_env("ROOM_JOIN_RATE_LIMIT", 10)
+ROOM_RATE_WINDOW_MIN = _int_env("ROOM_RATE_WINDOW_MIN", 15)
 
 
 def _room_invite_code():
     return "".join(secrets.choice(ROOM_INVITE_ALPHABET) for _ in range(6))
 
 
-def _room_error(message):
-    return redirect("/rooms?error=" + urllib.parse.quote(message))
+def _room_error(message, status=302):
+    response = redirect("/rooms?error=" + urllib.parse.quote(message))
+    if status != 302:
+        response.status_code = status
+    return response
 
 
 def _my_rooms(conn, visitor_id):
@@ -12289,6 +12442,14 @@ def room_create():
         profile = _get_profile(conn, _visitor_id())
         if profile is None:
             return _room_error("Create a profile before opening a family room.")
+        if _rate_limited(
+            f"room-create:{profile['visitor_id']}",
+            ROOM_CREATE_RATE_LIMIT, ROOM_RATE_WINDOW_MIN * 60,
+        ):
+            return _room_error(
+                "Too many new rooms in a short time. Please wait a few minutes and try again.",
+                429,
+            )
         name = " ".join((request.form.get("name") or "").split())[:ROOM_NAME_MAX]
         if len(name) < 2:
             return _room_error("Give the room a name your family will recognise.")
@@ -12324,6 +12485,14 @@ def room_join():
         profile = _get_profile(conn, _visitor_id())
         if profile is None:
             return _room_error("Create a profile before joining a family room.")
+        if _rate_limited(
+            f"room-join:{profile['visitor_id']}",
+            ROOM_JOIN_RATE_LIMIT, ROOM_RATE_WINDOW_MIN * 60,
+        ):
+            return _room_error(
+                "Too many invite attempts in a short time. Please wait a few minutes and try again.",
+                429,
+            )
         room = conn.execute(
             "select * from family_rooms where invite_code = ?", (code,)
         ).fetchone()

@@ -24,6 +24,9 @@
           {% if key_error %}
           <p class="form-status" role="alert">That key didn't match. Check the key and try again.</p>
           {% endif %}
+          {% if rate_limited %}
+          <p class="form-status" role="alert">Too many sign-in attempts. Please wait a few minutes and try again.</p>
+          {% endif %}
         </form>
       </section>
     </div>

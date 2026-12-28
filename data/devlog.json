@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-28-security-hardening-high-medium",
+    "date": "2026-12-28",
+    "title": "Hardening post deletion, SMTP TLS, rate limits and Render config",
+    "category": "Infrastructure",
+    "tier": "moderate",
+    "trigger": "A security audit found a community post cascade that could be triggered without owning the post, SMTP connections without explicit TLS verification, missing rate limits on admin login, photo uploads, digest previews and family rooms, conditional Secure cookies and no trusted-host enforcement on Render, an uncapped PDF extractor, a Caddy request limit below the app limit, and account deletion that left several account-tied rows behind.",
+    "fix": "Verified post ownership before any cascade delete; passed ssl.create_default_context() to SMTP_SSL and starttls; added per-IP admin login limits, a shared 12/hour profile-photo limit, 3/hour digest previews and 10/15-minute family room create and join limits; refused FLASK_DEBUG on Render, forced Secure cookies, derived TRUSTED_HOSTS from BASE_URL and Render host variables, stopped using request hosts for Render canonical URLs, capped PDFs at 50 pages and raised the Caddy request limit to 32MB; expanded account deletion cleanup, unlinked published stories from deleted profiles, updated the profile deletion copy, and added 16 regression checks (2488 total).",
+    "plain_trigger": "The audit found ways to touch another member's post data, weaker email transport checks, too few limits on sensitive actions, unsafe production flags, no PDF page cap, and leftover personal rows after account deletion.",
+    "plain_fix": "Locked post deletion to its owner, verified email TLS certificates, added limits to login, photos, previews and rooms, tightened Render production settings, capped PDFs and fixed Caddy's size limit, and cleaned up more account data while keeping approved stories online without the old profile link.",
+    "commits": []
+  },
+  {
     "id": "2026-12-28-ga4-tag-csp-compliance",
     "date": "2026-12-28",
     "title": "Adding Google Analytics tracking with a CSP-safe external tag script",

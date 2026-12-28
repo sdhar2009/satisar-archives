@@ -387,13 +387,13 @@
           <section class="account-actions-card account-strip" aria-label="Account and session" id="account-data">
             <div class="account-actions-copy">
               <p class="eyebrow">Account &amp; Data</p>
-              <p class="account-actions-note">Signing out releases this browser while preserving your account. Deletion permanently erases your profile, dates, and all stored data.</p>
+              <p class="account-actions-note">Signing out releases this browser while preserving your account. Deletion permanently erases your profile, dates, posts, notes, room memberships and account data. Stories already approved and published in the archive stay online, with your profile link removed.</p>
             </div>
             <div class="account-actions-buttons">
               <button class="button button-soft" type="button" data-signout>Sign out</button>
               <form method="post" action="/profile/delete" class="danger-form"
                     data-delete-form
-                    data-confirm="Permanently delete your profile? Your handle, personal dates, and all account data will be completely erased. This cannot be undone.">
+                    data-confirm="Permanently delete your profile? Your handle, personal dates, posts, notes and account data will be erased. Approved archive stories stay online without your profile link. This cannot be undone.">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <button type="submit" class="button button-danger" data-busy-label="Deleting…">Delete profile permanently</button>
               </form>

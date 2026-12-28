@@ -27,7 +27,7 @@ satisar.example.org {
 	# Match the app's own request-size limit, so oversized uploads get a clean
 	# answer from the proxy instead of travelling to the app first.
 	request_body {
-		max_size 1MB
+		max_size 32MB
 	}
 
 	reverse_proxy 127.0.0.1:5000 {
