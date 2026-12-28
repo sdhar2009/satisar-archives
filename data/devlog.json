@@ -1,5 +1,17 @@
 [
   {
+    "id": "2026-12-28-two-tier-member-moderation",
+    "date": "2026-12-28",
+    "title": "Shipping two-tier member moderation with temporary mutes and permanent flags",
+    "category": "Backend",
+    "tier": "moderate",
+    "trigger": "The moderation policy described two enforcement tiers in docs/WORKFLOW.md, but the code had no account-level mute or flag state and interactive routes accepted writes from every active profile.",
+    "fix": "Added idempotent SQLite and Postgres profile columns for muted_until, is_flagged, flagged_at and moderation_reason; added a shared _member_moderation_state helper with permanent-flag precedence; enforced 403 responses on community posts, replies, likes, story reflections, story likes, legacy story comments, private notes and family room writes while keeping reading, sign-out and self-deletion open; added code-gated CSRF-protected keeper mute (24h, 72h, 7d), clear-mute and confirmed permanent-flag controls with badges in /review and no unflag route; updated docs/WORKFLOW.md, README, the devlog and added 44 regression checks (2532 total) for muted, flagged and admin-guard behavior.",
+    "plain_trigger": "The written moderation policy promised temporary mutes and permanent flags, but the site had no way to apply either state or stop restricted members from posting, replying, sending notes or using family rooms.",
+    "plain_fix": "Added live account moderation: a keeper can mute a member for a set time or permanently flag an account, restricted members receive clear 403 messages on writes, permanent flags cannot be undone, and reading, sign-out and account deletion remain available.",
+    "commits": []
+  },
+  {
     "id": "2026-12-28-security-hardening-high-medium",
     "date": "2026-12-28",
     "title": "Hardening post deletion, SMTP TLS, rate limits and Render config",

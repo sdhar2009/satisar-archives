@@ -4460,7 +4460,7 @@ def main():
     check("/devlog sends X-Robots-Tag noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag") == "noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag"))
-    check("/devlog holds all 82 verified milestones", len(app_module.DEVLOG_ENTRIES) == 82,
+    check("/devlog holds all 83 verified milestones", len(app_module.DEVLOG_ENTRIES) == 83,
           len(app_module.DEVLOG_ENTRIES))
     required_devlog_keys = {
         "id", "date", "title", "category", "tier", "trigger", "fix",
@@ -4471,7 +4471,7 @@ def main():
     devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
     devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
     check("/devlog entries have the exact schema, unique slugs and valid categories",
-          len(set(devlog_ids)) == 82
+          len(set(devlog_ids)) == 83
           and all(re.fullmatch(r"[a-z0-9-]+", entry_id) for entry_id in devlog_ids)
           and all(set(entry) == required_devlog_keys for entry in app_module.DEVLOG_ENTRIES)
           and all(entry["category"] in valid_devlog_categories
@@ -5951,6 +5951,466 @@ def main():
           small_pdf.status_code == 200 and small_json.get("ok") is True
           and small_json.get("page_count") == 1,
           (small_pdf.status_code, small_json))
+
+    print("\n32. Two-tier moderation: mute, permanent flag, admin guards")
+    app_module._rate_log.clear()
+
+    def mod_sql(statement, params=()):
+        mod_conn = app_module._connect_community()
+        try:
+            mod_conn.execute(statement, params)
+            mod_conn.commit()
+        finally:
+            mod_conn.close()
+
+    mod_sql(
+        "insert or ignore into published_stories"
+        " (slug, title, category, excerpt, body, is_starter)"
+        " values (?,?,?,?,?,0)",
+        ("mod-story", "Moderation test story", "Test", "A moderation test story.",
+         "A short published story used for moderation checks."),
+    )
+    mod_target = make_member(
+        "mod_target@example.com", "mod_target", "Mod Target", "vid-mod-target-01"
+    )
+    mod_muted = make_member(
+        "mod_muted@example.com", "mod_muted", "Mod Muted", "vid-mod-muted-01"
+    )
+    mod_flagged = make_member(
+        "mod_flagged@example.com", "mod_flagged", "Mod Flagged", "vid-mod-flagged-01"
+    )
+    MOD_TARGET_ID = "vid-mod-target-01"
+    MOD_MUTED_ID = "vid-mod-muted-01"
+    MOD_FLAGGED_ID = "vid-mod-flagged-01"
+
+    mod_target.post(
+        "/community/post",
+        data={"csrf_token": CSRF, "body": "Moderation target post for replies"},
+    )
+    target_post_id = rows(
+        "select id from community_posts where visitor_id = ? order by created_at desc limit 1",
+        (MOD_TARGET_ID,),
+    )[0]["id"]
+    mod_target.post(
+        f"/community/{target_post_id}/comment",
+        data={"csrf_token": CSRF, "body": "Moderation target reply for likes"},
+    )
+    target_comment_id = rows(
+        "select id from post_comments where post_id = ? and visitor_id = ?"
+        " order by created_at desc limit 1",
+        (target_post_id, MOD_TARGET_ID),
+    )[0]["id"]
+
+    mod_muted.post(
+        "/rooms",
+        data={"csrf_token": CSRF, "name": "Moderation test room",
+              "description": "Membership exists before the mute is applied."},
+    )
+    muted_room = rows(
+        "select id, invite_code from family_rooms where owner_key = ?"
+        " order by created_at desc limit 1",
+        (MOD_MUTED_ID,),
+    )[0]
+    muted_room_id = muted_room["id"]
+    mod_muted.post(
+        f"/rooms/{muted_room_id}/stories",
+        data={"csrf_token": CSRF, "title": "A room memory",
+              "body": "This room memory is long enough to be sent to the archive desk.",
+              "publication_permission": "1"},
+    )
+    muted_story_id = rows(
+        "select id from family_room_stories where room_id = ? order by created_at desc limit 1",
+        (muted_room_id,),
+    )[0]["id"]
+
+    mod_anon = app_module.app.test_client()
+    mod_anon.set_cookie("satisar_csrf", CSRF)
+    anon_mute = mod_anon.post(
+        f"/review/profiles/{MOD_MUTED_ID}/mute",
+        data={"csrf_token": CSRF, "duration": "24h"},
+    )
+    check("moderation admin routes require keeper authentication (_gate_admin)",
+          anon_mute.status_code == 401, anon_mute.status_code)
+
+    missing_csrf = keeper.post(
+        f"/review/profiles/{MOD_MUTED_ID}/mute", data={"duration": "24h"}
+    )
+    wrong_csrf = keeper.post(
+        f"/review/profiles/{MOD_MUTED_ID}/mute",
+        data={"csrf_token": "not-the-real-token", "duration": "24h"},
+    )
+    check("moderation admin routes require a valid CSRF token",
+          missing_csrf.status_code == 400 and wrong_csrf.status_code == 400,
+          (missing_csrf.status_code, wrong_csrf.status_code))
+
+    invalid_duration = keeper.post(
+        f"/review/profiles/{MOD_MUTED_ID}/mute",
+        data={"csrf_token": CSRF, "duration": "30d"},
+    )
+    before_mute = rows(
+        "select muted_until, is_flagged from profiles where visitor_id = ?",
+        (MOD_MUTED_ID,),
+    )[0]
+    check("moderation rejects an unknown mute duration without changing the account",
+          invalid_duration.status_code == 400
+          and before_mute["muted_until"] is None and before_mute["is_flagged"] == 0,
+          (invalid_duration.status_code, before_mute))
+
+    check("the mute duration options are 24h, 72h and 7d",
+          set(app_module.MODERATION_MUTE_DURATIONS) == {"24h", "72h", "7d"},
+          list(app_module.MODERATION_MUTE_DURATIONS))
+
+    mute_resp = keeper.post(
+        f"/review/profiles/{MOD_MUTED_ID}/mute",
+        data={"csrf_token": CSRF, "duration": "24h", "reason": "First offense test"},
+    )
+    muted_row = rows("select * from profiles where visitor_id = ?", (MOD_MUTED_ID,))[0]
+    check("keeper mutes a member for 24h with a reason",
+          mute_resp.status_code in (302, 303) and muted_row["muted_until"] is not None
+          and muted_row["is_flagged"] == 0
+          and muted_row["moderation_reason"] == "First offense test",
+          (mute_resp.status_code, dict(muted_row)))
+    check("_member_moderation_state reports MUTED",
+          app_module._member_moderation_state(muted_row) == "MUTED",
+          app_module._member_moderation_state(muted_row))
+
+    muted_review_html = keeper.get("/review").get_data(as_text=True)
+    check("the review desk shows a MUTED until badge and its reason",
+          "MUTED until" in muted_review_html
+          and "chip-muted" in muted_review_html
+          and "First offense test" in muted_review_html)
+
+    muted_post = mod_muted.post(
+        "/community/post",
+        data={"csrf_token": CSRF, "body": "Muted member must not post this"},
+    )
+    muted_post_body = muted_post.get_data(as_text=True)
+    check("a muted member gets 403 when posting",
+          muted_post.status_code == 403 and "temporarily muted" in muted_post_body,
+          (muted_post.status_code, muted_post_body[:160]))
+    check("the muted message includes an IST expiry time",
+          "temporarily muted until" in muted_post_body and "IST" in muted_post_body)
+
+    def check_moderation_blocked(response, needle, label, expect_json=False):
+        if expect_json:
+            data = response.get_json(silent=True) or {}
+            ok = response.status_code == 403 and needle in (data.get("error") or "")
+            detail = (response.status_code, data)
+        else:
+            body = response.get_data(as_text=True)
+            ok = response.status_code == 403 and needle in body
+            detail = (response.status_code, body[:160])
+        check(label, ok, detail)
+
+    muted_reply = mod_muted.post(
+        f"/community/{target_post_id}/comment",
+        data={"csrf_token": CSRF, "body": "Muted member must not reply"},
+    )
+    check_moderation_blocked(
+        muted_reply, "temporarily muted", "a muted member gets 403 when replying"
+    )
+    muted_post_like = mod_muted.post(
+        f"/community/{target_post_id}/like",
+        json={},
+        headers={"X-CSRF-Token": CSRF, "X-Requested-With": "fetch"},
+    )
+    check_moderation_blocked(
+        muted_post_like, "temporarily muted", "a muted member gets 403 when liking a post",
+        expect_json=True,
+    )
+    muted_comment_like = mod_muted.post(
+        f"/community/comment/{target_comment_id}/like",
+        json={},
+        headers={"X-CSRF-Token": CSRF, "X-Requested-With": "fetch"},
+    )
+    check_moderation_blocked(
+        muted_comment_like, "temporarily muted", "a muted member gets 403 when liking a reply",
+        expect_json=True,
+    )
+    folktale_slug = app_module.FOLKTALES[0]["slug"]
+    muted_reflection = mod_muted.post(
+        f"/api/story-comments/folktale/{folktale_slug}",
+        json={"body": "Muted member must not reflect"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check_moderation_blocked(
+        muted_reflection, "temporarily muted",
+        "a muted member gets 403 when commenting on a story", expect_json=True,
+    )
+    muted_story_like = mod_muted.post(
+        f"/api/story-likes/folktale/{folktale_slug}",
+        json={"liked": True},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check_moderation_blocked(
+        muted_story_like, "temporarily muted", "a muted member gets 403 when liking a story",
+        expect_json=True,
+    )
+    muted_legacy_comment = mod_muted.post(
+        "/api/stories/mod-story/comments",
+        json={"authorName": "Mod Muted", "body": "Muted legacy comment"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check_moderation_blocked(
+        muted_legacy_comment, "temporarily muted",
+        "a signed-in muted member gets 403 on the legacy story comment route",
+        expect_json=True,
+    )
+    muted_note = mod_muted.post(
+        "/api/profiles/mod_target/note",
+        data={"body": "Muted member must not send a note"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check_moderation_blocked(
+        muted_note, "temporarily muted", "a muted member gets 403 when sending a private note",
+        expect_json=True,
+    )
+    muted_room_create = mod_muted.post(
+        "/rooms", data={"csrf_token": CSRF, "name": "Muted blocked room"}
+    )
+    check_moderation_blocked(
+        muted_room_create, "temporarily muted", "a muted member gets 403 when creating a room"
+    )
+    muted_room_join = mod_muted.post(
+        "/rooms/join", data={"csrf_token": CSRF, "code": muted_room["invite_code"]}
+    )
+    check_moderation_blocked(
+        muted_room_join, "temporarily muted", "a muted member gets 403 when joining a room"
+    )
+    muted_room_story = mod_muted.post(
+        f"/rooms/{muted_room_id}/stories",
+        data={"csrf_token": CSRF, "title": "Muted room story",
+              "body": "A muted member must not add this memory to the room."},
+    )
+    check_moderation_blocked(
+        muted_room_story, "temporarily muted", "a muted member gets 403 when adding a room story"
+    )
+    muted_room_publish = mod_muted.post(
+        f"/rooms/{muted_room_id}/stories/{muted_story_id}/publish",
+        data={"csrf_token": CSRF},
+    )
+    check_moderation_blocked(
+        muted_room_publish, "temporarily muted",
+        "a muted member gets 403 when sending a room story to the archive desk"
+    )
+    check("a muted member can still read the archive",
+          mod_muted.get("/").status_code == 200)
+    check("blocked muted writes left no community post behind",
+          rows("select count(*) n from community_posts where body = ?",
+               ("Muted member must not post this",))[0]["n"] == 0)
+
+    clear_resp = keeper.post(
+        f"/review/profiles/{MOD_MUTED_ID}/clear-mute", data={"csrf_token": CSRF}
+    )
+    cleared_row = rows("select * from profiles where visitor_id = ?", (MOD_MUTED_ID,))[0]
+    check("keeper can clear an active mute early",
+          clear_resp.status_code in (302, 303)
+          and cleared_row["muted_until"] is None
+          and app_module._member_moderation_state(cleared_row) == "ACTIVE",
+          (clear_resp.status_code, app_module._member_moderation_state(cleared_row)))
+
+    app_module._rate_log.clear()
+    restored_post = mod_muted.post(
+        "/community/post",
+        data={"csrf_token": CSRF, "body": "Post after the early mute clear"},
+    )
+    check("clearing a mute early restores member access",
+          restored_post.status_code in (302, 303)
+          and rows("select count(*) n from community_posts where body = ?",
+                   ("Post after the early mute clear",))[0]["n"] == 1,
+          restored_post.status_code)
+
+    remute_resp = keeper.post(
+        f"/review/profiles/{MOD_MUTED_ID}/mute",
+        data={"csrf_token": CSRF, "duration": "72h", "reason": "Second check"},
+    )
+    remute_row = rows("select * from profiles where visitor_id = ?", (MOD_MUTED_ID,))[0]
+    remute_until = app_module._member_muted_until(remute_row)
+    check("keeper can mute for 72h",
+          remute_resp.status_code in (302, 303) and remute_until is not None
+          and remute_until > app_module._utcnow() + app_module.timedelta(hours=71),
+          (remute_resp.status_code, str(remute_until)))
+
+    past_stamp = (
+        app_module._utcnow() - app_module.timedelta(minutes=1)
+    ).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    mod_sql(
+        "update profiles set muted_until = ? where visitor_id = ?",
+        (past_stamp, MOD_MUTED_ID),
+    )
+    expired_row = rows("select * from profiles where visitor_id = ?", (MOD_MUTED_ID,))[0]
+    check("_member_moderation_state returns ACTIVE once muted_until is in the past",
+          app_module._member_moderation_state(expired_row) == "ACTIVE",
+          app_module._member_moderation_state(expired_row))
+
+    app_module._rate_log.clear()
+    after_post = mod_muted.post(
+        "/community/post",
+        data={"csrf_token": CSRF, "body": "Post after the mute expired"},
+    )
+    check("an expired mute automatically allows posting again",
+          after_post.status_code in (302, 303)
+          and rows("select count(*) n from community_posts where body = ?",
+                   ("Post after the mute expired",))[0]["n"] == 1,
+          after_post.status_code)
+    after_note = mod_muted.post(
+        "/api/profiles/mod_target/note",
+        data={"body": "A note after the mute expired"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check("an expired mute automatically allows private notes again",
+          after_note.status_code == 200 and (after_note.get_json(silent=True) or {}).get("ok"),
+          (after_note.status_code, after_note.get_json(silent=True)))
+    after_reflection = mod_muted.post(
+        f"/api/story-comments/folktale/{folktale_slug}",
+        json={"body": "A reflection after the mute expired"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check("an expired mute automatically allows story reflections again",
+          after_reflection.status_code == 201,
+          (after_reflection.status_code, after_reflection.get_json(silent=True)))
+    after_room_story = mod_muted.post(
+        f"/rooms/{muted_room_id}/stories",
+        data={"csrf_token": CSRF, "title": "Room memory after expiry",
+              "body": "This room memory was added after the mute expired."},
+    )
+    check("an expired mute automatically allows room stories again",
+          after_room_story.status_code in (302, 303)
+          and rows("select count(*) n from family_room_stories where room_id = ?",
+                   (muted_room_id,))[0]["n"] == 2,
+          after_room_story.status_code)
+
+    no_confirm = keeper.post(
+        f"/review/profiles/{MOD_FLAGGED_ID}/flag",
+        data={"csrf_token": CSRF, "reason": "No confirmation sent"},
+    )
+    no_confirm_row = rows("select * from profiles where visitor_id = ?", (MOD_FLAGGED_ID,))[0]
+    check("permanent flag requires explicit confirmation",
+          no_confirm.status_code == 400 and no_confirm_row["is_flagged"] == 0,
+          (no_confirm.status_code, no_confirm_row["is_flagged"]))
+
+    flag_resp = keeper.post(
+        f"/review/profiles/{MOD_FLAGGED_ID}/flag",
+        data={"csrf_token": CSRF, "confirm_flag": "1",
+              "reason": "Spam and harassment"},
+    )
+    flagged_row = rows("select * from profiles where visitor_id = ?", (MOD_FLAGGED_ID,))[0]
+    check("keeper permanently flags a member with timestamp and reason",
+          flag_resp.status_code in (302, 303) and flagged_row["is_flagged"] == 1
+          and flagged_row["flagged_at"] is not None
+          and flagged_row["muted_until"] is None
+          and flagged_row["moderation_reason"] == "Spam and harassment",
+          (flag_resp.status_code, dict(flagged_row)))
+    check("_member_moderation_state reports FLAGGED",
+          app_module._member_moderation_state(flagged_row) == "FLAGGED",
+          app_module._member_moderation_state(flagged_row))
+
+    flagged_review_html = keeper.get("/review").get_data(as_text=True)
+    check("the review desk shows a FLAGGED badge and no unflag control",
+          "FLAGGED" in flagged_review_html
+          and "chip-flagged" in flagged_review_html
+          and "unflag" not in flagged_review_html.lower())
+
+    flagged_post = mod_flagged.post(
+        "/community/post",
+        data={"csrf_token": CSRF, "body": "Flagged member must not post"},
+    )
+    check_moderation_blocked(
+        flagged_post, "permanently flagged", "a flagged member gets 403 when posting"
+    )
+    flagged_reply = mod_flagged.post(
+        f"/community/{target_post_id}/comment",
+        data={"csrf_token": CSRF, "body": "Flagged member must not reply"},
+    )
+    check_moderation_blocked(
+        flagged_reply, "permanently flagged", "a flagged member gets 403 when replying"
+    )
+    flagged_like = mod_flagged.post(
+        f"/community/{target_post_id}/like",
+        json={},
+        headers={"X-CSRF-Token": CSRF, "X-Requested-With": "fetch"},
+    )
+    check_moderation_blocked(
+        flagged_like, "permanently flagged", "a flagged member gets 403 when liking a post",
+        expect_json=True,
+    )
+    flagged_reflection = mod_flagged.post(
+        f"/api/story-comments/folktale/{folktale_slug}",
+        json={"body": "Flagged member must not reflect"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check_moderation_blocked(
+        flagged_reflection, "permanently flagged",
+        "a flagged member gets 403 when commenting on a story", expect_json=True,
+    )
+    flagged_note = mod_flagged.post(
+        "/api/profiles/mod_target/note",
+        data={"body": "Flagged member must not send a note"},
+        headers={"X-CSRF-Token": CSRF},
+    )
+    check_moderation_blocked(
+        flagged_note, "permanently flagged", "a flagged member gets 403 when sending a private note",
+        expect_json=True,
+    )
+    flagged_room = mod_flagged.post(
+        "/rooms", data={"csrf_token": CSRF, "name": "Flagged blocked room"}
+    )
+    check_moderation_blocked(
+        flagged_room, "permanently flagged", "a flagged member gets 403 when creating a room"
+    )
+
+    mute_flagged = keeper.post(
+        f"/review/profiles/{MOD_FLAGGED_ID}/mute",
+        data={"csrf_token": CSRF, "duration": "24h"},
+    )
+    clear_flagged = keeper.post(
+        f"/review/profiles/{MOD_FLAGGED_ID}/clear-mute", data={"csrf_token": CSRF}
+    )
+    clear_action_flagged = keeper.post(
+        f"/review/profiles/{MOD_FLAGGED_ID}/mute",
+        data={"csrf_token": CSRF, "action": "clear"},
+    )
+    flagged_after_attempts = rows(
+        "select * from profiles where visitor_id = ?", (MOD_FLAGGED_ID,)
+    )[0]
+    check("a flagged account rejects mute and clear attempts",
+          mute_flagged.status_code == 409 and clear_flagged.status_code == 409
+          and clear_action_flagged.status_code == 409
+          and flagged_after_attempts["is_flagged"] == 1
+          and flagged_after_attempts["muted_until"] is None,
+          (mute_flagged.status_code, clear_flagged.status_code,
+           clear_action_flagged.status_code, flagged_after_attempts["is_flagged"]))
+
+    unflag_attempt = keeper.post(
+        f"/review/profiles/{MOD_FLAGGED_ID}/unflag", data={"csrf_token": CSRF}
+    )
+    check("there is no unflag endpoint for a flagged account",
+          unflag_attempt.status_code == 404
+          and rows("select is_flagged from profiles where visitor_id = ?",
+                   (MOD_FLAGGED_ID,))[0]["is_flagged"] == 1,
+          unflag_attempt.status_code)
+
+    future_stamp = (
+        app_module._utcnow() + app_module.timedelta(hours=24)
+    ).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    mod_sql(
+        "update profiles set muted_until = ? where visitor_id = ?",
+        (future_stamp, MOD_FLAGGED_ID),
+    )
+    precedence_row = rows("select * from profiles where visitor_id = ?", (MOD_FLAGGED_ID,))[0]
+    check("a permanent flag takes precedence over a mute timestamp",
+          app_module._member_moderation_state(precedence_row) == "FLAGGED"
+          and "permanently flagged" in app_module._member_moderation_message(precedence_row),
+          app_module._member_moderation_state(precedence_row))
+
+    flagged_delete = mod_flagged.post(
+        "/profile/delete", data={"csrf_token": CSRF}
+    )
+    check("a flagged member can still delete their own account",
+          flagged_delete.status_code in (302, 303)
+          and rows("select count(*) n from profiles where visitor_id = ?",
+                   (MOD_FLAGGED_ID,))[0]["n"] == 0,
+          flagged_delete.status_code)
 
     print(f"\nAll {len(CHECKS)} regression checks passed.")
     return 0

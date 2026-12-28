@@ -64,6 +64,11 @@ create table if not exists profiles (
     is_public integer not null default 1,
     -- Soft-hide a test/seeded account and all of its activity without deleting rows.
     is_hidden integer not null default 0,
+    -- Moderation state: an expiring mute, or a permanent non-restorable flag.
+    muted_until text,
+    is_flagged integer not null default 0,
+    flagged_at text,
+    moderation_reason text,
     show_birthday integer not null default 0,
     show_location integer not null default 0,
     show_family_name integer not null default 0,

@@ -16,6 +16,9 @@
       {% if digest_notice %}
       <div class="profile-banner is-saved digest-banner">Digest run just now — {{ digest_notice }} email{{ 's' if digest_notice != '1' }} sent{{ ' to opted-in members' if digest_notice != '0' }}.</div>
       {% endif %}
+      {% if moderation_notice %}
+      <div class="profile-banner is-saved moderation-banner">{{ moderation_notice }}</div>
+      {% endif %}
 
       {# Compact jumps so a keeper on a phone reaches each desk in one tap.
          The whole page is behind keeper auth; these only scroll within it. #}
@@ -23,6 +26,7 @@
         <a class="review-jump" href="#pending-stories">Pending stories</a>
         <a class="review-jump" href="#corrections">Corrections</a>
         <a class="review-jump" href="#story-reflections">Story reflections</a>
+        <a class="review-jump" href="#profiles">Profiles</a>
         <a class="review-jump" href="#engine">Engine</a>
       </nav>
 
@@ -114,7 +118,7 @@
       </section>
 
       {% if profiles %}
-      <section class="review-profiles" aria-labelledby="review-profiles-title">
+      <section class="review-profiles" id="profiles" aria-labelledby="review-profiles-title">
         <div class="section-heading">
           <div>
             <p class="eyebrow">Community members</p>
@@ -123,13 +127,16 @@
         </div>
         <div class="review-list">
           {% for p in profiles %}
-          <article class="review-card">
+          <article class="review-card moderation-card moderation-{{ p.moderation_state|lower }}" data-member-moderation="{{ p.moderation_state|lower }}">
             <header class="review-card-head">
               <div>
                 <p class="eyebrow">{{ avatar(p) }} {{ p.handle }}</p>
                 <h2>{{ p.display_name }}</h2>
               </div>
-              <span class="review-status-chip {{ 'chip-public' if p.is_public else '' }}">{{ 'public' if p.is_public else 'private' }}</span>
+              <div class="review-profile-chips">
+                <span class="review-status-chip {{ 'chip-public' if p.is_public else '' }}">{{ 'public' if p.is_public else 'private' }}</span>
+                <span class="review-status-chip chip-{{ p.moderation_state|lower }}">{{ p.moderation_label }}</span>
+              </div>
             </header>
             <div class="review-consents">
               <span class="{{ 'consent-yes' if p.show_location else 'consent-maybe' }}">{{ 'location public' if p.show_location else 'location private' }}</span>
@@ -138,6 +145,48 @@
               <span class="{{ 'consent-yes' if p.show_dates_publicly else 'consent-maybe' }}">{{ 'dates public' if p.show_dates_publicly else 'dates private' }}</span>
             </div>
             <p class="review-meta">Access level: {{ p.archive_access }} · updated {{ p.updated_at[:10] }}{% if p.followers %} · <strong>{{ p.followers }}</strong> follower{{ 's' if p.followers != 1 }}{% endif %}</p>
+            {% if p.moderation_state != 'FLAGGED' %}
+            {% if p.moderation_reason %}<p class="review-meta"><strong>Moderation reason:</strong> {{ p.moderation_reason }}</p>{% endif %}
+            <div class="review-actions moderation-actions">
+              <form method="post" action="/review/profiles/{{ p.visitor_id }}/mute" class="moderation-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <label>Mute for
+                  <select name="duration" required>
+                    <option value="24h">24 hours</option>
+                    <option value="72h">72 hours</option>
+                    <option value="7d">7 days</option>
+                  </select>
+                </label>
+                <label>Reason (optional)
+                  <input type="text" name="reason" maxlength="300" placeholder="Why is this account muted?" />
+                </label>
+                <button class="button button-soft review-button" type="submit">Mute member</button>
+              </form>
+              {% if p.moderation_state == 'MUTED' %}
+              <form method="post" action="/review/profiles/{{ p.visitor_id }}/clear-mute">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="button button-soft review-button" type="submit">Clear mute early</button>
+              </form>
+              {% endif %}
+              <form method="post" action="/review/profiles/{{ p.visitor_id }}/flag" class="moderation-flag-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <label>Flag reason (optional)
+                  <input type="text" name="reason" maxlength="300" placeholder="Why is this permanent?" />
+                </label>
+                <label class="consent-field moderation-confirm">
+                  <input type="checkbox" name="confirm_flag" value="1" required />
+                  <span>I understand this permanent flag cannot be restored.</span>
+                </label>
+                <button class="review-delete moderation-flag-button" type="submit">Permanently flag account</button>
+              </form>
+            </div>
+            {% else %}
+            <div class="review-actions moderation-actions">
+              <span class="review-status-chip chip-flagged">Permanently flagged — non-restorable</span>
+              {% if p.moderation_reason %}<span class="review-meta">Reason: {{ p.moderation_reason }}</span>{% endif %}
+              {% if p.flagged_at %}<span class="review-meta">Flagged {{ p.flagged_at[:10] }}</span>{% endif %}
+            </div>
+            {% endif %}
           </article>
           {% endfor %}
         </div>

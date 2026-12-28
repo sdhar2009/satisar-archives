@@ -1733,6 +1733,17 @@ body.is-plate-open { overflow: hidden; }
 .review-profiles { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 32px; }
 .review-profiles .byline-avatar { display: inline-grid; width: 22px; height: 22px; margin-right: 8px; font-size: 10px; vertical-align: -5px; }
 .review-status-chip.chip-public { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: var(--surface-green); color: var(--accent); }
+.review-status-chip.chip-active { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: var(--surface-green); color: var(--accent); }
+.review-status-chip.chip-muted { border-color: color-mix(in srgb, var(--tone-pending) 45%, var(--line)); background: var(--tone-pending-soft); color: var(--tone-pending); }
+.review-status-chip.chip-flagged { border-color: color-mix(in srgb, var(--tone-error) 45%, var(--line)); background: var(--tone-error-soft); color: var(--tone-error); }
+.review-profile-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.moderation-actions { align-items: flex-start; }
+.moderation-form, .moderation-flag-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.moderation-flag-form { width: 100%; }
+.moderation-form label, .moderation-flag-form label { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.moderation-form select, .moderation-form input[type="text"], .moderation-flag-form input[type="text"] { min-height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 6px 8px; font-size: 11px; }
+.moderation-confirm { display: inline-flex; align-items: center; gap: 6px; }
+.moderation-flag-button { margin-left: 0; color: var(--tone-error); }
 
 /* ---- Home: latest stories ---- */
 .home-latest-grid { margin-top: 4px; }

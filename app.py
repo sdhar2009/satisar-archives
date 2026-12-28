@@ -2066,6 +2066,10 @@ def _postgres_connect():
                         "alter table appdata.profiles add column if not exists avatar_path text;"
                         "alter table appdata.profiles add column if not exists created_at text;"
                         "alter table appdata.profiles add column if not exists is_hidden integer not null default 0;"
+                        "alter table appdata.profiles add column if not exists muted_until text;"
+                        "alter table appdata.profiles add column if not exists is_flagged integer not null default 0;"
+                        "alter table appdata.profiles add column if not exists flagged_at text;"
+                        "alter table appdata.profiles add column if not exists moderation_reason text;"
                         "alter table appdata.story_contributions add column if not exists image_path text;"
                         "alter table appdata.story_contributions add column if not exists image_paths text;"
                         "alter table appdata.story_contributions add column if not exists photo_path text;"
@@ -2448,6 +2452,10 @@ def _connect_community():
             "alter table profiles add column avatar_path text",
             "alter table profiles add column created_at text",
             "alter table profiles add column is_hidden integer not null default 0",
+            "alter table profiles add column muted_until text",
+            "alter table profiles add column is_flagged integer not null default 0",
+            "alter table profiles add column flagged_at text",
+            "alter table profiles add column moderation_reason text",
             "alter table community_posts add column topic text",
             "alter table post_comments add column parent_id text",
             "alter table signin_codes add column requested_ip text",
@@ -3996,6 +4004,9 @@ def story_like_toggle(collection, slug):
                 "needProfile": True,
                 "signIn": _sign_in_href(info["href"]),
             }), 403
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         owner = profile["visitor_id"]
         if _rate_limited(
             f"story-like:{owner}", STORY_LIKE_RATE_LIMIT, STORY_LIKE_RATE_WINDOW_MIN * 60
@@ -4045,6 +4056,9 @@ def story_comment_create(collection, slug):
                 "needProfile": True,
                 "signIn": _sign_in_href(info["href"]),
             }), 403
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         owner = profile["visitor_id"]
         if not 2 <= len(body) <= STORY_COMMENT_MAX:
             return jsonify({
@@ -4106,6 +4120,9 @@ def story_comment_delete(collection, slug, comment_id):
                 "error": "Create a profile to manage a reflection.",
                 "needProfile": True,
             }), 403
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         key = _story_key(collection, slug)
         row = conn.execute(
             "select * from story_comments where id = ? and story_key = ?",
@@ -4951,6 +4968,15 @@ def comment_create(slug):
     body = _text(body_json.get("body"))
 
     visitor = _visitor_id()
+    conn = _connect_community()
+    try:
+        signed_in = _get_profile(conn, visitor)
+    finally:
+        conn.close()
+    if signed_in is not None:
+        blocked = _moderation_block_response(signed_in)
+        if blocked is not None:
+            return blocked
 
     if not 2 <= len(name) <= 40:
         return jsonify({"error": "Please use a name between 2 and 40 characters."}), 400
@@ -5078,6 +5104,118 @@ def _profile_owner_id(conn, visitor_id):
         "select profile_visitor_id v from device_bindings where visitor_id = ?", (visitor_id,)
     ).fetchone()
     return row["v"] if row else visitor_id
+
+
+# ------------------------------------------------------- member moderation state
+# Tier 1 is a temporary mute that expires on its own; Tier 2 is a permanent,
+# non-restorable flag. A flag always wins over a mute. These helpers are shared
+# by every interactive write route, the keeper desk and the member's own page.
+MODERATION_MUTE_DURATIONS = {
+    "24h": timedelta(hours=24),
+    "72h": timedelta(hours=72),
+    "7d": timedelta(days=7),
+}
+MODERATION_REASON_MAX = 300
+
+
+def _moderation_timestamp(value):
+    """Parse an ISO text timestamp written by SQLite or Postgres."""
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    if raw.endswith(("Z", "z")):
+        raw = raw[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _member_muted_until(profile):
+    return _moderation_timestamp(_row_get(profile, "muted_until"))
+
+
+def _member_is_flagged(profile):
+    return _as_bool(_row_get(profile, "is_flagged", 0))
+
+
+def _member_moderation_state(profile):
+    """Return ACTIVE, MUTED or FLAGGED. A permanent flag takes precedence."""
+    if profile is None:
+        return "ACTIVE"
+    if _member_is_flagged(profile):
+        return "FLAGGED"
+    until = _member_muted_until(profile)
+    if until is not None and until > _utcnow():
+        return "MUTED"
+    return "ACTIVE"
+
+
+def _moderation_ist_label(value):
+    """Format a moderation timestamp in IST for member and keeper messages."""
+    dt = value if isinstance(value, datetime) else _moderation_timestamp(value)
+    if dt is None:
+        return ""
+    ist = dt.astimezone(timezone.utc) + timedelta(hours=5, minutes=30)
+    return f"{ist.day} {MONTH_NAMES[ist.month - 1]} {ist.year}, {ist.strftime('%H:%M')} IST"
+
+
+def _moderation_reason_text(profile):
+    raw = " ".join(str(_row_get(profile, "moderation_reason") or "").split())
+    return raw[:MODERATION_REASON_MAX]
+
+
+def _member_moderation_message(profile, state=None):
+    state = state or _member_moderation_state(profile)
+    reason = _moderation_reason_text(profile)
+    if state == "FLAGGED":
+        message = (
+            "This account is permanently flagged. Posting, replies, likes, "
+            "private notes and family room actions are disabled."
+        )
+    elif state == "MUTED":
+        when = _moderation_ist_label(_member_muted_until(profile)) or "a short while"
+        message = (
+            f"This account is temporarily muted until {when}. Posting, replies, "
+            "likes, private notes and family room actions are paused."
+        )
+    else:
+        return ""
+    if reason:
+        message += f" Reason: {reason}"
+    return message
+
+
+def _member_moderation_badge(profile):
+    state = _member_moderation_state(profile)
+    if state == "MUTED":
+        return f"MUTED until {_moderation_ist_label(_member_muted_until(profile))}"
+    return state
+
+
+def _moderation_block_response(profile, wants_json=None):
+    """Return a clean 403 for a muted/flagged member, or None when active."""
+    state = _member_moderation_state(profile)
+    if state == "ACTIVE":
+        return None
+    message = _member_moderation_message(profile, state)
+    if wants_json is None:
+        wants_json = _wants_json() or request.headers.get("X-Requested-With") == "fetch"
+    if wants_json:
+        payload = {"error": message, "moderation": state.lower()}
+        if state == "MUTED":
+            until = _member_muted_until(profile)
+            payload["muted_until"] = (
+                until.isoformat().replace("+00:00", "Z") if until is not None else None
+            )
+        return jsonify(payload), 403
+    return render_template(
+        "error.html", active_path="", status=403,
+        title="Account restricted", message=message,
+    ), 403
 
 
 def _is_story_favorite(conn, profile_visitor_id, collection, slug):
@@ -5390,6 +5528,10 @@ def _profile_payload(conn, visitor_id):
     data.pop("password_hash", None)
     data["upcoming"] = _upcoming_dates(conn, profile["visitor_id"])
     data["social_links_map"] = _parse_social_links(_row_get(profile, "social_links"))
+    data["moderation_state"] = _member_moderation_state(profile)
+    data["moderation_message"] = _member_moderation_message(
+        profile, data["moderation_state"]
+    )
     return data
 
 
@@ -6743,6 +6885,9 @@ def community_post_create():
         profile = _member_or_none(conn, visitor)
         if profile is None:
             return redirect(url_for("profile_page"))
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         owner = _profile_owner_id(conn, visitor)
         body = " ".join((request.form.get("body") or "").split())
         if not 2 <= len(body) <= POST_MAX_CHARS:
@@ -6788,6 +6933,9 @@ def community_post_like(post_id):
                     "needProfile": True,
                 }), 403
             return redirect(url_for("profile_page"))
+        blocked = _moderation_block_response(profile, wants_json=wants_json)
+        if blocked is not None:
+            return blocked
         owner = _profile_owner_id(conn, visitor)
         already = conn.execute(
             "select 1 from post_likes where post_id = ? and visitor_id = ?", (post_id, owner)
@@ -6839,6 +6987,9 @@ def community_post_comment(post_id):
                     "needProfile": True,
                 }), 403
             return redirect(url_for("profile_page"))
+        blocked = _moderation_block_response(profile, wants_json=wants_json)
+        if blocked is not None:
+            return blocked
         owner = _profile_owner_id(conn, visitor)
         # A reply can point at an existing comment on this same post. Anything
         # else (missing, deleted, or from another post) becomes a top-level
@@ -7053,6 +7204,9 @@ def community_comment_like(comment_id):
                     "needProfile": True,
                 }), 403
             return redirect(url_for("profile_page"))
+        blocked = _moderation_block_response(profile, wants_json=wants_json)
+        if blocked is not None:
+            return blocked
         owner = _profile_owner_id(conn, visitor)
         already = conn.execute(
             "select 1 from post_comment_likes where comment_id = ? and visitor_id = ?",
@@ -7282,6 +7436,9 @@ def profile_note(handle):
                 "error": "Create your free profile to send a note.",
                 "needProfile": True,
             }), 403
+        blocked = _moderation_block_response(viewer)
+        if blocked is not None:
+            return blocked
         target = conn.execute(
             "select * from profiles where handle = ? and is_hidden = 0", (handle.lower(),)
         ).fetchone()
@@ -10446,10 +10603,16 @@ def _archive_engine_status():
 @app.route("/review")
 def review():
     engine = _archive_engine_status()
+    moderation_notice = {
+        "muted": "Member muted.",
+        "cleared": "Mute cleared early.",
+        "flagged": "Member permanently flagged (non-restorable).",
+    }.get((request.args.get("moderation") or "").strip().lower(), "")
     if _using_supabase():
         return render_template("review.html", active_path="/review", supabase_mode=True,
                                submissions=[], comments=[], story_comments=[], totals=None,
-                               corrections=[], pending_corrections=0, engine=engine)
+                               corrections=[], pending_corrections=0, engine=engine,
+                               moderation_notice=moderation_notice)
     conn = _connect_contributions()
     try:
         rows = [dict(row) for row in conn.execute(
@@ -10519,6 +10682,8 @@ def review():
         )]
         for profile in profiles:
             profile.pop("password_hash", None)
+            profile["moderation_state"] = _member_moderation_state(profile)
+            profile["moderation_label"] = _member_moderation_badge(profile)
         outbox = [dict(r) for r in conn.execute(
             """select id, to_email, subject, kind, sent_via, created_at, body
                from email_outbox order by created_at desc limit 8"""
@@ -10556,7 +10721,147 @@ def review():
         digest_notice=request.args.get("digest"),
         calendar_week=_calendar_opens_week(),
         engine=engine,
+        moderation_notice=moderation_notice,
     )
+
+
+def _review_profile_target(conn, member_key):
+    """Find a profile by visitor id or handle for a keeper moderation action."""
+    row = conn.execute(
+        "select * from profiles where visitor_id = ?", (member_key,)
+    ).fetchone()
+    if row is None:
+        row = conn.execute(
+            "select * from profiles where lower(handle) = ?", (member_key.lower(),)
+        ).fetchone()
+    return row
+
+
+def _moderation_input(name):
+    """Read a keeper form field, with a JSON fallback for API callers."""
+    value = request.form.get(name)
+    if value is None:
+        value = _json_dict().get(name)
+    return value
+
+
+def _moderation_admin_error(message, status=400):
+    if _wants_json():
+        return jsonify({"error": message}), status
+    return render_template(
+        "error.html", active_path="", status=status,
+        title="Moderation action refused", message=message,
+    ), status
+
+
+def _clear_member_mute(member_key):
+    conn = _connect_community()
+    try:
+        target = _review_profile_target(conn, member_key)
+        if target is None:
+            return _moderation_admin_error("That member could not be found.", 404)
+        if _member_is_flagged(target):
+            return _moderation_admin_error(
+                "This account is permanently flagged and cannot be restored or changed to active or muted.",
+                409,
+            )
+        conn.execute(
+            "update profiles set muted_until = null, moderation_reason = null,"
+            " updated_at = ? where visitor_id = ? and coalesce(is_flagged, 0) = 0",
+            (_iso_now(), target["visitor_id"]),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return redirect("/review?moderation=cleared#profiles")
+
+
+@app.post("/review/profiles/<member_key>/mute")
+def review_profile_mute(member_key):
+    """Tier 1: mute a member for 24h, 72h or 7d. A flagged member is never touched."""
+    action = str(_moderation_input("action") or "").strip().lower()
+    if action == "clear":
+        return _clear_member_mute(member_key)
+    duration_key = str(_moderation_input("duration") or "").strip().lower()
+    if duration_key not in MODERATION_MUTE_DURATIONS:
+        return _moderation_admin_error(
+            "Choose a mute duration of 24h, 72h or 7d.", 400
+        )
+    reason = " ".join(str(_moderation_input("reason") or "").split())[:MODERATION_REASON_MAX] or None
+    conn = _connect_community()
+    try:
+        target = _review_profile_target(conn, member_key)
+        if target is None:
+            return _moderation_admin_error("That member could not be found.", 404)
+        if _member_is_flagged(target):
+            return _moderation_admin_error(
+                "This account is permanently flagged and cannot be muted or restored.",
+                409,
+            )
+        until = (_utcnow() + MODERATION_MUTE_DURATIONS[duration_key]).strftime(
+            "%Y-%m-%dT%H:%M:%S.%fZ"
+        )
+        updated = conn.execute(
+            "update profiles set muted_until = ?, moderation_reason = ?, updated_at = ?"
+            " where visitor_id = ? and coalesce(is_flagged, 0) = 0",
+            (until, reason, _iso_now(), target["visitor_id"]),
+        )
+        conn.commit()
+        if updated.rowcount != 1:
+            return _moderation_admin_error(
+                "This account is permanently flagged and cannot be muted or restored.",
+                409,
+            )
+    finally:
+        conn.close()
+    return redirect("/review?moderation=muted#profiles")
+
+
+@app.post("/review/profiles/<member_key>/clear-mute")
+def review_profile_clear_mute(member_key):
+    """Clear an active mute early. A permanent flag is never cleared."""
+    return _clear_member_mute(member_key)
+
+
+@app.post("/review/profiles/<member_key>/flag")
+def review_profile_flag(member_key):
+    """Tier 2: permanently flag a member. There is no route back to active."""
+    confirmed = any(
+        _as_bool(_moderation_input(name))
+        for name in ("confirm_flag", "confirm", "confirmed")
+    )
+    if not confirmed:
+        return _moderation_admin_error(
+            "Confirm that a permanent flag cannot be restored before continuing.",
+            400,
+        )
+    reason = " ".join(str(_moderation_input("reason") or "").split())[:MODERATION_REASON_MAX] or None
+    conn = _connect_community()
+    try:
+        target = _review_profile_target(conn, member_key)
+        if target is None:
+            return _moderation_admin_error("That member could not be found.", 404)
+        if _member_is_flagged(target):
+            return _moderation_admin_error(
+                "This account is already permanently flagged and cannot be restored or changed.",
+                409,
+            )
+        now = _iso_now()
+        updated = conn.execute(
+            "update profiles set is_flagged = 1, flagged_at = ?, muted_until = null,"
+            " moderation_reason = ?, updated_at = ?"
+            " where visitor_id = ? and coalesce(is_flagged, 0) = 0",
+            (now, reason, now, target["visitor_id"]),
+        )
+        conn.commit()
+        if updated.rowcount != 1:
+            return _moderation_admin_error(
+                "This account is already permanently flagged and cannot be restored or changed.",
+                409,
+            )
+    finally:
+        conn.close()
+    return redirect("/review?moderation=flagged#profiles")
 
 
 @app.post("/review/<submission_id>/status")
@@ -12442,6 +12747,9 @@ def room_create():
         profile = _get_profile(conn, _visitor_id())
         if profile is None:
             return _room_error("Create a profile before opening a family room.")
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         if _rate_limited(
             f"room-create:{profile['visitor_id']}",
             ROOM_CREATE_RATE_LIMIT, ROOM_RATE_WINDOW_MIN * 60,
@@ -12485,6 +12793,9 @@ def room_join():
         profile = _get_profile(conn, _visitor_id())
         if profile is None:
             return _room_error("Create a profile before joining a family room.")
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         if _rate_limited(
             f"room-join:{profile['visitor_id']}",
             ROOM_JOIN_RATE_LIMIT, ROOM_RATE_WINDOW_MIN * 60,
@@ -12553,6 +12864,9 @@ def room_story_add(room_id):
         membership = _room_membership(conn, room_id, profile["visitor_id"]) if profile else None
         if membership is None:
             abort(404)
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         title = " ".join((request.form.get("title") or "").split())[:120]
         body = (request.form.get("body") or "").strip()
         if len(title) < 2:
@@ -12589,6 +12903,9 @@ def room_story_publish(room_id, story_id):
         membership = _room_membership(conn, room_id, profile["visitor_id"]) if profile else None
         if membership is None:
             abort(404)
+        blocked = _moderation_block_response(profile)
+        if blocked is not None:
+            return blocked
         story = conn.execute(
             "select * from family_room_stories where id = ? and room_id = ?",
             (story_id, room_id),

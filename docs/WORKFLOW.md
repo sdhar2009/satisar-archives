@@ -36,7 +36,7 @@ Satisar Archives is explicitly **not**:
 | **Guest** | Any logged-out visitor. The site issues a signed `satisar_vid` browser cookie so guest actions and preferences stay tied to the browser. | Read all public archive pages and published stories; browse public profiles and the community feed; submit a contribution through `/contribute`; submit a correction or removal suggestion through `/suggest`. Guests do not have a profile, cannot create or edit a profile, cannot post community items, cannot send Private Notes and cannot enter Family Rooms. |
 | **Signed-In Member** | Registers through `/profile` by confirming a 6-digit email OTP; the account is bound to the browser. A member may also set an optional password of 12–128 characters. | Everything a Guest can do, plus: manage a profile, privacy switches, dates, saved stories and notifications; post and reply in the community; send and receive Private Notes; create or join Family Rooms; and choose whether a contribution shows their display name and/or `@handle`. |
 | **Room Owner & Room Member** | A Signed-In Member creates a Family Room at `/rooms` and becomes its `owner`; another Signed-In Member joins with the room’s 6-character invite code and becomes a `member`. | Both roles can read the room, add room stories and, when a story’s family has given publication permission, send that room story to the public `/contribute` review queue. Rooms are invite-only and private. Current routes check room membership, not a separate owner-only power; the `owner` value records who opened the room and is shown beside that member. |
-| **Archive Keeper (Admin)** | Signs in at `/admin/login` with the keeper key. A successful sign-in creates a server-side admin session that lasts 12 hours. Admin routes are not available through a normal member account. | Accesses `/review` and `/admin/*`: reviews and edits contributions, approves/archives/deletes them, applies or rejects correction suggestions, removes comments and story reflections, sends prompts and digest mail, and inspects operational status. |
+| **Archive Keeper (Admin)** | Signs in at `/admin/login` with the keeper key. A successful sign-in creates a server-side admin session that lasts 12 hours. Admin routes are not available through a normal member account. | Accesses `/review` and `/admin/*`: reviews and edits contributions, approves/archives/deletes them, applies or rejects correction suggestions, removes comments and story reflections, sends prompts and digest mail, inspects operational status, and moderates members with temporary mutes or permanent flags. |
 
 ---
 
@@ -66,6 +66,7 @@ Satisar Archives is explicitly **not**:
 
 - Community posting and replying are member features. New posts and replies publish immediately (post-moderated), subject to rate limits and length limits.
 - A member can delete their own post or reply. A post’s author can also remove replies on their own post. Archive Keepers have separate review tools for removing comments and story reflections.
+- A member in **`MUTED`** or **`FLAGGED`** moderation state can still read the archive, sign out and delete their own account. Their writes to community posts, replies, likes, story reflections, story likes, legacy story comments, Private Notes and Family Rooms return HTTP `403` with a clear message.
 - The community feed shows up to 40 items at a time.
 
 **Profiles.**
@@ -129,14 +130,21 @@ Initial state: **`pending`**.
 
 ### 4.3 Account & Moderation Lifecycle
 
-Current implementation has active profiles and self-deletion. The two enforcement tiers below are agreed policy and are marked **`[Planned]`** because no `MUTED` or `FLAGGED` account state or admin control exists in the current code.
+Both enforcement tiers are live. Each profile carries `muted_until`, `is_flagged`, `flagged_at` and `moderation_reason` (maximum 300 characters). The state is derived from those columns: a permanent flag takes precedence over any mute, and a mute expires automatically when `muted_until` is in the past.
 
 | State | Status | Meaning and transitions |
 | --- | --- | --- |
-| **`ACTIVE`** | Current (implicit) | Normal account state. A member can use all surfaces allowed by their role and privacy settings. |
-| **Tier 1: `MUTED`** | **`[Planned]`** | Temporary restriction plus removal of the offending content for a minor or first offense. Intended as a time-limited restriction, after which the account returns to `ACTIVE`; the duration and exact restricted actions are not yet implemented. |
-| **Tier 2: `FLAGGED`** | **`[Planned]`** | Permanent, non-restorable suspension applied by admin judgment for spam, harassment, exploitation or similarly serious abuse. Content is removed and the account cannot be restored through normal flows. No such state or route is implemented yet. |
-| **Deleted** | Current | The member triggers `POST /profile/delete` (CSRF-protected, POST-only). The profile row is removed and the browser is given a fresh visitor cookie. This action is immediate and cannot be undone. |
+| **`ACTIVE`** | Live (default) | Normal account state. A member can use all surfaces allowed by their role and privacy settings. A mute automatically returns to this state once `muted_until` has passed. |
+| **Tier 1: `MUTED`** | Live | Temporary restriction for a minor or first offense, with optional reason and `muted_until` in the future. The Keeper chooses **24h**, **72h** or **7d** from `/review`, or clears an active mute early while the account is not flagged. A muted member can read, sign out and delete their account, but interactive writes return HTTP `403` with the mute expiry shown in IST. Offending content is removed separately by the Keeper through the review tools. |
+| **Tier 2: `FLAGGED`** | Live | Permanent, non-restorable suspension set by admin judgment for spam, harassment, exploitation or similarly serious or repeated abuse. The Keeper must tick a confirmation checkbox and may add a reason; `is_flagged` becomes `1` and `flagged_at` is recorded. A flag cannot be removed or overwritten back to `ACTIVE` or `MUTED`; there is no unflag endpoint or button. Flagged accounts remain permanently blocked from interactive writes while reading, sign-out and account deletion stay available. |
+| **Deleted** | Live | The member triggers `POST /profile/delete` (CSRF-protected, POST-only). The profile row is removed and the browser is given a fresh visitor cookie. This action is immediate and cannot be undone. |
+
+**Keeper moderation endpoints (all under `/review`, gated by `_gate_admin` and CSRF-protected).**
+
+- `POST /review/profiles/<visitor_id>/mute` with `duration` of `24h`, `72h` or `7d` and optional `reason`; adds or replaces an active mute on a non-flagged account.
+- `POST /review/profiles/<visitor_id>/clear-mute` (or the mute endpoint with `action=clear`); clears an active mute early if the account is not flagged.
+- `POST /review/profiles/<visitor_id>/flag` with `confirm_flag=1` and optional `reason`; permanently flags the account and clears `muted_until`.
+- `/review` shows each profile’s moderation badge: **`ACTIVE`**, **`MUTED until <IST time>`**, or **`FLAGGED`**. Flagged accounts show no mute or flag controls and have no unflag route. Attempts to mute, clear or re-flag a flagged account are rejected with HTTP `409`.
 
 **What `POST /profile/delete` removes and preserves (current behavior).**
 
@@ -167,8 +175,9 @@ Current implementation has active profiles and self-deletion. The two enforcemen
 | Private Notes / notifications | No profile, so no notes or recipient bell | Reads own notes and notifications; can send notes to public profiles | Reads own notes/notifications only; sender cannot read the recipient’s list | No special access to another member’s notification contents |
 | Family Room — member | No room access | If member or owner: reads room, adds stories, sends permitted story to archive queue | If member or owner: same member abilities; otherwise `404` | No automatic bypass; rooms are membership-only |
 | Family Room — non-member | `404` | `404` | `404` | `404` |
-| Account state `ACTIVE` | Public profile follows privacy setting | Full account use | Public profile follows privacy setting | Standard administration |
-| Account state `MUTED` / `FLAGGED` (`[Planned]`) | Not implemented | Not implemented | Not implemented | Not implemented |
+| Account state `ACTIVE` | Public profile follows privacy setting | Full account use | Public profile follows privacy setting | Standard administration; sees `ACTIVE` badge |
+| Account state `MUTED` | Reads archive and public profiles; cannot post or send notes | Reads archive; sees muted banner and IST expiry; interactive writes return `403`; can sign out and delete account | Reads public content and public profile; this member cannot write | Sees `MUTED until ...` badge and reason; can clear early, change mute or permanently flag |
+| Account state `FLAGGED` | Reads archive and public profiles; cannot post or send notes | Reads archive; sees flagged banner; interactive writes return `403`; can sign out and delete account | Reads public content and public profile; this member cannot write | Sees `FLAGGED` badge with reason and date; no mute/flag controls and no unflag route |
 
 ---
 
@@ -199,7 +208,9 @@ Legend: **Yes** = allowed; **No** = not allowed; **Self** = only the owner/autho
 | Create or join a Family Room | No (profile required) | Yes | Yes | Yes (as own account) |
 | Read or add stories in a Family Room | No | Room member | Room member | Room member only |
 | Send a permitted room story to the archive queue | No | Room member | Room member | Room member only |
-| Moderate accounts or apply `MUTED`/`FLAGGED` | No | No | No | `[Planned]`; no current route |
+| Post, reply, like, send notes or use room writes while `ACTIVE` | No (except public contribution/suggestion forms) | Yes when `ACTIVE` | Yes when `ACTIVE` | Yes (as own account when `ACTIVE`) |
+| Perform interactive writes while `MUTED` or `FLAGGED` | No | No (`403` with reason; reading, sign-out and self-deletion stay open) | No (`403`) | No bypass; keeper moderates rather than posting as the member |
+| Moderate accounts with `MUTED`/`FLAGGED` | No | No | No | Yes: mute (24h/72h/7d), clear early, or permanently flag with confirmation; no unflag route |
 
 ---
 
@@ -225,16 +236,16 @@ Satisar Archives exists to hold family and community memory with care. Members, 
 - Heritage contributions are reviewed before public display; community posts and replies are post-moderated and can be removed afterward.
 - Families and elders can ask for correction or removal through `/suggest`. The Keeper verifies before editing, anonymizing or unpublishing.
 - Moderation decisions respect the privacy switches a member has set and keep contributor emails and private source material out of public view.
-- Keepers act on the side of safety and source integrity; repeated or serious abuse can lead to account-level enforcement once the planned tiers below are implemented.
+- Keepers act on the side of safety and source integrity; repeated or serious abuse can lead to live account-level enforcement under the two tiers below.
 
-### Two-tier enforcement policy (`[Planned]`)
+### Two-tier enforcement policy (live)
 
-| Tier | Trigger | Planned action |
+| Tier | Trigger | Live action |
 | --- | --- | --- |
-| **Tier 1 — `MUTED`** | Minor or first offense, such as low-level spam, a single abusive reply or an easily corrected rule break. | Temporary restriction of account activity plus removal of the offending content. Intended to return the account to `ACTIVE` after the restriction period. Not yet implemented. |
-| **Tier 2 — `FLAGGED`** | Spam, harassment, exploitation or similarly serious or repeated abuse, applied at admin judgment. | Permanent, non-restorable suspension; removal of offending content. Not yet implemented. |
+| **Tier 1 — `MUTED`** | Minor or first offense, such as low-level spam, a single abusive reply or an easily corrected rule break. | Temporary restriction plus removal of the offending content by the Keeper. The Keeper chooses 24h, 72h or 7d and may give a reason. The account returns to `ACTIVE` automatically when `muted_until` passes, or the Keeper can clear the mute early if the account is not flagged. Restricted write routes return `403` with the IST expiry. |
+| **Tier 2 — `FLAGGED`** | Spam, harassment, exploitation or similarly serious or repeated abuse, applied at admin judgment. | Permanent, non-restorable suspension; the Keeper must confirm it and may add a reason. `is_flagged` becomes `1`, `flagged_at` is recorded, and the flag takes precedence over any mute. There is no unflag endpoint or button, and flagged accounts cannot be muted or cleared back to active. Offending content is removed separately through the review tools. |
 
-Until these states are implemented, Archive Keepers use the current review tools to remove contributions, public copies, comments and reflections, and handle serious account issues through the available manual process rather than an automated `MUTED`/`FLAGGED` transition.
+Both tiers are live in `/review` with CSRF-protected keeper controls. Restricted members keep read access, sign-out and self-deletion; all interactive writes covered by the system return `403` (JSON for `/api/*`, a clean error page for HTML routes).
 
 ---
 
@@ -250,7 +261,8 @@ Until these states are implemented, Archive Keepers use the current review tools
 | **Unauthorized delete attempt** | Deletion is owner-scoped. Community post deletion returns `403` to a non-owner and `404` if the item is already gone; reply deletion is allowed only for the reply author or the post author. Review/admin delete routes require an admin session. A missing or stale CSRF token returns `400` and asks the user to reload. | Sign in as the author, or ask the Archive Keeper to review the item. Reload the page to refresh the CSRF token; never share the admin key. |
 | **Render cold starts** | On the free Render plan the service may sleep. The first request can be slow or briefly fail while the instance wakes. Data and sessions persist in Supabase; the app health endpoint is `/healthz` and production requires `DATABASE_URL`, `APP_SECRET_KEY` and `ADMIN_KEY`. | Wait and retry once after the instance wakes. A duplicate contribution sent again within 15 minutes with the same title and text is de-duplicated. Do not submit the same content repeatedly while waking the service. |
 | **Postgres backoff** | When Supabase Postgres fails, the app tries twice, drops stale pooled connections, and then backs off for 60 seconds before attempting Postgres again instead of retrying on every request. Routes that can only answer from the database return HTTP `503` with `Retry-After: 3600`; static/archive pages may fall back to the local store where the route allows it. Corrections require Postgres when `DATABASE_URL` is configured, so a failed suggestion save is not silently written to ephemeral local storage. | Wait for the backoff and retry; check `/healthz` and Render logs, and verify `DATABASE_URL` uses the Session pooler user `postgres.<project-ref>` with the current database password. |
-| **Account deletion** | `POST /profile/delete` immediately removes the profile and the personal data listed in Section 4.3, unlinks the handle from published stories (preserving the stories), and issues a fresh browser identity. It does not wait for email confirmation and cannot be undone. | Use the delete control on `/profile` only when sure; for content removal without closing the account, use `/suggest` or contact the Archive Keeper. |
+| **Account deletion** | `POST /profile/delete` immediately removes the profile and the personal data listed in Section 4.3, unlinks the handle from published stories (preserving the stories), and issues a fresh browser identity. It does not wait for email confirmation and cannot be undone. A `MUTED` or `FLAGGED` member can still delete their own account. | Use the delete control on `/profile` only when sure; for content removal without closing the account, use `/suggest` or contact the Archive Keeper. |
+| **Muted or flagged write attempt** | Interactive member writes return HTTP `403`: a mute message includes the IST expiry time, and a flag message says the account is permanently flagged. Reading, sign-out and self-deletion are not blocked. A permanent flag cannot be changed to active or muted and has no unflag route. | Wait for a mute to expire (it clears automatically) or ask the Keeper to clear it early. A permanent flag is final; the member may still delete the account. |
 
 ---
 
@@ -380,3 +392,18 @@ All values below are the current defaults in `app.py` unless an environment vari
 | Production canonical host | Derived from `BASE_URL` / `SITE_URL`, or Render’s external HTTPS URL; never taken from an untrusted request or forwarded host on Render |
 | Health endpoints | `/healthz` and `/api/health/panchang` are cookieless machine-readable health probes |
 | Error-page behavior | Strict database routes return `503` with `Retry-After: 3600` when the database is unavailable; error pages are marked `noindex` and `no-store` |
+
+### 9.7 Moderation Controls
+
+| Setting | Current value |
+| --- | --- |
+| Moderation columns | `muted_until text`, `is_flagged integer not null default 0`, `flagged_at text`, `moderation_reason text` added to `profiles` on SQLite and Postgres with idempotent startup migrations |
+| Mute durations | `24h`, `72h`, `7d` (`MODERATION_MUTE_DURATIONS`) |
+| Moderation reason | Optional; trimmed and capped at 300 characters (`MODERATION_REASON_MAX=300`) |
+| State precedence | `FLAGGED` (`is_flagged=1`) takes precedence; otherwise `MUTED` while `muted_until` is in the future; otherwise `ACTIVE` |
+| Mute expiry | Automatic; no background job is needed because the state is checked against the current UTC time on every request |
+| Keeper endpoints | `POST /review/profiles/<visitor_id>/mute`, `POST /review/profiles/<visitor_id>/clear-mute`, `POST /review/profiles/<visitor_id>/flag`; all under `_gate_admin` and double-submit CSRF protection |
+| Flag confirmation | `confirm_flag=1` required; missing confirmation returns `400`; no unflag endpoint exists |
+| Flagged-account guard | Mute, clear-mute, clear action and repeat flag attempts return `409` and leave `is_flagged=1` untouched |
+| Member write response | HTTP `403`, JSON `{error, moderation, muted_until}` for `/api/*` (and fetch), clean error page for HTML routes |
+| Exempt from moderation blocks | Reading public pages, signing out, and `POST /profile/delete` |

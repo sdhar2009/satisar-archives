@@ -316,6 +316,9 @@
       {% if error %}
       <p class="form-banner is-error" role="alert">{{ error }}</p>
       {% endif %}
+      {% if profile.moderation_state and profile.moderation_state != 'ACTIVE' %}
+      <p class="form-banner is-error" role="alert" data-moderation-status="{{ profile.moderation_state|lower }}"><strong>Account {{ profile.moderation_state|lower }}</strong> — {{ profile.moderation_message }}</p>
+      {% endif %}
       {% if saved and salutation %}
       <p class="form-banner is-success" role="status"><span aria-hidden="true">🪔</span> {{ salutation }} Saved{% if profile.is_public %} · live at <a href="/u/{{ profile.handle }}">/u/{{ profile.handle }}</a>{% endif %}</p>
       {% elif saved %}
