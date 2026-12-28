@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-28-ga4-tag-csp-compliance",
+    "date": "2026-12-28",
+    "title": "Adding Google Analytics tracking with a CSP-safe external tag script",
+    "category": "Infrastructure",
+    "tier": "standard",
+    "trigger": "The archive had no Google Analytics 4 tracking. The first Google tag loader was injected as an inline script, so the Content-Security-Policy of script-src 'self' blocked it and the tag could not run.",
+    "fix": "Added the Google tag (GTM-PPL9WG5G) to base.html and widened the Content-Security-Policy for googletagmanager.com, google-analytics.com, analytics.google.com and google.com, with a script-src-elem directive and without 'unsafe-inline' for scripts. Moved the dataLayer and gtag initialisation into a same-origin external file, static/js/google-tag-init.js, loaded with the asset version query, and removed the inline script hash from the policy.",
+    "plain_trigger": "The site did not count visits, and the first version of the tracking snippet was inline, so the security policy blocked it.",
+    "plain_fix": "Added Google visit tracking and moved its setup code into its own script file, so the security policy allows it and pages run without script errors.",
+    "commits": [
+      "c5069fb",
+      "2a8704f",
+      "c0c6c89"
+    ]
+  },
+  {
     "id": "2026-12-27-content-seo-audit-ship",
     "date": "2026-12-27",
     "title": "Completing the 12-chapter chronicle shelf, full-site audit and ship pass",
@@ -9,7 +25,14 @@
     "fix": "Completed the Rajatarangini shelf from three to twelve chapters by adding Suyya, Lalitaditya Muktapida, King Avantivarman, King Harsha, King Meghavahana, Queen Sugandha, Kalhana and the River of Kings, King Pravarasena II and King Gopaditya, with resized Wikimedia plates, a dynasty quick-reference block linking all twelve chapters with a chronicler anchor, clarified Queen Didda lineage, per-entry OG and Article JSON-LD images, and reciprocal related links with matching places; brought folktales from seven to fourteen by adding Ragyna Devi and the Spring of Tulamulla, The Sunken City of Wular, Shabrang, Prince of Thieves, Bombur and Lolar, How the Wicked Sons Were Duped, Gulala Shah, and The Ivory City and Its Fairy Princess; kept the songbook at thirteen after adding Sahibo Sath Chum Mei Cheni, Rind Poshmaal and Lal Ded: Three Vakhs; added CollectionPage, WebPage and BreadcrumbList JSON-LD to /calendar, /memories, /culture, /community, /contribute, /impact, /suggest and /tour so the sitemap URLs emit valid structured data; added a /rss.xml alias, uncapped the feed so every public folktale, song, chronicle and observance appears, expanded llms.txt to every entry, added festival search and removed search caps, added a computed 2026 and 2027 date summary and year-aware SEO copy with FAQPage JSON-LD for major festivals alongside the aligned Gaad Batt 2026 date; tuned year-aware SEO titles, descriptions and intros for all 17 observances within 65/155 character limits with no duplicate titles or descriptions; added the visible Quick Facts strip (Era / Dynasty, Period, Chronicle Source) and matching FAQPage answers to all 12 Rajatarangini pages; upgraded /places to a CollectionPage ItemList of all 15 Place and LandmarksOrHistoricalBuildings nodes with reciprocal Mentioned in the Archive links to live entries; added valid ISO lastmod dates (2026-12-27) to every sitemap URL; wired chronicle Article JSON-LD to archival images, fixed the two /folktales links to /stories#folktales, compressed static images, removed unused data/stories.json, and audited all 87 sitemap pages for headings, image dimensions, JSON-LD and duplicate titles; then added dedicated /places/<slug> detail pages for all 15 Sacred Geography sites with unique titles and descriptions within 65/155 characters, Place and LandmarksOrHistoricalBuildings JSON-LD with BreadcrumbList, og tags and canonical URLs, a restrained archive-styled template matching the existing CSS tokens, reciprocal Mentioned in the Archive links, /places card links while keeping the #<slug> anchors, public caching and cookieless handling for /places/ paths, internal links moved from /places#<slug> to /places/<slug> across place, chronicle, archive, folktale and festival pages, all 15 URLs added to sitemap.xml with lastmod (102 sitemap URLs), llms.txt and site search, and matching regression checks, then regenerated the standalone devlog and synced the README counts.",
     "plain_trigger": "The history shelf still missed two chapters and eight public pages carried no structured data, feeds and search missed newer entries, festival pages lacked a clear two-year date list, most festival pages had no tuned SEO copy, chronicle pages showed no visible quick facts, /places schema and reciprocal links were thin, sitemap entries had no lastmod dates, each place had no page of its own, and some pages pointed at an old folktale redirect.",
     "plain_fix": "Finished the Rajatarangini shelf at twelve chapters and folktales at fourteen, kept all thirteen songs in the feed and crawler map, gave every one of the 87 sitemap pages valid structured data, tuned year-aware SEO copy for all 17 festivals within length limits, added visible Quick Facts to every chronicle, upgraded /places with a 15-site Place ItemList and reciprocal archive links, added lastmod dates to the sitemap, made search find festivals and every new entry, added computed 2026 and 2027 date summaries to festival pages, fixed the two internal links, confirmed the earlier sitemap pages pass the audit, and then gave all 15 places their own /places/<slug> pages with schema, share tags, sitemap and search links, updated the old place links, and re-ran the tests.",
-    "commits": []
+    "commits": [
+      "fcdf61e",
+      "a0ea6f8",
+      "c770f95",
+      "743f4f0",
+      "201e1f8",
+      "54d7a65"
+    ]
   },
   {
     "id": "2026-12-27-chronicles-songs-faq-schema-cross-links",
@@ -21,7 +44,9 @@
     "fix": "Added four Rajatarangini chapters — Suyya, Lalitaditya Muktapida, King Avantivarman and King Harsha — with resized Wikimedia plates, bringing the shelf from three to seven chapters; added three songs — Mahjoor's Sahibo Sath Chum Mei Cheni, Rasul Mir's Rind Poshmaal and Lal Ded: Three Vakhs — bringing the songbook from ten to thirteen; aligned the Gaad Batt seed row to 26 December 2026 and Pausha Krishna Tritiya with a TRINITY_SEED_VERSION bump; added computed year-aware SEO titles, descriptions and intros for Herath, Navreh, Zyeshtha Ashtami, Pann, Kaw Punim and Khichri Amavasya plus dynamic Gaad Batt copy; added FAQPage JSON-LD on festival and Rajatarangini detail pages; linked Suyya with King Avantivarman, linked Lalitaditya Muktapida to the Martand place, and added reciprocal related-song links; clarified Queen Didda's dynasty in her chapter; removed the demo seeding tools and replaced the search thumbnail with an optimized image.",
     "plain_trigger": "The history shelf was small, the songbook stopped at ten songs, festival pages did not show dates or answers clearly in search, pages did not link to each other, and some demo files and a heavy thumbnail were still in the project.",
     "plain_fix": "Added four new Rajatarangini chapters with pictures, added three songs, fixed the Gaad Batt date, made festival search titles and answers follow the calculated dates, linked related pages to each other, clarified Queen Didda's dynasty, removed the demo tools and optimized the thumbnail.",
-    "commits": []
+    "commits": [
+      "027e08e"
+    ]
   },
   {
     "id": "2026-12-24-seo-metadata-feeds-citations-readme",

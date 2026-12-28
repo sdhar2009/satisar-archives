@@ -1942,8 +1942,8 @@ def main():
         ("2027-03-05", "Herath"),
         ("2027-03-08", "Duni Amavasi"),
         ("2027-04-07", "Navreh"),
-        ("2027-06-11", "Zyeth Atham"),
-        ("2027-07-11", "Haar Atham"),
+        ("2027-06-11", "Zyeth Aetham"),
+        ("2027-07-11", "Haar Aetham"),
         ("2027-08-17", "Shravan Punim"),
     )
     for key, name in expected_festivals:
@@ -2063,11 +2063,11 @@ def main():
           diwali[:2] == ["20261108", "20271029"], diwali)
 
     check("Pann 2026 is 14 September (Chaturthi holds at midday)",
-          "Pann Pooja / Vinayak Tsoram" in obs.labels_for("2026-09-14"),
+          "Pann Puja / Vinayak Tsoram" in obs.labels_for("2026-09-14"),
           obs.labels_for("2026-09-14"))
     check("Pann 2027 is 4 September, not the 3rd (Chaturthi begins 14:18)",
-          "Pann Pooja / Vinayak Tsoram" in obs.labels_for("2027-09-04")
-          and "Pann Pooja / Vinayak Tsoram" not in obs.labels_for("2027-09-03"),
+          "Pann Puja / Vinayak Tsoram" in obs.labels_for("2027-09-04")
+          and "Pann Puja / Vinayak Tsoram" not in obs.labels_for("2027-09-03"),
           (obs.labels_for("2027-09-03"), obs.labels_for("2027-09-04")))
 
     check("Herath 2026 is the Trayodashi night of 14 February",
@@ -4222,7 +4222,7 @@ def main():
               f'id="{anchor_id}"' in places_html_all)
     check("/places Martand entry links back to its folktale",
           'href="/folktales/martand-sun-temple"' in places_html_all)
-    check("/places Sharda Peeth entry links back to its folktale",
+    check("/places Sharada Peeth entry links back to its folktale",
           'href="/folktales/sharada-spring"' in places_html_all)
     check("/places Verinag entry links back to its story",
           'href="/stories/archive/vitasta-spring"' in places_html_all)
@@ -4460,7 +4460,7 @@ def main():
     check("/devlog sends X-Robots-Tag noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag") == "noindex, nofollow",
           devlog_page.headers.get("X-Robots-Tag"))
-    check("/devlog holds all 80 verified milestones", len(app_module.DEVLOG_ENTRIES) == 80,
+    check("/devlog holds all 81 verified milestones", len(app_module.DEVLOG_ENTRIES) == 81,
           len(app_module.DEVLOG_ENTRIES))
     required_devlog_keys = {
         "id", "date", "title", "category", "tier", "trigger", "fix",
@@ -4471,7 +4471,7 @@ def main():
     devlog_ids = [entry.get("id", "") for entry in app_module.DEVLOG_ENTRIES]
     devlog_dates = [entry.get("date", "") for entry in app_module.DEVLOG_ENTRIES]
     check("/devlog entries have the exact schema, unique slugs and valid categories",
-          len(set(devlog_ids)) == 80
+          len(set(devlog_ids)) == 81
           and all(re.fullmatch(r"[a-z0-9-]+", entry_id) for entry_id in devlog_ids)
           and all(set(entry) == required_devlog_keys for entry in app_module.DEVLOG_ENTRIES)
           and all(entry["category"] in valid_devlog_categories
@@ -4479,7 +4479,7 @@ def main():
           and all(isinstance(entry["commits"], list)
                   for entry in app_module.DEVLOG_ENTRIES)
           and devlog_dates == sorted(devlog_dates, reverse=True)
-          and devlog_dates[0] == "2026-12-27"
+          and devlog_dates[0] == "2026-12-28"
           and devlog_dates[-1] == "2026-09-24")
     check("/devlog entries all carry a valid weight tier",
           all(entry.get("tier") in valid_devlog_tiers
@@ -4989,12 +4989,12 @@ def main():
         "herath-shivratri": ("Herath", "Maha Shivratri", "Watuk"),
         "navreh-kashmiri-new-year": ("Navreh", "Kashmiri New Year", "Thaal"),
         "zyeth-atham-kheer-bhawani-mela": ("Zyeshtha Ashtami", "Kheer Bhawani"),
-        "pann-pooja-vinayak-tsoram": ("Pann", "Roth Pooja", "Bib Garab Maj"),
+        "pann-pooja-vinayak-tsoram": ("Pann", "Roth Puja", "Bib Garab Maj"),
         "kaw-punim": ("Kaw Punim", "Kava Punim", "Taher"),
         "khetsimavas": ("Khichri Amavasya", "Khechmaavas", "Yaksha"),
         "hur-ashtami": ("Hur Ashtami", "Hur Aetham", "Herath"),
         "zang-trai": ("Zang Trai", "Kashmiri New Year"),
-        "haar-atham": ("Haar Atham", "Ashadha Shukla Ashtami", "Har"),
+        "haar-atham": ("Haar Aetham", "Ashadha Shukla Ashtami", "Har"),
         "shravan-punim-raksha-bandhan": ("Shravan Punim", "Raksha Bandhan", "Shravana Purnima"),
         "zarmae-satam-janmashtami": ("Zarmae Satam", "Janmashtami", "nishita"),
         "kambari-mavas": ("Kambari Mavas", "ancestors", "Ashwin Krishna Amavasya"),

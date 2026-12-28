@@ -1,85 +1,85 @@
 {
   "2026-01-01": {
-    "tithi": "Pausha Shukla Dwadashi",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Dwadashi"
-  },
-  "2026-01-02": {
     "tithi": "Pausha Shukla Trayodashi",
     "lunarMonth": "Pausha",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi"
   },
-  "2026-01-03": {
+  "2026-01-02": {
     "tithi": "Pausha Shukla Chaturdashi",
     "lunarMonth": "Pausha",
     "paksha": "Shukla",
     "lunarDay": "Chaturdashi"
   },
-  "2026-01-04": {
-    "tithi": "Pausha Krishna Prathama",
+  "2026-01-03": {
+    "tithi": "Pausha Shukla Purnima",
     "lunarMonth": "Pausha",
+    "paksha": "Shukla",
+    "lunarDay": "Purnima"
+  },
+  "2026-01-04": {
+    "tithi": "Magha Krishna Pratipada",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
   "2026-01-05": {
-    "tithi": "Pausha Krishna Dwitiya",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Dwitiya",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Dwitiya"
   },
   "2026-01-06": {
-    "tithi": "Pausha Krishna Tritiya",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Tritiya",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Tritiya"
   },
   "2026-01-07": {
-    "tithi": "Pausha Krishna Chaturthi",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Chaturthi"
-  },
-  "2026-01-08": {
-    "tithi": "Pausha Krishna Panchami",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Panchami",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Panchami"
   },
-  "2026-01-09": {
-    "tithi": "Pausha Krishna Shashthi",
-    "lunarMonth": "Pausha",
+  "2026-01-08": {
+    "tithi": "Magha Krishna Shashthi",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Shashthi"
   },
+  "2026-01-09": {
+    "tithi": "Magha Krishna Saptami",
+    "lunarMonth": "Magha",
+    "paksha": "Krishna",
+    "lunarDay": "Saptami"
+  },
   "2026-01-10": {
-    "tithi": "Pausha Krishna Saptami",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Saptami",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Saptami"
   },
   "2026-01-11": {
-    "tithi": "Pausha Krishna Ashtami",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Ashtami",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Ashtami"
   },
   "2026-01-12": {
-    "tithi": "Pausha Krishna Navami",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Navami",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Navami"
   },
   "2026-01-13": {
-    "tithi": "Pausha Krishna Dashami",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Dashami",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Dashami"
   },
   "2026-01-14": {
-    "tithi": "Pausha Krishna Ekadashi",
-    "lunarMonth": "Pausha",
+    "tithi": "Magha Krishna Ekadashi",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi"
   },
@@ -103,16 +103,15 @@
   },
   "2026-01-18": {
     "tithi": "Magha Krishna Amavasya",
-    "observance": "Khetsi Mavas (Khichdi Amavasya)",
+    "lunarMonth": "Magha",
     "paksha": "Krishna",
-    "lunarDay": "Amavasya",
-    "lunarMonth": "Magha"
+    "lunarDay": "Amavasya"
   },
   "2026-01-19": {
-    "tithi": "Magha Shukla Prathama",
+    "tithi": "Magha Shukla Pratipada",
     "lunarMonth": "Magha",
     "paksha": "Shukla",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
   "2026-01-20": {
     "tithi": "Magha Shukla Dwitiya",
@@ -128,17 +127,17 @@
   },
   "2026-01-22": {
     "tithi": "Magha Shukla Chaturthi",
-    "observance": "Gauri Tritiya (Gauri Tsoram)",
     "lunarMonth": "Magha",
     "paksha": "Shukla",
-    "lunarDay": "Chaturthi"
+    "lunarDay": "Chaturthi",
+    "observance": "Gauri Tritiya (Gauri Tsoram)"
   },
   "2026-01-23": {
     "tithi": "Magha Shukla Panchami",
-    "observance": "Basant Panchami",
+    "lunarMonth": "Magha",
     "paksha": "Shukla",
     "lunarDay": "Panchami",
-    "lunarMonth": "Magha"
+    "observance": "Basant Panchami"
   },
   "2026-01-24": {
     "tithi": "Magha Shukla Shashthi",
@@ -173,14 +172,13 @@
   },
   "2026-01-29": {
     "tithi": "Magha Shukla Ekadashi",
-    "observance": "Bheema Ekadashi (Jaya Ekadashi)",
     "lunarMonth": "Magha",
     "paksha": "Shukla",
-    "lunarDay": "Ekadashi"
+    "lunarDay": "Ekadashi",
+    "observance": "Bheema Ekadashi (Jaya Ekadashi)"
   },
   "2026-01-30": {
     "tithi": "Magha Shukla Dwadashi",
-    "observance": "Bheema Ekadashi (Jaya Ekadashi)",
     "lunarMonth": "Magha",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi"
@@ -192,71 +190,67 @@
     "lunarDay": "Trayodashi"
   },
   "2026-02-01": {
-    "tithi": "Magha Shukla Chaturdashi",
-    "observance": "Kaw Punim (Magha Purnima)",
-    "paksha": "Shukla",
-    "lunarDay": "Chaturdashi",
-    "lunarMonth": "Magha"
-  },
-  "2026-02-02": {
-    "tithi": "Phalguna Shukla Purnima",
-    "lunarMonth": "Phalguna",
+    "tithi": "Magha Shukla Purnima",
+    "lunarMonth": "Magha",
     "paksha": "Shukla",
     "lunarDay": "Purnima"
   },
-  "2026-02-03": {
-    "tithi": "Phalguna Krishna Prathama",
+  "2026-02-02": {
+    "tithi": "Phalguna Krishna Pratipada",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
-  "2026-02-04": {
+  "2026-02-03": {
     "tithi": "Phalguna Krishna Dwitiya",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
     "lunarDay": "Dwitiya"
   },
-  "2026-02-05": {
+  "2026-02-04": {
     "tithi": "Phalguna Krishna Tritiya",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
     "lunarDay": "Tritiya"
   },
-  "2026-02-06": {
+  "2026-02-05": {
     "tithi": "Phalguna Krishna Chaturthi",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
     "lunarDay": "Chaturthi"
   },
-  "2026-02-07": {
+  "2026-02-06": {
     "tithi": "Phalguna Krishna Panchami",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
     "lunarDay": "Panchami"
   },
-  "2026-02-08": {
+  "2026-02-07": {
     "tithi": "Phalguna Krishna Shashthi",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
     "lunarDay": "Shashthi"
   },
-  "2026-02-09": {
+  "2026-02-08": {
     "tithi": "Phalguna Krishna Saptami",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
-    "lunarDay": "Saptami",
-    "observance": "Hur Ashtami"
+    "lunarDay": "Saptami"
+  },
+  "2026-02-09": {
+    "tithi": "Phalguna Krishna Ashtami",
+    "lunarMonth": "Phalguna",
+    "paksha": "Krishna",
+    "lunarDay": "Ashtami"
   },
   "2026-02-10": {
     "tithi": "Phalguna Krishna Ashtami",
-    "observance": "Hur Ashtami (Hur Aetham)",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
     "lunarDay": "Ashtami"
   },
   "2026-02-11": {
     "tithi": "Phalguna Krishna Navami",
-    "observance": "Hur Navami (Hur Navum)",
     "lunarMonth": "Phalguna",
     "paksha": "Krishna",
     "lunarDay": "Navami"
@@ -281,10 +275,9 @@
   },
   "2026-02-15": {
     "tithi": "Phalguna Krishna Trayodashi",
-    "observance": "Herath (Maha Shivratri - Walakh Tsoram / Trayodashi)",
+    "lunarMonth": "Phalguna",
     "paksha": "Krishna",
-    "lunarDay": "Trayodashi",
-    "lunarMonth": "Phalguna"
+    "lunarDay": "Trayodashi"
   },
   "2026-02-16": {
     "tithi": "Phalguna Krishna Chaturdashi",
@@ -295,16 +288,15 @@
   },
   "2026-02-17": {
     "tithi": "Phalguna Krishna Amavasya",
-    "observance": "Doon Mavas (Amavasya)",
     "lunarMonth": "Phalguna",
-    "lunarDay": "Amavasya",
-    "paksha": "Krishna"
+    "paksha": "Krishna",
+    "lunarDay": "Amavasya"
   },
   "2026-02-18": {
-    "tithi": "Phalguna Shukla Prathama",
+    "tithi": "Phalguna Shukla Pratipada",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
   "2026-02-19": {
     "tithi": "Phalguna Shukla Dwitiya",
@@ -337,79 +329,78 @@
     "lunarDay": "Shashthi"
   },
   "2026-02-24": {
-    "tithi": "Phalguna Shukla Saptami",
-    "observance": "Teel Aetham",
-    "lunarMonth": "Phalguna",
-    "paksha": "Shukla",
-    "lunarDay": "Saptami"
-  },
-  "2026-02-25": {
     "tithi": "Phalguna Shukla Ashtami",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
-    "lunarDay": "Ashtami"
+    "lunarDay": "Ashtami",
+    "observance": "Teel Aetham"
   },
-  "2026-02-26": {
+  "2026-02-25": {
     "tithi": "Phalguna Shukla Navami",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
     "lunarDay": "Navami"
   },
-  "2026-02-27": {
+  "2026-02-26": {
     "tithi": "Phalguna Shukla Dashami",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
     "lunarDay": "Dashami"
   },
-  "2026-02-28": {
+  "2026-02-27": {
     "tithi": "Phalguna Shukla Ekadashi",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
     "lunarDay": "Ekadashi"
   },
-  "2026-03-01": {
+  "2026-02-28": {
     "tithi": "Phalguna Shukla Dwadashi",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi"
   },
-  "2026-03-02": {
+  "2026-03-01": {
     "tithi": "Phalguna Shukla Trayodashi",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi"
   },
-  "2026-03-03": {
+  "2026-03-02": {
     "tithi": "Phalguna Shukla Chaturdashi",
     "lunarMonth": "Phalguna",
     "paksha": "Shukla",
-    "lunarDay": "Chaturdashi",
-    "observance": "Chhotah Hur"
+    "lunarDay": "Chaturdashi"
+  },
+  "2026-03-03": {
+    "tithi": "Phalguna Shukla Purnima",
+    "lunarMonth": "Phalguna",
+    "paksha": "Shukla",
+    "lunarDay": "Purnima"
   },
   "2026-03-04": {
-    "tithi": "Phalguna Shukla Purnima",
-    "observance": "Holi",
-    "paksha": "Shukla",
-    "lunarDay": "Purnima",
-    "lunarMonth": "Phalguna"
-  },
-  "2026-03-05": {
-    "tithi": "Chaitra Krishna Prathama",
+    "tithi": "Chaitra Krishna Pratipada",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada",
+    "observance": "Holi"
   },
-  "2026-03-06": {
+  "2026-03-05": {
     "tithi": "Chaitra Krishna Dwitiya",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
     "lunarDay": "Dwitiya"
   },
-  "2026-03-07": {
+  "2026-03-06": {
     "tithi": "Chaitra Krishna Tritiya",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
     "lunarDay": "Tritiya"
+  },
+  "2026-03-07": {
+    "tithi": "Chaitra Krishna Chaturthi",
+    "lunarMonth": "Chaitra",
+    "paksha": "Krishna",
+    "lunarDay": "Chaturthi"
   },
   "2026-03-08": {
     "tithi": "Chaitra Krishna Panchami",
@@ -448,42 +439,41 @@
     "lunarDay": "Dashami"
   },
   "2026-03-14": {
+    "tithi": "Chaitra Krishna Dashami",
+    "lunarMonth": "Chaitra",
+    "paksha": "Krishna",
+    "lunarDay": "Dashami"
+  },
+  "2026-03-15": {
     "tithi": "Chaitra Krishna Ekadashi",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi"
   },
-  "2026-03-15": {
+  "2026-03-16": {
     "tithi": "Chaitra Krishna Dwadashi",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
     "lunarDay": "Dwadashi"
   },
-  "2026-03-16": {
+  "2026-03-17": {
     "tithi": "Chaitra Krishna Trayodashi",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
     "lunarDay": "Trayodashi"
   },
-  "2026-03-17": {
+  "2026-03-18": {
     "tithi": "Chaitra Krishna Chaturdashi",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
-    "lunarDay": "Chaturdashi"
+    "lunarDay": "Chaturdashi",
+    "observance": "Thaal Barun"
   },
-  "2026-03-18": {
+  "2026-03-19": {
     "tithi": "Chaitra Krishna Amavasya",
-    "observance": "Thaal Barun",
     "lunarMonth": "Chaitra",
     "paksha": "Krishna",
     "lunarDay": "Amavasya"
-  },
-  "2026-03-19": {
-    "tithi": "Chaitra Shukla Prathama",
-    "observance": "Navreh (Kashmiri New Year / Chaitra Shukla Pratipada)",
-    "paksha": "Shukla",
-    "lunarDay": "Prathama",
-    "lunarMonth": "Chaitra"
   },
   "2026-03-20": {
     "tithi": "Chaitra Shukla Dwitiya",
@@ -493,7 +483,6 @@
   },
   "2026-03-21": {
     "tithi": "Chaitra Shukla Tritiya",
-    "observance": "Zang Trai",
     "lunarMonth": "Chaitra",
     "paksha": "Shukla",
     "lunarDay": "Tritiya"
@@ -518,17 +507,17 @@
   },
   "2026-03-25": {
     "tithi": "Chaitra Shukla Saptami",
-    "observance": "Durga Ashtami (Navratra Aetham)",
     "lunarMonth": "Chaitra",
     "paksha": "Shukla",
-    "lunarDay": "Saptami"
+    "lunarDay": "Saptami",
+    "observance": "Durga Ashtami (Navratra Aetham)"
   },
   "2026-03-26": {
     "tithi": "Chaitra Shukla Ashtami",
-    "observance": "Ram Navami",
+    "lunarMonth": "Chaitra",
     "paksha": "Shukla",
     "lunarDay": "Ashtami",
-    "lunarMonth": "Chaitra"
+    "observance": "Ram Navami"
   },
   "2026-03-27": {
     "tithi": "Chaitra Shukla Navami",
@@ -574,10 +563,10 @@
     "lunarDay": "Purnima"
   },
   "2026-04-03": {
-    "tithi": "Vaishakha Krishna Prathama",
+    "tithi": "Vaishakha Krishna Pratipada",
     "lunarMonth": "Vaishakha",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
   "2026-04-04": {
     "tithi": "Vaishakha Krishna Dwitiya",
@@ -641,10 +630,10 @@
   },
   "2026-04-14": {
     "tithi": "Vaishakha Krishna Dwadashi",
-    "observance": "Baisakhi (Mesha Sankranti)",
     "lunarMonth": "Vaishakha",
     "paksha": "Krishna",
-    "lunarDay": "Dwadashi"
+    "lunarDay": "Dwadashi",
+    "observance": "Baisakhi (Mesha Sankranti)"
   },
   "2026-04-15": {
     "tithi": "Vaishakha Krishna Trayodashi",
@@ -665,10 +654,10 @@
     "lunarDay": "Amavasya"
   },
   "2026-04-18": {
-    "tithi": "Vaishakha Shukla Prathama",
+    "tithi": "Vaishakha Shukla Pratipada",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
   "2026-04-19": {
     "tithi": "Vaishakha Shukla Dwitiya",
@@ -683,95 +672,95 @@
     "lunarDay": "Tritiya"
   },
   "2026-04-21": {
-    "tithi": "Vaishakha Shukla Chaturthi",
-    "lunarMonth": "Vaishakha",
-    "paksha": "Shukla",
-    "lunarDay": "Chaturthi"
-  },
-  "2026-04-22": {
     "tithi": "Vaishakha Shukla Panchami",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Panchami"
   },
-  "2026-04-23": {
+  "2026-04-22": {
     "tithi": "Vaishakha Shukla Shashthi",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Shashthi"
   },
-  "2026-04-24": {
+  "2026-04-23": {
     "tithi": "Vaishakha Shukla Saptami",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Saptami"
   },
-  "2026-04-25": {
+  "2026-04-24": {
     "tithi": "Vaishakha Shukla Ashtami",
-    "observance": "Bhadrakali Jayanti",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Ashtami"
   },
-  "2026-04-26": {
+  "2026-04-25": {
     "tithi": "Vaishakha Shukla Navami",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
-    "lunarDay": "Navami"
+    "lunarDay": "Navami",
+    "observance": "Bhadrakali Jayanti"
   },
-  "2026-04-27": {
+  "2026-04-26": {
     "tithi": "Vaishakha Shukla Dashami",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Dashami"
   },
-  "2026-04-28": {
+  "2026-04-27": {
     "tithi": "Vaishakha Shukla Ekadashi",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Ekadashi"
   },
-  "2026-04-29": {
+  "2026-04-28": {
     "tithi": "Vaishakha Shukla Dwadashi",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi"
   },
-  "2026-04-30": {
+  "2026-04-29": {
     "tithi": "Vaishakha Shukla Trayodashi",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi"
   },
-  "2026-05-01": {
+  "2026-04-30": {
     "tithi": "Vaishakha Shukla Chaturdashi",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Chaturdashi"
   },
-  "2026-05-02": {
+  "2026-05-01": {
     "tithi": "Vaishakha Shukla Purnima",
     "lunarMonth": "Vaishakha",
     "paksha": "Shukla",
     "lunarDay": "Purnima"
   },
-  "2026-05-03": {
-    "tithi": "Jyeshtha Krishna Prathama",
+  "2026-05-02": {
+    "tithi": "Jyeshtha Krishna Pratipada",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
-  "2026-05-04": {
+  "2026-05-03": {
     "tithi": "Jyeshtha Krishna Dwitiya",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Dwitiya"
   },
-  "2026-05-05": {
+  "2026-05-04": {
     "tithi": "Jyeshtha Krishna Tritiya",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Tritiya"
+  },
+  "2026-05-05": {
+    "tithi": "Jyeshtha Krishna Chaturthi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Krishna",
+    "lunarDay": "Chaturthi"
   },
   "2026-05-06": {
     "tithi": "Jyeshtha Krishna Chaturthi",
@@ -798,40 +787,40 @@
     "lunarDay": "Saptami"
   },
   "2026-05-10": {
+    "tithi": "Jyeshtha Krishna Ashtami",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Krishna",
+    "lunarDay": "Ashtami"
+  },
+  "2026-05-11": {
     "tithi": "Jyeshtha Krishna Navami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Navami"
   },
-  "2026-05-11": {
+  "2026-05-12": {
     "tithi": "Jyeshtha Krishna Dashami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Dashami"
   },
-  "2026-05-12": {
+  "2026-05-13": {
     "tithi": "Jyeshtha Krishna Ekadashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi"
   },
-  "2026-05-13": {
+  "2026-05-14": {
     "tithi": "Jyeshtha Krishna Dwadashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Dwadashi"
   },
-  "2026-05-14": {
+  "2026-05-15": {
     "tithi": "Jyeshtha Krishna Trayodashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Trayodashi"
-  },
-  "2026-05-15": {
-    "tithi": "Jyeshtha Krishna Chaturdashi",
-    "lunarMonth": "Jyeshtha",
-    "paksha": "Krishna",
-    "lunarDay": "Chaturdashi"
   },
   "2026-05-16": {
     "tithi": "Jyeshtha Krishna Amavasya",
@@ -840,492 +829,490 @@
     "lunarDay": "Amavasya"
   },
   "2026-05-17": {
-    "tithi": "Jyeshtha Shukla Prathama",
-    "observance": "Adhik Jyeshtha (Mala Maas) Begins",
+    "tithi": "Jyeshtha (Adhik) Shukla Pratipada",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
-    "lunarDay": "Prathama",
-    "isAdhik": true
+    "lunarDay": "Pratipada",
+    "isAdhik": true,
+    "observance": "Adhik Jyeshtha (Mala Maas) Begins"
   },
   "2026-05-18": {
-    "tithi": "Jyeshtha Shukla Dwitiya",
+    "tithi": "Jyeshtha (Adhik) Shukla Dwitiya",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Dwitiya",
     "isAdhik": true
   },
   "2026-05-19": {
-    "tithi": "Jyeshtha Shukla Tritiya",
+    "tithi": "Jyeshtha (Adhik) Shukla Tritiya",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Tritiya",
     "isAdhik": true
   },
   "2026-05-20": {
-    "tithi": "Jyeshtha Shukla Chaturthi",
+    "tithi": "Jyeshtha (Adhik) Shukla Chaturthi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Chaturthi",
     "isAdhik": true
   },
   "2026-05-21": {
-    "tithi": "Jyeshtha Shukla Panchami",
+    "tithi": "Jyeshtha (Adhik) Shukla Panchami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Panchami",
     "isAdhik": true
   },
   "2026-05-22": {
-    "tithi": "Jyeshtha Shukla Shashthi",
+    "tithi": "Jyeshtha (Adhik) Shukla Shashthi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Shashthi",
     "isAdhik": true
   },
   "2026-05-23": {
-    "tithi": "Jyeshtha Shukla Saptami",
-    "observance": "Ganga Saptami",
-    "lunarMonth": "Jyeshtha",
-    "paksha": "Shukla",
-    "lunarDay": "Saptami",
-    "isAdhik": true
-  },
-  "2026-05-24": {
-    "tithi": "Jyeshtha Shukla Ashtami",
+    "tithi": "Jyeshtha (Adhik) Shukla Ashtami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Ashtami",
     "isAdhik": true
   },
-  "2026-05-25": {
-    "tithi": "Jyeshtha Shukla Navami",
+  "2026-05-24": {
+    "tithi": "Jyeshtha (Adhik) Shukla Navami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Navami",
     "isAdhik": true
   },
-  "2026-05-26": {
-    "tithi": "Jyeshtha Shukla Dashami",
+  "2026-05-25": {
+    "tithi": "Jyeshtha (Adhik) Shukla Dashami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Dashami",
     "isAdhik": true
   },
+  "2026-05-26": {
+    "tithi": "Jyeshtha (Adhik) Shukla Ekadashi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Ekadashi",
+    "isAdhik": true
+  },
   "2026-05-27": {
-    "tithi": "Jyeshtha Shukla Ekadashi",
+    "tithi": "Jyeshtha (Adhik) Shukla Ekadashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Ekadashi",
     "isAdhik": true
   },
   "2026-05-28": {
-    "tithi": "Jyeshtha Shukla Dwadashi",
+    "tithi": "Jyeshtha (Adhik) Shukla Dwadashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi",
     "isAdhik": true
   },
   "2026-05-29": {
-    "tithi": "Jyeshtha Shukla Trayodashi",
+    "tithi": "Jyeshtha (Adhik) Shukla Trayodashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi",
     "isAdhik": true
   },
   "2026-05-30": {
-    "tithi": "Jyeshtha Shukla Chaturdashi",
+    "tithi": "Jyeshtha (Adhik) Shukla Chaturdashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Chaturdashi",
     "isAdhik": true
   },
   "2026-05-31": {
-    "tithi": "Jyeshtha Shukla Purnima",
+    "tithi": "Jyeshtha (Adhik) Shukla Purnima",
     "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
     "lunarDay": "Purnima",
     "isAdhik": true
   },
   "2026-06-01": {
-    "tithi": "Jyeshtha Krishna Prathama",
+    "tithi": "Jyeshtha (Adhik) Krishna Pratipada",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
-    "lunarDay": "Prathama",
+    "lunarDay": "Pratipada",
     "isAdhik": true
   },
   "2026-06-02": {
-    "tithi": "Jyeshtha Krishna Dwitiya",
+    "tithi": "Jyeshtha (Adhik) Krishna Dwitiya",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Dwitiya",
     "isAdhik": true
   },
   "2026-06-03": {
-    "tithi": "Jyeshtha Krishna Tritiya",
+    "tithi": "Jyeshtha (Adhik) Krishna Tritiya",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Tritiya",
     "isAdhik": true
   },
   "2026-06-04": {
-    "tithi": "Jyeshtha Krishna Chaturthi",
+    "tithi": "Jyeshtha (Adhik) Krishna Chaturthi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Chaturthi",
     "isAdhik": true
   },
   "2026-06-05": {
-    "tithi": "Jyeshtha Krishna Panchami",
+    "tithi": "Jyeshtha (Adhik) Krishna Panchami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Panchami",
     "isAdhik": true
   },
   "2026-06-06": {
-    "tithi": "Jyeshtha Krishna Shashthi",
+    "tithi": "Jyeshtha (Adhik) Krishna Shashthi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Shashthi",
     "isAdhik": true
   },
   "2026-06-07": {
-    "tithi": "Jyeshtha Krishna Saptami",
+    "tithi": "Jyeshtha (Adhik) Krishna Saptami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Saptami",
     "isAdhik": true
   },
   "2026-06-08": {
-    "tithi": "Jyeshtha Krishna Ashtami",
+    "tithi": "Jyeshtha (Adhik) Krishna Ashtami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Ashtami",
     "isAdhik": true
   },
   "2026-06-09": {
-    "tithi": "Jyeshtha Krishna Navami",
+    "tithi": "Jyeshtha (Adhik) Krishna Navami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Navami",
     "isAdhik": true
   },
   "2026-06-10": {
-    "tithi": "Jyeshtha Krishna Dashami",
+    "tithi": "Jyeshtha (Adhik) Krishna Dashami",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Dashami",
     "isAdhik": true
   },
   "2026-06-11": {
-    "tithi": "Jyeshtha Krishna Ekadashi",
+    "tithi": "Jyeshtha (Adhik) Krishna Ekadashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi",
     "isAdhik": true
   },
   "2026-06-12": {
-    "tithi": "Jyeshtha Krishna Dwadashi",
+    "tithi": "Jyeshtha (Adhik) Krishna Dwadashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Dwadashi",
     "isAdhik": true
   },
   "2026-06-13": {
-    "tithi": "Jyeshtha Krishna Trayodashi",
+    "tithi": "Jyeshtha (Adhik) Krishna Trayodashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Trayodashi",
     "isAdhik": true
   },
   "2026-06-14": {
-    "tithi": "Jyeshtha Krishna Chaturdashi",
+    "tithi": "Jyeshtha (Adhik) Krishna Chaturdashi",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Chaturdashi",
     "isAdhik": true
   },
   "2026-06-15": {
-    "tithi": "Jyeshtha Krishna Amavasya",
-    "observance": "Adhik Jyeshtha (Mala Maas) Ends",
+    "tithi": "Jyeshtha (Adhik) Krishna Amavasya",
     "lunarMonth": "Jyeshtha",
     "paksha": "Krishna",
     "lunarDay": "Amavasya",
-    "isAdhik": true
+    "isAdhik": true,
+    "observance": "Adhik Jyeshtha (Mala Maas) Ends"
   },
   "2026-06-16": {
-    "tithi": "Ashadha Shukla Prathama",
-    "lunarMonth": "Ashadha",
+    "tithi": "Jyeshtha Shukla Dwitiya",
+    "lunarMonth": "Jyeshtha",
     "paksha": "Shukla",
-    "lunarDay": "Prathama"
+    "lunarDay": "Dwitiya"
   },
   "2026-06-17": {
+    "tithi": "Jyeshtha Shukla Tritiya",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Tritiya"
+  },
+  "2026-06-18": {
+    "tithi": "Jyeshtha Shukla Chaturthi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Chaturthi"
+  },
+  "2026-06-19": {
+    "tithi": "Jyeshtha Shukla Panchami",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Panchami"
+  },
+  "2026-06-20": {
+    "tithi": "Jyeshtha Shukla Shashthi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Shashthi"
+  },
+  "2026-06-21": {
+    "tithi": "Jyeshtha Shukla Saptami",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Saptami"
+  },
+  "2026-06-22": {
+    "tithi": "Jyeshtha Shukla Ashtami",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Ashtami"
+  },
+  "2026-06-23": {
+    "tithi": "Jyeshtha Shukla Navami",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Navami",
+    "observance": "Mata Kheer Bhawani Mela (Jyeshtha Ashtami - Tulmulla)"
+  },
+  "2026-06-24": {
+    "tithi": "Jyeshtha Shukla Dashami",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Dashami"
+  },
+  "2026-06-25": {
+    "tithi": "Jyeshtha Shukla Ekadashi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Ekadashi",
+    "observance": "Nirjala Ekadashi"
+  },
+  "2026-06-26": {
+    "tithi": "Jyeshtha Shukla Dwadashi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Dwadashi"
+  },
+  "2026-06-27": {
+    "tithi": "Jyeshtha Shukla Trayodashi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Trayodashi"
+  },
+  "2026-06-28": {
+    "tithi": "Jyeshtha Shukla Chaturdashi",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Chaturdashi",
+    "observance": "Jwala Mukhi Mela (Khrew)"
+  },
+  "2026-06-29": {
+    "tithi": "Jyeshtha Shukla Purnima",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Purnima"
+  },
+  "2026-06-30": {
+    "tithi": "Jyeshtha Shukla Purnima",
+    "lunarMonth": "Jyeshtha",
+    "paksha": "Shukla",
+    "lunarDay": "Purnima"
+  },
+  "2026-07-01": {
+    "tithi": "Ashadha Krishna Pratipada",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Pratipada"
+  },
+  "2026-07-02": {
+    "tithi": "Ashadha Krishna Dwitiya",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Dwitiya"
+  },
+  "2026-07-03": {
+    "tithi": "Ashadha Krishna Tritiya",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Tritiya"
+  },
+  "2026-07-04": {
+    "tithi": "Ashadha Krishna Chaturthi",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Chaturthi"
+  },
+  "2026-07-05": {
+    "tithi": "Ashadha Krishna Panchami",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Panchami"
+  },
+  "2026-07-06": {
+    "tithi": "Ashadha Krishna Shashthi",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Shashthi"
+  },
+  "2026-07-07": {
+    "tithi": "Ashadha Krishna Saptami",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Saptami"
+  },
+  "2026-07-08": {
+    "tithi": "Ashadha Krishna Ashtami",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Ashtami"
+  },
+  "2026-07-09": {
+    "tithi": "Ashadha Krishna Navami",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Navami"
+  },
+  "2026-07-10": {
+    "tithi": "Ashadha Krishna Dashami",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Dashami"
+  },
+  "2026-07-11": {
+    "tithi": "Ashadha Krishna Dwadashi",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Dwadashi"
+  },
+  "2026-07-12": {
+    "tithi": "Ashadha Krishna Trayodashi",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Trayodashi"
+  },
+  "2026-07-13": {
+    "tithi": "Ashadha Krishna Chaturdashi",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Chaturdashi"
+  },
+  "2026-07-14": {
+    "tithi": "Ashadha Krishna Amavasya",
+    "lunarMonth": "Ashadha",
+    "paksha": "Krishna",
+    "lunarDay": "Amavasya"
+  },
+  "2026-07-15": {
+    "tithi": "Ashadha Shukla Pratipada",
+    "lunarMonth": "Ashadha",
+    "paksha": "Shukla",
+    "lunarDay": "Pratipada"
+  },
+  "2026-07-16": {
     "tithi": "Ashadha Shukla Dwitiya",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Dwitiya"
   },
-  "2026-06-18": {
+  "2026-07-17": {
     "tithi": "Ashadha Shukla Tritiya",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Tritiya"
   },
-  "2026-06-19": {
-    "tithi": "Ashadha Shukla Chaturthi",
-    "lunarMonth": "Ashadha",
-    "paksha": "Shukla",
-    "lunarDay": "Chaturthi"
-  },
-  "2026-06-20": {
+  "2026-07-18": {
     "tithi": "Ashadha Shukla Panchami",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Panchami"
   },
-  "2026-06-21": {
+  "2026-07-19": {
     "tithi": "Ashadha Shukla Shashthi",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Shashthi"
   },
-  "2026-06-22": {
+  "2026-07-20": {
     "tithi": "Ashadha Shukla Saptami",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Saptami"
   },
-  "2026-06-23": {
+  "2026-07-21": {
     "tithi": "Ashadha Shukla Ashtami",
-    "observance": "Mata Kheer Bhawani Mela (Jyeshtha Ashtami - Tulmulla)",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Ashtami"
   },
-  "2026-06-24": {
+  "2026-07-22": {
     "tithi": "Ashadha Shukla Navami",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Navami"
   },
-  "2026-06-25": {
+  "2026-07-23": {
+    "tithi": "Ashadha Shukla Navami",
+    "lunarMonth": "Ashadha",
+    "paksha": "Shukla",
+    "lunarDay": "Navami"
+  },
+  "2026-07-24": {
     "tithi": "Ashadha Shukla Dashami",
-    "observance": "Nirjala Ekadashi",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Dashami"
   },
-  "2026-06-26": {
+  "2026-07-25": {
     "tithi": "Ashadha Shukla Ekadashi",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Ekadashi"
   },
-  "2026-06-27": {
+  "2026-07-26": {
     "tithi": "Ashadha Shukla Dwadashi",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi"
   },
-  "2026-06-28": {
+  "2026-07-27": {
     "tithi": "Ashadha Shukla Trayodashi",
-    "observance": "Jwala Mukhi Mela (Khrew)",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi"
   },
-  "2026-06-29": {
+  "2026-07-28": {
     "tithi": "Ashadha Shukla Chaturdashi",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
     "lunarDay": "Chaturdashi"
   },
-  "2026-06-30": {
+  "2026-07-29": {
     "tithi": "Ashadha Shukla Purnima",
     "lunarMonth": "Ashadha",
     "paksha": "Shukla",
-    "lunarDay": "Purnima"
-  },
-  "2026-07-01": {
-    "tithi": "Ashadha Krishna Prathama",
-    "lunarMonth": "Ashadha",
-    "paksha": "Krishna",
-    "lunarDay": "Prathama"
-  },
-  "2026-07-02": {
-    "tithi": "Shravana Krishna Dwitiya",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Dwitiya"
-  },
-  "2026-07-03": {
-    "tithi": "Shravana Krishna Tritiya",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Tritiya"
-  },
-  "2026-07-04": {
-    "tithi": "Shravana Krishna Chaturthi",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Chaturthi"
-  },
-  "2026-07-05": {
-    "tithi": "Shravana Krishna Panchami",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Panchami"
-  },
-  "2026-07-06": {
-    "tithi": "Shravana Krishna Shashthi",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Shashthi"
-  },
-  "2026-07-07": {
-    "tithi": "Shravana Krishna Saptami",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Saptami"
-  },
-  "2026-07-08": {
-    "tithi": "Shravana Krishna Ashtami",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Ashtami"
-  },
-  "2026-07-09": {
-    "tithi": "Shravana Krishna Navami",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Navami"
-  },
-  "2026-07-10": {
-    "tithi": "Shravana Krishna Dashami",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Dashami"
-  },
-  "2026-07-11": {
-    "tithi": "Shravana Krishna Ekadashi",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Ekadashi"
-  },
-  "2026-07-12": {
-    "tithi": "Shravana Krishna Trayodashi",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Trayodashi"
-  },
-  "2026-07-13": {
-    "tithi": "Shravana Krishna Chaturdashi",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Chaturdashi"
-  },
-  "2026-07-14": {
-    "tithi": "Shravana Krishna Amavasya",
-    "lunarMonth": "Shravana",
-    "paksha": "Krishna",
-    "lunarDay": "Amavasya"
-  },
-  "2026-07-15": {
-    "tithi": "Shravana Shukla Prathama",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Prathama"
-  },
-  "2026-07-16": {
-    "tithi": "Shravana Shukla Dwitiya",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Dwitiya"
-  },
-  "2026-07-17": {
-    "tithi": "Shravana Shukla Tritiya",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Tritiya"
-  },
-  "2026-07-18": {
-    "tithi": "Shravana Shukla Chaturthi",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Chaturthi"
-  },
-  "2026-07-19": {
-    "tithi": "Shravana Shukla Panchami",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Panchami"
-  },
-  "2026-07-20": {
-    "tithi": "Shravana Shukla Shashthi",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Shashthi"
-  },
-  "2026-07-21": {
-    "tithi": "Shravana Shukla Saptami",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Saptami"
-  },
-  "2026-07-22": {
-    "tithi": "Shravana Shukla Ashtami",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Ashtami",
-    "observance": "Har Ashtami"
-  },
-  "2026-07-23": {
-    "tithi": "Shravana Shukla Navami",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Navami"
-  },
-  "2026-07-24": {
-    "tithi": "Shravana Shukla Dashami",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Dashami"
-  },
-  "2026-07-25": {
-    "tithi": "Shravana Shukla Ekadashi",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Ekadashi"
-  },
-  "2026-07-26": {
-    "tithi": "Shravana Shukla Dwadashi",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Dwadashi"
-  },
-  "2026-07-27": {
-    "tithi": "Shravana Shukla Trayodashi",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Trayodashi"
-  },
-  "2026-07-28": {
-    "tithi": "Shravana Shukla Chaturdashi",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Chaturdashi"
-  },
-  "2026-07-29": {
-    "tithi": "Shravana Shukla Purnima",
-    "observance": "Vyas Purnima / Guru Purnima",
-    "lunarMonth": "Shravana",
-    "paksha": "Shukla",
-    "lunarDay": "Purnima"
+    "lunarDay": "Purnima",
+    "observance": "Vyas Purnima / Guru Purnima"
   },
   "2026-07-30": {
-    "tithi": "Shravana Krishna Prathama",
+    "tithi": "Shravana Krishna Pratipada",
     "lunarMonth": "Shravana",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
   "2026-07-31": {
     "tithi": "Shravana Krishna Dwitiya",
@@ -1334,180 +1321,179 @@
     "lunarDay": "Dwitiya"
   },
   "2026-08-01": {
-    "tithi": "Bhadrapada Krishna Tritiya",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Tritiya",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Tritiya"
   },
   "2026-08-02": {
-    "tithi": "Bhadrapada Krishna Chaturthi",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Chaturthi",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Chaturthi"
   },
   "2026-08-03": {
-    "tithi": "Bhadrapada Krishna Panchami",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Panchami",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Panchami"
   },
   "2026-08-04": {
-    "tithi": "Bhadrapada Krishna Shashthi",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Shashthi",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Shashthi"
   },
   "2026-08-05": {
-    "tithi": "Bhadrapada Krishna Saptami",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Saptami",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Saptami"
   },
   "2026-08-06": {
-    "tithi": "Bhadrapada Krishna Ashtami",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Ashtami",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Ashtami"
   },
   "2026-08-07": {
-    "tithi": "Bhadrapada Krishna Navami",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Navami",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Navami"
   },
   "2026-08-08": {
-    "tithi": "Bhadrapada Krishna Dashami",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Dashami",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Dashami"
   },
   "2026-08-09": {
-    "tithi": "Bhadrapada Krishna Ekadashi",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Ekadashi",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi"
   },
   "2026-08-10": {
-    "tithi": "Bhadrapada Krishna Dwadashi",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Dwadashi",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Dwadashi"
   },
   "2026-08-11": {
-    "tithi": "Bhadrapada Krishna Trayodashi",
-    "lunarMonth": "Bhadrapada",
-    "paksha": "Krishna",
-    "lunarDay": "Trayodashi"
-  },
-  "2026-08-12": {
-    "tithi": "Bhadrapada Krishna Chaturdashi",
-    "observance": "Kameshwar Puja (Kamadev Pooja)",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Krishna Chaturdashi",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
     "lunarDay": "Chaturdashi"
   },
-  "2026-08-13": {
-    "tithi": "Bhadrapada Krishna Amavasya",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-12": {
+    "tithi": "Shravana Krishna Amavasya",
+    "lunarMonth": "Shravana",
     "paksha": "Krishna",
-    "lunarDay": "Amavasya"
+    "lunarDay": "Amavasya",
+    "observance": "Kameshwar Puja (Kamadev Pooja)"
+  },
+  "2026-08-13": {
+    "tithi": "Shravana Shukla Pratipada",
+    "lunarMonth": "Shravana",
+    "paksha": "Shukla",
+    "lunarDay": "Pratipada"
   },
   "2026-08-14": {
-    "tithi": "Bhadrapada Shukla Prathama",
-    "lunarMonth": "Bhadrapada",
-    "paksha": "Shukla",
-    "lunarDay": "Prathama"
-  },
-  "2026-08-15": {
-    "tithi": "Bhadrapada Shukla Dwitiya",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Shukla Dwitiya",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Dwitiya"
   },
-  "2026-08-16": {
-    "tithi": "Bhadrapada Shukla Tritiya",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-15": {
+    "tithi": "Shravana Shukla Tritiya",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Tritiya"
   },
-  "2026-08-17": {
-    "tithi": "Bhadrapada Shukla Chaturthi",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-16": {
+    "tithi": "Shravana Shukla Chaturthi",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Chaturthi"
   },
-  "2026-08-18": {
-    "tithi": "Bhadrapada Shukla Panchami",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-17": {
+    "tithi": "Shravana Shukla Panchami",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Panchami"
   },
-  "2026-08-19": {
-    "tithi": "Bhadrapada Shukla Shashthi",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-18": {
+    "tithi": "Shravana Shukla Shashthi",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Shashthi"
   },
-  "2026-08-20": {
-    "tithi": "Bhadrapada Shukla Saptami",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-19": {
+    "tithi": "Shravana Shukla Saptami",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Saptami"
   },
-  "2026-08-21": {
-    "tithi": "Bhadrapada Shukla Ashtami",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-20": {
+    "tithi": "Shravana Shukla Ashtami",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Ashtami"
   },
-  "2026-08-22": {
-    "tithi": "Bhadrapada Shukla Navami",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-21": {
+    "tithi": "Shravana Shukla Navami",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Navami"
   },
-  "2026-08-23": {
-    "tithi": "Bhadrapada Shukla Dashami",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-22": {
+    "tithi": "Shravana Shukla Dashami",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Dashami"
   },
-  "2026-08-24": {
-    "tithi": "Bhadrapada Shukla Ekadashi",
-    "lunarMonth": "Bhadrapada",
+  "2026-08-23": {
+    "tithi": "Shravana Shukla Ekadashi",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Ekadashi"
   },
+  "2026-08-24": {
+    "tithi": "Shravana Shukla Dwadashi",
+    "lunarMonth": "Shravana",
+    "paksha": "Shukla",
+    "lunarDay": "Dwadashi"
+  },
   "2026-08-25": {
-    "tithi": "Bhadrapada Shukla Dwadashi",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Shukla Dwadashi",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi"
   },
   "2026-08-26": {
-    "tithi": "Bhadrapada Shukla Trayodashi",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Shukla Trayodashi",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi"
   },
   "2026-08-27": {
-    "tithi": "Bhadrapada Shukla Chaturdashi",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Shukla Chaturdashi",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Chaturdashi"
   },
   "2026-08-28": {
-    "tithi": "Bhadrapada Shukla Purnima",
-    "observance": "Shravan Purnima (Amarnath Yatra culmination / Raksha Bandhan)",
-    "lunarMonth": "Bhadrapada",
+    "tithi": "Shravana Shukla Purnima",
+    "lunarMonth": "Shravana",
     "paksha": "Shukla",
     "lunarDay": "Purnima"
   },
   "2026-08-29": {
-    "tithi": "Bhadrapada Krishna Prathama",
+    "tithi": "Bhadrapada Krishna Pratipada",
     "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
   "2026-08-30": {
     "tithi": "Bhadrapada Krishna Dwitiya",
@@ -1516,191 +1502,187 @@
     "lunarDay": "Dwitiya"
   },
   "2026-08-31": {
-    "tithi": "Ashwin Krishna Tritiya",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Krishna Tritiya",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Tritiya"
   },
   "2026-09-01": {
-    "tithi": "Ashwin Krishna Chaturthi",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Krishna Chaturthi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Chaturthi"
   },
   "2026-09-02": {
-    "tithi": "Ashwin Krishna Panchami",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Krishna Panchami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Panchami"
   },
   "2026-09-03": {
-    "tithi": "Ashwin Krishna Shashthi",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Krishna Saptami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
-    "lunarDay": "Shashthi"
+    "lunarDay": "Saptami"
   },
   "2026-09-04": {
-    "tithi": "Ashwin Krishna Saptami",
-    "observance": "Zarmae-Satam (Sri Krishna Janmashtami)",
-    "paksha": "Krishna",
-    "lunarDay": "Saptami",
-    "lunarMonth": "Ashwin"
-  },
-  "2026-09-05": {
-    "tithi": "Ashwin Krishna Ashtami",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Krishna Ashtami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Ashtami"
   },
-  "2026-09-06": {
-    "tithi": "Ashwin Krishna Navami",
-    "lunarMonth": "Ashwin",
+  "2026-09-05": {
+    "tithi": "Bhadrapada Krishna Navami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Navami"
   },
-  "2026-09-07": {
-    "tithi": "Ashwin Krishna Dashami",
-    "lunarMonth": "Ashwin",
+  "2026-09-06": {
+    "tithi": "Bhadrapada Krishna Dashami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Dashami"
   },
-  "2026-09-08": {
-    "tithi": "Ashwin Krishna Ekadashi",
-    "lunarMonth": "Ashwin",
+  "2026-09-07": {
+    "tithi": "Bhadrapada Krishna Ekadashi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi"
   },
-  "2026-09-09": {
-    "tithi": "Ashwin Krishna Dwadashi",
-    "lunarMonth": "Ashwin",
+  "2026-09-08": {
+    "tithi": "Bhadrapada Krishna Dwadashi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Dwadashi"
   },
-  "2026-09-10": {
-    "tithi": "Ashwin Krishna Trayodashi",
-    "lunarMonth": "Ashwin",
+  "2026-09-09": {
+    "tithi": "Bhadrapada Krishna Trayodashi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Trayodashi"
   },
-  "2026-09-11": {
-    "tithi": "Ashwin Krishna Chaturdashi",
-    "lunarMonth": "Ashwin",
+  "2026-09-10": {
+    "tithi": "Bhadrapada Krishna Chaturdashi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Chaturdashi"
   },
-  "2026-09-12": {
-    "tithi": "Ashwin Krishna Amavasya",
-    "lunarMonth": "Ashwin",
+  "2026-09-11": {
+    "tithi": "Bhadrapada Krishna Amavasya",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Krishna",
     "lunarDay": "Amavasya"
   },
+  "2026-09-12": {
+    "tithi": "Bhadrapada Shukla Pratipada",
+    "lunarMonth": "Bhadrapada",
+    "paksha": "Shukla",
+    "lunarDay": "Pratipada"
+  },
   "2026-09-13": {
-    "tithi": "Ashwin Shukla Dwitiya",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Dwitiya",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Dwitiya"
   },
   "2026-09-14": {
-    "tithi": "Ashwin Shukla Tritiya",
-    "observance": "Pann Pooja (Roth Pooja / Vinayaka Tsoram)",
+    "tithi": "Bhadrapada Shukla Tritiya",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
-    "lunarDay": "Tritiya",
-    "lunarMonth": "Ashwin"
+    "lunarDay": "Tritiya"
   },
   "2026-09-15": {
-    "tithi": "Ashwin Shukla Chaturthi",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Chaturthi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Chaturthi"
   },
   "2026-09-16": {
     "tithi": "Bhadrapada Shukla Panchami",
-    "tithiTiming": "Until 08:59 AM",
     "lunarMonth": "Bhadrapada",
-    "significance": "The fifth lunar day of the bright fortnight of Bhadrapada.",
-    "customs": "Family practices and observances may vary according to tradition.",
     "paksha": "Shukla",
-    "lunarDay": "Panchami"
+    "lunarDay": "Panchami",
+    "tithiTiming": "15 Sep 07:44 – 16 Sep 08:59 IST",
+    "significance": "The fifth lunar day of the bright fortnight of Bhadrapada.",
+    "customs": "Family practices and observances may vary according to tradition."
   },
   "2026-09-17": {
-    "tithi": "Ashwin Shukla Shashthi",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Shashthi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Shashthi"
   },
   "2026-09-18": {
-    "tithi": "Ashwin Shukla Saptami",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Saptami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Saptami"
   },
   "2026-09-19": {
-    "tithi": "Ashwin Shukla Ashtami",
-    "observance": "Ganga Ashtami (Haramukh Gangabal / Shadipora)",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Ashtami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
-    "lunarDay": "Ashtami"
+    "lunarDay": "Ashtami",
+    "observance": "Ganga Ashtami (Haramukh Gangabal / Shadipora)"
   },
   "2026-09-20": {
-    "tithi": "Ashwin Shukla Navami",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Navami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Navami"
   },
   "2026-09-21": {
-    "tithi": "Ashwin Shukla Dashami",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Dashami",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Dashami"
   },
   "2026-09-22": {
-    "tithi": "Ashwin Shukla Ekadashi",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Ekadashi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Ekadashi"
   },
   "2026-09-23": {
-    "tithi": "Ashwin Shukla Dwadashi",
-    "observance": "Vaman Jayanti",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Dwadashi",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
-    "lunarDay": "Dwadashi"
+    "lunarDay": "Dwadashi",
+    "observance": "Vaman Jayanti"
   },
   "2026-09-24": {
     "tithi": "Bhadrapada Shukla Trayodashi",
     "lunarMonth": "Bhadrapada",
-    "tithiTiming": "Trayodashi until 11:18 PM IST",
-    "nakshatra": "Dhanishtha until 10:35 AM IST",
-    "yoga": "Dhriti until 3:55 PM IST",
-    "karana": "Kaulava until 11:09 AM; Taitila until 11:18 PM IST",
-    "sunrise": "6:20 AM IST",
-    "sunset": "6:25 PM IST",
     "paksha": "Shukla",
-    "lunarDay": "Trayodashi"
+    "lunarDay": "Trayodashi",
+    "tithiTiming": "23 Sep 22:50 – 24 Sep 23:18 IST",
+    "nakshatra": "Dhanishta",
+    "sunrise": "06:20",
+    "sunset": "18:25"
   },
   "2026-09-25": {
     "tithi": "Bhadrapada Shukla Chaturdashi",
-    "observance": "Anant Chaturdashi",
     "lunarMonth": "Bhadrapada",
-    "tithiTiming": "Chaturdashi until 11:07 PM IST",
-    "nakshatra": "Shatabhisha",
-    "sunrise": "6:20 AM IST",
-    "sunset": "6:23 PM IST",
     "paksha": "Shukla",
-    "lunarDay": "Chaturdashi"
+    "lunarDay": "Chaturdashi",
+    "observance": "Anant Chaturdashi",
+    "tithiTiming": "24 Sep 23:18 – 25 Sep 23:07 IST",
+    "nakshatra": "Shatabhisha",
+    "sunrise": "06:20",
+    "sunset": "18:23"
   },
   "2026-09-26": {
-    "tithi": "Ashwin Shukla Purnima",
-    "lunarMonth": "Ashwin",
+    "tithi": "Bhadrapada Shukla Purnima",
+    "lunarMonth": "Bhadrapada",
     "paksha": "Shukla",
     "lunarDay": "Purnima"
   },
   "2026-09-27": {
-    "tithi": "Ashwin Krishna Prathama",
-    "observance": "Pitru Paksha begins (Pratipada Shradh)",
+    "tithi": "Ashwin Krishna Pratipada",
     "lunarMonth": "Ashwin",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada",
+    "observance": "Pitru Paksha begins (Pratipada Shradh)"
   },
   "2026-09-28": {
     "tithi": "Ashwin Krishna Dwitiya",
@@ -1721,572 +1703,561 @@
     "lunarDay": "Chaturthi"
   },
   "2026-10-01": {
+    "tithi": "Ashwin Krishna Panchami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Panchami"
+  },
+  "2026-10-02": {
+    "tithi": "Ashwin Krishna Shashthi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Shashthi"
+  },
+  "2026-10-03": {
+    "tithi": "Ashwin Krishna Saptami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Saptami"
+  },
+  "2026-10-04": {
+    "tithi": "Ashwin Krishna Navami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Navami"
+  },
+  "2026-10-05": {
+    "tithi": "Ashwin Krishna Dashami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Dashami"
+  },
+  "2026-10-06": {
+    "tithi": "Ashwin Krishna Ekadashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Ekadashi"
+  },
+  "2026-10-07": {
+    "tithi": "Ashwin Krishna Dwadashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Dwadashi"
+  },
+  "2026-10-08": {
+    "tithi": "Ashwin Krishna Trayodashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Trayodashi"
+  },
+  "2026-10-09": {
+    "tithi": "Ashwin Krishna Chaturdashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Chaturdashi"
+  },
+  "2026-10-10": {
+    "tithi": "Ashwin Krishna Amavasya",
+    "lunarMonth": "Ashwin",
+    "paksha": "Krishna",
+    "lunarDay": "Amavasya"
+  },
+  "2026-10-11": {
+    "tithi": "Ashwin Shukla Pratipada",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Pratipada",
+    "observance": "Sharad Navratri begins"
+  },
+  "2026-10-12": {
+    "tithi": "Ashwin Shukla Dwitiya",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Dwitiya",
+    "observance": "Ashwin Navratri begins"
+  },
+  "2026-10-13": {
+    "tithi": "Ashwin Shukla Tritiya",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Tritiya"
+  },
+  "2026-10-14": {
+    "tithi": "Ashwin Shukla Chaturthi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Chaturthi"
+  },
+  "2026-10-15": {
+    "tithi": "Ashwin Shukla Panchami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Panchami"
+  },
+  "2026-10-16": {
+    "tithi": "Ashwin Shukla Shashthi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Shashthi"
+  },
+  "2026-10-17": {
+    "tithi": "Ashwin Shukla Saptami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Saptami"
+  },
+  "2026-10-18": {
+    "tithi": "Ashwin Shukla Saptami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Saptami"
+  },
+  "2026-10-19": {
+    "tithi": "Ashwin Shukla Ashtami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Ashtami",
+    "observance": "Mahanavami"
+  },
+  "2026-10-20": {
+    "tithi": "Ashwin Shukla Navami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Navami",
+    "observance": "Dussehra (Vijayadashami)"
+  },
+  "2026-10-21": {
+    "tithi": "Ashwin Shukla Dashami",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Dashami"
+  },
+  "2026-10-22": {
+    "tithi": "Ashwin Shukla Ekadashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Ekadashi"
+  },
+  "2026-10-23": {
+    "tithi": "Ashwin Shukla Dwadashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Dwadashi"
+  },
+  "2026-10-24": {
+    "tithi": "Ashwin Shukla Trayodashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Trayodashi"
+  },
+  "2026-10-25": {
+    "tithi": "Ashwin Shukla Chaturdashi",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Chaturdashi"
+  },
+  "2026-10-26": {
+    "tithi": "Ashwin Shukla Purnima",
+    "lunarMonth": "Ashwin",
+    "paksha": "Shukla",
+    "lunarDay": "Purnima"
+  },
+  "2026-10-27": {
+    "tithi": "Kartika Krishna Pratipada",
+    "lunarMonth": "Kartika",
+    "paksha": "Krishna",
+    "lunarDay": "Pratipada"
+  },
+  "2026-10-28": {
+    "tithi": "Kartika Krishna Tritiya",
+    "lunarMonth": "Kartika",
+    "paksha": "Krishna",
+    "lunarDay": "Tritiya"
+  },
+  "2026-10-29": {
+    "tithi": "Kartika Krishna Chaturthi",
+    "lunarMonth": "Kartika",
+    "paksha": "Krishna",
+    "lunarDay": "Chaturthi"
+  },
+  "2026-10-30": {
     "tithi": "Kartika Krishna Panchami",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Panchami"
   },
-  "2026-10-02": {
+  "2026-10-31": {
     "tithi": "Kartika Krishna Shashthi",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Shashthi"
   },
-  "2026-10-03": {
+  "2026-11-01": {
     "tithi": "Kartika Krishna Saptami",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Saptami"
   },
-  "2026-10-04": {
+  "2026-11-02": {
     "tithi": "Kartika Krishna Ashtami",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Ashtami"
   },
-  "2026-10-05": {
+  "2026-11-03": {
     "tithi": "Kartika Krishna Navami",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Navami"
   },
-  "2026-10-06": {
+  "2026-11-04": {
     "tithi": "Kartika Krishna Dashami",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Dashami"
   },
-  "2026-10-07": {
+  "2026-11-05": {
     "tithi": "Kartika Krishna Ekadashi",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi"
   },
-  "2026-10-08": {
+  "2026-11-06": {
     "tithi": "Kartika Krishna Dwadashi",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Dwadashi"
   },
-  "2026-10-09": {
+  "2026-11-07": {
     "tithi": "Kartika Krishna Trayodashi",
     "lunarMonth": "Kartika",
     "paksha": "Krishna",
     "lunarDay": "Trayodashi"
   },
-  "2026-10-10": {
+  "2026-11-08": {
     "tithi": "Kartika Krishna Chaturdashi",
-    "observance": "Kambari Mavas (Mahalaya Amavasya)",
+    "lunarMonth": "Kartika",
     "paksha": "Krishna",
-    "lunarDay": "Chaturdashi",
-    "lunarMonth": "Kartika"
+    "lunarDay": "Chaturdashi"
   },
-  "2026-10-11": {
+  "2026-11-09": {
     "tithi": "Kartika Krishna Amavasya",
-    "observance": "Sharad Navratri begins",
+    "lunarMonth": "Kartika",
     "paksha": "Krishna",
-    "lunarDay": "Amavasya",
-    "lunarMonth": "Kartika"
+    "lunarDay": "Amavasya"
   },
-  "2026-10-12": {
-    "tithi": "Kartika Shukla Prathama",
+  "2026-11-10": {
+    "tithi": "Kartika Shukla Pratipada",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
-    "lunarDay": "Prathama",
-    "observance": "Ashwin Navratri begins"
+    "lunarDay": "Pratipada"
   },
-  "2026-10-13": {
+  "2026-11-11": {
     "tithi": "Kartika Shukla Dwitiya",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
-    "lunarDay": "Dwitiya"
+    "lunarDay": "Dwitiya",
+    "observance": "Bhai Dooj (Bhratri Dwitiya)"
   },
-  "2026-10-14": {
+  "2026-11-12": {
     "tithi": "Kartika Shukla Tritiya",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Tritiya"
   },
-  "2026-10-15": {
+  "2026-11-13": {
     "tithi": "Kartika Shukla Chaturthi",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Chaturthi"
   },
-  "2026-10-16": {
+  "2026-11-14": {
     "tithi": "Kartika Shukla Panchami",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Panchami"
   },
-  "2026-10-17": {
+  "2026-11-15": {
     "tithi": "Kartika Shukla Shashthi",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Shashthi"
   },
-  "2026-10-18": {
+  "2026-11-16": {
     "tithi": "Kartika Shukla Saptami",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Saptami"
   },
-  "2026-10-19": {
+  "2026-11-17": {
     "tithi": "Kartika Shukla Ashtami",
-    "observance": "Mahanavami",
+    "lunarMonth": "Kartika",
     "paksha": "Shukla",
-    "lunarDay": "Ashtami",
-    "lunarMonth": "Kartika"
+    "lunarDay": "Ashtami"
   },
-  "2026-10-20": {
+  "2026-11-18": {
     "tithi": "Kartika Shukla Navami",
-    "observance": "Dussehra (Vijayadashami)",
+    "lunarMonth": "Kartika",
     "paksha": "Shukla",
-    "lunarDay": "Navami",
-    "lunarMonth": "Kartika"
+    "lunarDay": "Navami"
   },
-  "2026-10-21": {
+  "2026-11-19": {
     "tithi": "Kartika Shukla Dashami",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Dashami"
   },
-  "2026-10-22": {
-    "tithi": "Kartika Shukla Ekadashi",
+  "2026-11-20": {
+    "tithi": "Kartika Shukla Dashami",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
-    "lunarDay": "Ekadashi"
+    "lunarDay": "Dashami"
   },
-  "2026-10-23": {
+  "2026-11-21": {
     "tithi": "Kartika Shukla Dwadashi",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi"
   },
-  "2026-10-24": {
+  "2026-11-22": {
     "tithi": "Kartika Shukla Trayodashi",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi"
   },
-  "2026-10-25": {
+  "2026-11-23": {
     "tithi": "Kartika Shukla Chaturdashi",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
     "lunarDay": "Chaturdashi"
   },
-  "2026-10-26": {
+  "2026-11-24": {
     "tithi": "Kartika Shukla Purnima",
     "lunarMonth": "Kartika",
     "paksha": "Shukla",
-    "lunarDay": "Purnima"
+    "lunarDay": "Purnima",
+    "observance": "Kartika Purnima"
   },
-  "2026-10-27": {
-    "tithi": "Margashirsha Krishna Prathama",
+  "2026-11-25": {
+    "tithi": "Margashirsha Krishna Pratipada",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
-  "2026-10-28": {
+  "2026-11-26": {
     "tithi": "Margashirsha Krishna Dwitiya",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Dwitiya"
   },
-  "2026-10-29": {
+  "2026-11-27": {
     "tithi": "Margashirsha Krishna Tritiya",
-    "paksha": "Krishna",
-    "lunarDay": "Tritiya",
-    "lunarMonth": "Margashirsha"
-  },
-  "2026-10-30": {
-    "tithi": "Margashirsha Krishna Chaturthi",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
-    "lunarDay": "Chaturthi"
+    "lunarDay": "Tritiya"
   },
-  "2026-10-31": {
+  "2026-11-28": {
     "tithi": "Margashirsha Krishna Panchami",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Panchami"
   },
-  "2026-11-01": {
+  "2026-11-29": {
     "tithi": "Margashirsha Krishna Shashthi",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Shashthi"
   },
-  "2026-11-02": {
+  "2026-11-30": {
     "tithi": "Margashirsha Krishna Saptami",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Saptami"
   },
-  "2026-11-03": {
+  "2026-12-01": {
     "tithi": "Margashirsha Krishna Ashtami",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Ashtami"
   },
-  "2026-11-04": {
+  "2026-12-02": {
     "tithi": "Margashirsha Krishna Navami",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Navami"
   },
-  "2026-11-05": {
+  "2026-12-03": {
     "tithi": "Margashirsha Krishna Dashami",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Dashami"
   },
-  "2026-11-06": {
+  "2026-12-04": {
     "tithi": "Margashirsha Krishna Ekadashi",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Ekadashi"
   },
-  "2026-11-07": {
+  "2026-12-05": {
     "tithi": "Margashirsha Krishna Dwadashi",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Dwadashi"
   },
-  "2026-11-08": {
+  "2026-12-06": {
     "tithi": "Margashirsha Krishna Trayodashi",
-    "observance": "Diwali (Prakash Diwas)",
+    "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
-    "lunarDay": "Trayodashi",
-    "lunarMonth": "Margashirsha"
+    "lunarDay": "Trayodashi"
   },
-  "2026-11-09": {
+  "2026-12-07": {
     "tithi": "Margashirsha Krishna Chaturdashi",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
-    "lunarDay": "Chaturdashi",
-    "observance": "Khetri Mavas (Yaksha Amavasya)"
+    "lunarDay": "Chaturdashi"
   },
-  "2026-11-10": {
+  "2026-12-08": {
     "tithi": "Margashirsha Krishna Amavasya",
     "lunarMonth": "Margashirsha",
     "paksha": "Krishna",
     "lunarDay": "Amavasya"
   },
-  "2026-11-11": {
-    "tithi": "Margashirsha Shukla Prathama",
-    "observance": "Bhai Dooj (Bhratri Dwitiya)",
+  "2026-12-09": {
+    "tithi": "Margashirsha Shukla Pratipada",
+    "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
-    "lunarDay": "Prathama",
-    "lunarMonth": "Margashirsha"
+    "lunarDay": "Pratipada"
   },
-  "2026-11-12": {
+  "2026-12-10": {
+    "tithi": "Margashirsha Shukla Pratipada",
+    "lunarMonth": "Margashirsha",
+    "paksha": "Shukla",
+    "lunarDay": "Pratipada"
+  },
+  "2026-12-11": {
     "tithi": "Margashirsha Shukla Dwitiya",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Dwitiya"
   },
-  "2026-11-13": {
+  "2026-12-12": {
     "tithi": "Margashirsha Shukla Tritiya",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Tritiya"
   },
-  "2026-11-14": {
+  "2026-12-13": {
     "tithi": "Margashirsha Shukla Chaturthi",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Chaturthi"
   },
-  "2026-11-15": {
+  "2026-12-14": {
+    "tithi": "Margashirsha Shukla Panchami",
+    "lunarMonth": "Margashirsha",
+    "paksha": "Shukla",
+    "lunarDay": "Panchami"
+  },
+  "2026-12-15": {
     "tithi": "Margashirsha Shukla Shashthi",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Shashthi"
   },
-  "2026-11-16": {
+  "2026-12-16": {
     "tithi": "Margashirsha Shukla Saptami",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Saptami"
   },
-  "2026-11-17": {
+  "2026-12-17": {
     "tithi": "Margashirsha Shukla Ashtami",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Ashtami"
   },
-  "2026-11-18": {
+  "2026-12-18": {
     "tithi": "Margashirsha Shukla Navami",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Navami"
   },
-  "2026-11-19": {
+  "2026-12-19": {
     "tithi": "Margashirsha Shukla Dashami",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Dashami"
   },
-  "2026-11-20": {
+  "2026-12-20": {
     "tithi": "Margashirsha Shukla Ekadashi",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Ekadashi"
   },
-  "2026-11-21": {
+  "2026-12-21": {
     "tithi": "Margashirsha Shukla Dwadashi",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Dwadashi"
   },
-  "2026-11-22": {
+  "2026-12-22": {
     "tithi": "Margashirsha Shukla Trayodashi",
-    "observance": "Monjehar Taher",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Trayodashi"
   },
-  "2026-11-23": {
+  "2026-12-23": {
     "tithi": "Margashirsha Shukla Chaturdashi",
     "lunarMonth": "Margashirsha",
     "paksha": "Shukla",
     "lunarDay": "Chaturdashi"
   },
-  "2026-11-24": {
-    "tithi": "Margashirsha Shukla Purnima",
-    "observance": "Kartika Purnima",
-    "lunarMonth": "Margashirsha",
-    "paksha": "Shukla",
-    "lunarDay": "Purnima"
-  },
-  "2026-11-25": {
-    "tithi": "Pausha Krishna Prathama",
+  "2026-12-24": {
+    "tithi": "Pausha Krishna Pratipada",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
-    "lunarDay": "Prathama"
+    "lunarDay": "Pratipada"
   },
-  "2026-11-26": {
+  "2026-12-25": {
     "tithi": "Pausha Krishna Dwitiya",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
     "lunarDay": "Dwitiya"
   },
-  "2026-11-27": {
+  "2026-12-26": {
     "tithi": "Pausha Krishna Tritiya",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
     "lunarDay": "Tritiya"
   },
-  "2026-11-28": {
+  "2026-12-27": {
     "tithi": "Pausha Krishna Chaturthi",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
     "lunarDay": "Chaturthi"
   },
-  "2026-11-29": {
+  "2026-12-28": {
     "tithi": "Pausha Krishna Panchami",
-    "observance": "Monjehar Taher",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
     "lunarDay": "Panchami"
   },
-  "2026-11-30": {
+  "2026-12-29": {
     "tithi": "Pausha Krishna Shashthi",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
     "lunarDay": "Shashthi"
   },
-  "2026-12-01": {
+  "2026-12-30": {
     "tithi": "Pausha Krishna Saptami",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
     "lunarDay": "Saptami"
   },
-  "2026-12-02": {
+  "2026-12-31": {
     "tithi": "Pausha Krishna Ashtami",
     "lunarMonth": "Pausha",
     "paksha": "Krishna",
     "lunarDay": "Ashtami"
-  },
-  "2026-12-03": {
-    "tithi": "Pausha Krishna Navami",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Navami"
-  },
-  "2026-12-04": {
-    "tithi": "Pausha Krishna Dashami",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Dashami"
-  },
-  "2026-12-05": {
-    "tithi": "Pausha Krishna Ekadashi",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Ekadashi"
-  },
-  "2026-12-06": {
-    "tithi": "Pausha Krishna Dwadashi",
-    "observance": "Monjehar Taher",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Dwadashi"
-  },
-  "2026-12-07": {
-    "tithi": "Pausha Krishna Trayodashi",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Trayodashi"
-  },
-  "2026-12-08": {
-    "tithi": "Pausha Krishna Chaturdashi",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Chaturdashi",
-    "observance": "Gaad Bhatta (Fish & Rice ritual for Ghar Devata)"
-  },
-  "2026-12-09": {
-    "tithi": "Pausha Krishna Amavasya",
-    "lunarMonth": "Pausha",
-    "paksha": "Krishna",
-    "lunarDay": "Amavasya",
-    "observance": "Tiky Mavas"
-  },
-  "2026-12-10": {
-    "tithi": "Pausha Shukla Prathama",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Prathama"
-  },
-  "2026-12-11": {
-    "tithi": "Pausha Shukla Dwitiya",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Dwitiya"
-  },
-  "2026-12-12": {
-    "tithi": "Pausha Shukla Tritiya",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Tritiya"
-  },
-  "2026-12-13": {
-    "tithi": "Pausha Shukla Chaturthi",
-    "observance": "Monjehar Taher",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Chaturthi"
-  },
-  "2026-12-14": {
-    "tithi": "Pausha Shukla Panchami",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Panchami"
-  },
-  "2026-12-15": {
-    "tithi": "Pausha Shukla Shashthi",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Shashthi"
-  },
-  "2026-12-16": {
-    "tithi": "Pausha Shukla Saptami",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Saptami"
-  },
-  "2026-12-17": {
-    "tithi": "Pausha Shukla Ashtami",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Ashtami"
-  },
-  "2026-12-18": {
-    "tithi": "Pausha Shukla Navami",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Navami"
-  },
-  "2026-12-19": {
-    "tithi": "Pausha Shukla Dashami",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Dashami"
-  },
-  "2026-12-20": {
-    "tithi": "Pausha Shukla Ekadashi",
-    "observance": "Monjehar Taher",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Ekadashi"
-  },
-  "2026-12-21": {
-    "tithi": "Pausha Shukla Dwadashi",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Dwadashi"
-  },
-  "2026-12-22": {
-    "tithi": "Pausha Shukla Trayodashi",
-    "observance": "Gaad Batt (Fish offering to Ghar Devata)",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Trayodashi"
-  },
-  "2026-12-23": {
-    "tithi": "Pausha Shukla Chaturdashi",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Chaturdashi"
-  },
-  "2026-12-24": {
-    "tithi": "Pausha Shukla Purnima",
-    "lunarMonth": "Pausha",
-    "paksha": "Shukla",
-    "lunarDay": "Purnima"
-  },
-  "2026-12-25": {
-    "tithi": "Magha Krishna Prathama",
-    "lunarMonth": "Magha",
-    "paksha": "Krishna",
-    "lunarDay": "Prathama"
-  },
-  "2026-12-26": {
-    "tithi": "Magha Krishna Dwitiya",
-    "lunarMonth": "Magha",
-    "paksha": "Krishna",
-    "lunarDay": "Dwitiya"
-  },
-  "2026-12-27": {
-    "tithi": "Magha Krishna Tritiya",
-    "lunarMonth": "Magha",
-    "paksha": "Krishna",
-    "lunarDay": "Tritiya"
-  },
-  "2026-12-28": {
-    "tithi": "Magha Krishna Chaturthi",
-    "lunarMonth": "Magha",
-    "paksha": "Krishna",
-    "lunarDay": "Chaturthi"
-  },
-  "2026-12-29": {
-    "tithi": "Magha Krishna Panchami",
-    "lunarMonth": "Magha",
-    "paksha": "Krishna",
-    "lunarDay": "Panchami"
-  },
-  "2026-12-30": {
-    "tithi": "Magha Krishna Shashthi",
-    "lunarMonth": "Magha",
-    "paksha": "Krishna",
-    "lunarDay": "Shashthi"
-  },
-  "2026-12-31": {
-    "tithi": "Magha Krishna Saptami",
-    "lunarMonth": "Magha",
-    "paksha": "Krishna",
-    "lunarDay": "Saptami"
   }
 }

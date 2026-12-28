@@ -124,17 +124,17 @@ RULES = (
     },
     {
         "slug": "zyeth-atham-kheer-bhawani-mela",
-        "title": "Zyeth Atham / Kheer Bhawani Mela",
+        "title": "Zyeth Aetham / Kheer Bhawani Mela",
         "month": "Jyeshtha",
         "paksha": "Shukla",
         "tithi": "Ashtami",
         "major": True,
-        "note": "Zyeshta Ashtami, the mela at Tulmula, in the nija Jyeshtha — "
+        "note": "Zyeshtha Ashtami, the mela at Tulmulla, in the nija Jyeshtha — "
                 "never in an Adhik Jyeshtha.",
     },
     {
         "slug": "haar-atham",
-        "title": "Haar Atham",
+        "title": "Haar Aetham",
         "month": "Ashadha",
         "paksha": "Shukla",
         "tithi": "Ashtami",
@@ -164,7 +164,7 @@ RULES = (
     },
     {
         "slug": "pann-pooja-vinayak-tsoram",
-        "title": "Pann Pooja / Vinayak Tsoram",
+        "title": "Pann Puja / Vinayak Tsoram",
         "month": "Bhadrapada",
         "paksha": "Shukla",
         "tithi": "Chaturthi",

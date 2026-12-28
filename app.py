@@ -197,9 +197,9 @@ PLACE_ARCHIVE_LINKS = {
         {"kind": "Story", "label": "Sharika and the demon of Hari Parbat", "href": "/stories/archive/sharika-jatru"},
     ],
     "kheer-bhawani": [
-        {"kind": "Folktale", "label": "Ragyna Devi and the Spring of Tulamulla", "href": "/folktales/ragyna-devi-tulamulla"},
+        {"kind": "Folktale", "label": "Ragyna Devi and the Spring of Tulmulla", "href": "/folktales/ragyna-devi-tulamulla"},
         {"kind": "Song", "label": "Tulamulli Nagas Lagay Paer Paeri", "href": "/songs/tulamulli-nagas-lagay-paer-paeri"},
-        {"kind": "Festival", "label": "Zyeth Atham / Kheer Bhawani Mela", "href": "/festivals/zyeth-atham-kheer-bhawani-mela"},
+        {"kind": "Festival", "label": "Zyeth Aetham / Kheer Bhawani Mela", "href": "/festivals/zyeth-atham-kheer-bhawani-mela"},
     ],
     "martand": [
         {"kind": "Chronicle", "label": "Lalitaditya Muktapida: The Emperor Who Built Martand", "href": "/stories/rajatarangini/lalitaditya-muktapida"},
@@ -319,13 +319,13 @@ FESTIVAL_SEO_COPY = {
     },
     "zyeth-atham-kheer-bhawani-mela": {
         "title": "Zyeshtha Ashtami {year}: Kheer Bhawani Mela Date & Tithi",
-        "description": "Zyeshtha Ashtami {date}: {tithi}. Kheer Bhawani Mela at Tulmula falls in nija Jyeshtha, never Adhik Jyeshtha.",
-        "intro": "Zyeshtha Ashtami {year} falls on {long_date}, on {tithi}. The Kheer Bhawani Mela at Tulmula is kept in the nija Jyeshtha, never in an Adhik Jyeshtha.",
+        "description": "Zyeshtha Ashtami {date}: {tithi}. Kheer Bhawani Mela at Tulmulla falls in nija Jyeshtha, never Adhik Jyeshtha.",
+        "intro": "Zyeshtha Ashtami {year} falls on {long_date}, on {tithi}. The Kheer Bhawani Mela at Tulmulla is kept in the nija Jyeshtha, never in an Adhik Jyeshtha.",
     },
     "pann-pooja-vinayak-tsoram": {
-        "title": "Pann {year}: Roth Pooja Date, Tithi & Bib Garab Maj",
-        "description": "Pann {date}: {tithi}. Roth Pooja offers roth to Ganesha and Bib Garab Maj; households share the roth with neighbours.",
-        "intro": "Pann {year} — also called Roth Pooja or Vinayak Tsoram — falls on {long_date}, on {tithi}. Roths are offered to Ganesha and Bib Garab Maj, and shared with neighbours.",
+        "title": "Pann {year}: Roth Puja Date, Tithi & Bib Garab Maj",
+        "description": "Pann {date}: {tithi}. Roth Puja offers roth to Ganesha and Bib Garab Maj; households share the roth with neighbours.",
+        "intro": "Pann {year} — also called Roth Puja or Vinayak Tsoram — falls on {long_date}, on {tithi}. Roths are offered to Ganesha and Bib Garab Maj, and shared with neighbours.",
     },
     "kaw-punim": {
         "title": "Kaw Punim {year}: Kava Punim Date, Tithi & Taher Ritual",
@@ -348,9 +348,9 @@ FESTIVAL_SEO_COPY = {
         "intro": "Zang Trai {year} falls on {long_date}, on {tithi}. The third of the bright half of Chaitra is kept with the household's first ritual of the new year.",
     },
     "haar-atham": {
-        "title": "Haar Atham {year}: Ashadha Shukla Ashtami Date & Tithi",
-        "description": "Haar Atham {date}: {tithi}. Kept on Ashadha Shukla Ashtami, in the Kashmiri month of Har.",
-        "intro": "Haar Atham {year} falls on {long_date}, on {tithi}. It is kept on Ashadha Shukla Ashtami, in the Kashmiri month of Har.",
+        "title": "Haar Aetham {year}: Ashadha Shukla Ashtami Date & Tithi",
+        "description": "Haar Aetham {date}: {tithi}. Kept on Ashadha Shukla Ashtami, in the Kashmiri month of Har.",
+        "intro": "Haar Aetham {year} falls on {long_date}, on {tithi}. It is kept on Ashadha Shukla Ashtami, in the Kashmiri month of Har.",
     },
     "shravan-punim-raksha-bandhan": {
         "title": "Shravan Punim {year}: Raksha Bandhan Date & Tithi",
@@ -2081,7 +2081,7 @@ TRINITY_TABLE_COLUMNS = {
 # Bump this whenever seed_data.py is corrected. The seeder upserts the seed into
 # the tables once per version, so edits in the dataset reach a database that was
 # already populated without hand-deleting trinity.db.
-TRINITY_SEED_VERSION = "5"
+TRINITY_SEED_VERSION = "6"
 
 
 def init_trinity_db():
@@ -3550,7 +3550,7 @@ OBSERVANCE_QUESTIONS = [
     ("navreh", "What did the Navreh thaal look like in your house?"),
     ("shivratri", "How did your family keep Shivratri — the vatuk, the walnuts, the lamp?"),
     ("amarnath", "Who in your family made the yatra, and what did they carry?"),
-    ("ashtami", "What do you remember of the Khir Bhawani day at Tulmulla?"),
+    ("ashtami", "What do you remember of the Kheer Bhawani day at Tulmulla?"),
 ]
 
 

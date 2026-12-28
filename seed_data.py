@@ -5,7 +5,7 @@
 #
 #   satisar_stories   - fifteen folktale, myth and oral-history entries
 #   satisar_places    - fifteen Sacred Geography sites (Shrine / Spring / Ruin)
-#   satisar_calendar  - twenty ritual-calendar entries for 2026-2027
+#   satisar_calendar  - nineteen ritual-calendar entries for 2026-2027
 #
 # Dates for 2026 are read from the curated data/calendar2026.json and are
 # exact. The two 2027 entries fall beyond the curated year, so they are
@@ -270,7 +270,7 @@ satisar_places = [
     {
         "id": "kheer-bhawani",
         "name": "Kheer Bhawani Spring",
-        "kashmiri_name": "Kshir Bhawani",
+        "kashmiri_name": "Kheer Bhawani",
         "category": "Spring",
         "description":
             "At Tulmulla the Devi's spring sits in a marble-ringed pool whose water is said to turn "
@@ -301,8 +301,8 @@ satisar_places = [
     },
     {
         "id": "sharda-peeth",
-        "name": "Sharda Peeth",
-        "kashmiri_name": "Sharada Pith",
+        "name": "Sharada Peeth",
+        "kashmiri_name": "Sharada Peeth",
         "category": "Shrine",
         "description":
             "In the Neelum (Kishanganga) valley, across the Line of Control from Kupwara, "
@@ -348,7 +348,7 @@ satisar_places = [
     {
         "id": "shankaracharya",
         "name": "Shankaracharya Temple",
-        "kashmiri_name": "Jyesteshwar",
+        "kashmiri_name": "Jyeshteshwar",
         "category": "Shrine",
         "description":
             "Srinagar's oldest standing temple crowns the Takht-i-Sulaiman hill above Dal Lake, "
@@ -378,7 +378,7 @@ satisar_places = [
     {
         "id": "ganpatyar",
         "name": "Ganpatyar Temple",
-        "kashmiri_name": "Ganaptyar",
+        "kashmiri_name": "Ganpatyar",
         "category": "Shrine",
         "description":
             "By the Vitasta at Habba Kadal stands one of Srinagar's oldest Ganesha shrines - "
@@ -393,7 +393,7 @@ satisar_places = [
     {
         "id": "zeashta-devi",
         "name": "Zeashta Devi Shrine",
-        "kashmiri_name": "Zeasht Devi",
+        "kashmiri_name": "Zeashta Devi",
         "category": "Shrine",
         "description":
             "Below the Nishat slopes, near the Zaethyar ghat, the shrine of Zeashta Devi - the "
@@ -407,7 +407,7 @@ satisar_places = [
     },
     {
         "id": "vuchchar-bhawani",
-        "name": "Vuchchar Bhawani Spring",
+        "name": "Vuchhar Bhawani Spring",
         "kashmiri_name": "Vuchhar Bhawani",
         "category": "Spring",
         "description":
@@ -482,7 +482,7 @@ satisar_places = [
 ]
 
 # ============================================================================
-# Pillar III - Ritual Calendar (20 entries, 2026-2027)
+# Pillar III - Ritual Calendar (19 entries, 2026-2027)
 # 2026 dates are exact, read from data/calendar2026.json. The two 2027
 # entries are projected from the 2026 anchor and say so in their significance
 # text. gregorian_date uses the human format: "Feb 15, 2026".
@@ -491,16 +491,16 @@ satisar_places = [
 satisar_calendar = [
     {
         "id": "khetsimavas-2026",
-        "festival_name": "Khetsimavas (Khichdi Amavasya)",
+        "festival_name": "Khetsimavas (Khichri Amavasya)",
         "gregorian_date": "Jan 18, 2026",
         "lunar_tithi": "Magha Krishna Amavasya",
         "significance":
             "The dark-moon night that opens the ritual year's coldest stretch is kept with a single "
-            "specific dish: khichdi, rice and moong beaten until soft, offered first to the "
+            "specific dish: khichri, rice and moong beaten until soft, offered first to the "
             "household's vulnerable - elders, the ill, small children - before anyone else has a "
             "bowl. The rite names food as the first obligation of winter.",
         "ritual_items": [
-            "Rice and moong dal for khichdi",
+            "Rice and moong dal for khichri",
             "Ghee",
             "Salt and turmeric",
             "A clean swept hearth",
@@ -559,7 +559,7 @@ satisar_calendar = [
     {
         "id": "herath-2026",
         "festival_name": "Herath (Maha Shivratri · Walakh Tsoram)",
-        "gregorian_date": "Feb 15, 2026",
+        "gregorian_date": "Feb 14, 2026",
         "lunar_tithi": "Phalguna Krishna Trayodashi",
         "significance":
             "Herath is Kashmir's deepest night - kept not in temples, whose doors shut for the "
@@ -612,7 +612,7 @@ satisar_calendar = [
         "id": "teel-aetham-2026",
         "festival_name": "Teel Aetham",
         "gregorian_date": "Feb 24, 2026",
-        "lunar_tithi": "Phalguna Shukla Saptami",
+        "lunar_tithi": "Phalguna Shukla Ashtami",
         "significance":
             "The 'eighth of sesame' closes the Herath month with a quiet domestic rite: sesame "
             "(teel) is roasted, offered, and mixed into small gifts for children and for birds, "
@@ -628,7 +628,7 @@ satisar_calendar = [
         "id": "thaal-barun-2026",
         "festival_name": "Thaal Barun",
         "gregorian_date": "Mar 18, 2026",
-        "lunar_tithi": "Chaitra Krishna Amavasya",
+        "lunar_tithi": "Chaitra Krishna Chaturdashi",
         "significance":
             "On the eve of Navreh the household head fills a brass thaal with rice, milk, salt, "
             "sugar, a mirror, a pen and inkpot, saffron, a silver coin and the new panchang, and "
@@ -681,7 +681,7 @@ satisar_calendar = [
     {
         "id": "kheer-bhawani-mela-2026",
         "festival_name": "Kheer Bhawani Mela (Jyeshtha Ashtami)",
-        "gregorian_date": "Jun 23, 2026",
+        "gregorian_date": "Jun 22, 2026",
         "lunar_tithi": "Jyeshtha Shukla Ashtami",
         "significance":
             "The largest single gathering of Kashmiri Pandit families in the calendar year: "
@@ -698,8 +698,8 @@ satisar_calendar = [
     },
     {
         "id": "kameshwar-puja-2026",
-        "festival_name": "Kameshwar Puja (Kamadeva Pooja)",
-        "gregorian_date": "Aug 12, 2026",
+        "festival_name": "Kameshwar Puja (Kamadeva Puja)",
+        "gregorian_date": "Sep 10, 2026",
         "lunar_tithi": "Bhadrapada Krishna Chaturdashi",
         "significance":
             "One of Kashmiri Pandit households' largest home pujas, tied in local tradition to "
@@ -719,7 +719,7 @@ satisar_calendar = [
         "id": "zarmae-satam-2026",
         "festival_name": "Zarmae-Satam (Sri Krishna Janmashtami)",
         "gregorian_date": "Sep 4, 2026",
-        "lunar_tithi": "Ashwin Krishna Saptami",
+        "lunar_tithi": "Bhadrapada Krishna Ashtami",
         "significance":
             "Krishna's birthday, in the Kashmiri count on the seventh (Satam), is kept with a "
             "fast and a small cradle of Krishna rocked to song, the family's own version of "
@@ -734,9 +734,9 @@ satisar_calendar = [
     },
     {
         "id": "pann-roth-pooja-2026",
-        "festival_name": "Pann Pooja (Roth Pooja · Vinayaka Tsoram)",
+        "festival_name": "Pann Puja (Roth Puja · Vinayak Tsoram)",
         "gregorian_date": "Sep 14, 2026",
-        "lunar_tithi": "Ashwin Shukla Tritiya",
+        "lunar_tithi": "Bhadrapada Shukla Chaturthi",
         "significance":
             "Roths - sweet flatbreads filled with poppy seed, sesame, cardamom and jaggery - are "
             "made in a firm evening of patterned dough and offered to Ganesha, the remover-of-"
@@ -754,7 +754,7 @@ satisar_calendar = [
         "id": "diwali-prakash-diwas-2026",
         "festival_name": "Diwali · Prakash Diwas",
         "gregorian_date": "Nov 8, 2026",
-        "lunar_tithi": "Margashirsha Krishna Trayodashi",
+        "lunar_tithi": "Kartika Krishna Amavasya",
         "significance":
             "The Kashmiri Diwali is kept as Prakash Diwas, a day of lamps and light for the "
             "household and its roots - tochi and brass lamps stacked along the thresholds, the "
@@ -773,7 +773,7 @@ satisar_calendar = [
         "gregorian_date": "Dec 26, 2026",
         "lunar_tithi": "Pausha Krishna Tritiya",
         "significance":
-            "Fish-and-rice is cooked and placed first for the Ghar Devata, the house's guardian, "
+            "Fish-and-rice is cooked and placed first for the Ghar Devta, the house's guardian, "
             "in a winter rite of settling old accounts and feeding the unseen residents of the "
             "structure. Traditionally the household head eats last, after the threshold.",
         "ritual_items": [
@@ -781,24 +781,6 @@ satisar_calendar = [
             "Rice",
             "Mustard oil",
             "Radish (muj) and salt",
-        ],
-    },
-    {
-        "id": "tiky-mavas-2026",
-        "festival_name": "Tiky Mavas",
-        "gregorian_date": "Dec 9, 2026",
-        "lunar_tithi": "Pausha Krishna Amavasya",
-        "significance":
-            "The sesame amavasya of deep winter: teegol - little sweet tikkis of rice flour and "
-            "sesame - are made by mothers for children and laid on the sill and the ledges for "
-            "the crow, the dog, the squirrel and the small god of each. A night-vigil lamp is "
-            "kept for the young and the old.",
-        "ritual_items": [
-            "Sesame (teel)",
-            "Rice flour",
-            "Jaggery",
-            "Oil lamps",
-            "Teegol designs for children",
         ],
     },
     {
@@ -846,7 +828,7 @@ satisar_calendar = [
 if __name__ == "__main__":
     assert len(satisar_stories) == 15, f"expected 15 stories, found {len(satisar_stories)}"
     assert len(satisar_places) == 15, f"expected 15 places, found {len(satisar_places)}"
-    assert len(satisar_calendar) == 20, f"expected 20 calendar entries, found {len(satisar_calendar)}"
+    assert len(satisar_calendar) == 19, f"expected 19 calendar entries, found {len(satisar_calendar)}"
 
     _story_fields = {"id", "title", "contributor", "snippet", "region", "tags", "read_time"}
     _place_fields = {"id", "name", "kashmiri_name", "category", "description", "coordinates"}
