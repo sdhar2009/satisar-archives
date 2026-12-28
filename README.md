@@ -112,4 +112,4 @@ python scripts/export_devlog.py
 
 ## Deploy notes
 
-`PRODUCTION.md`, `PRIVACY.md` and the files under `deploy/` describe hosting, environment settings, backups and scheduled jobs.
+`PRODUCTION.md`, `PRIVACY.md` and the files under `deploy/` describe hosting, environment settings, backups and scheduled jobs. See [`docs/WORKFLOW.md`](docs/WORKFLOW.md) for the workflow, roles, states and operational settings brief.
