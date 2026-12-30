@@ -11184,6 +11184,38 @@ def _next_festival_date(dates, today=None):
     return future[0] if future else (sorted(d["date"] for d in dates)[-1] if dates else None)
 
 
+def _festival_event_end_date(entry, ordered_dates, start):
+    """Return the Event endDate for one observance occurrence.
+
+    A single-day festival ends on its start date. Explicit range metadata or
+    consecutive recorded dates extend the end date for a multi-day observance.
+    """
+    explicit = str(entry.get("end_date") or entry.get("endDate") or "").strip()
+    if explicit:
+        return explicit
+    if not start:
+        return start
+    end = start
+    try:
+        end_day = date.fromisoformat(start)
+    except (TypeError, ValueError):
+        return start
+    for item in ordered_dates:
+        value = str(item.get("date") if isinstance(item, dict) else item or "").strip()
+        if not value or value <= end:
+            continue
+        try:
+            candidate = date.fromisoformat(value)
+        except ValueError:
+            continue
+        if candidate == end_day + timedelta(days=1):
+            end = value
+            end_day = candidate
+        else:
+            break
+    return end
+
+
 def _festival_seo_copy(slug, entry):
     """Resolve FESTIVAL_SEO_COPY placeholders from the computed rule rows.
 
@@ -11894,17 +11926,29 @@ def festival_detail(slug):
         " & ".join(summary_years_present) + " Dates" if summary_years_present else ""
     )
     festival_base = _base_url().rstrip("/")
+    festival_url = f"{festival_base}/festivals/{entry['slug']}"
     seo_copy = _festival_seo_copy(slug, entry)
-    festival_description = seo_copy.get("description") or (
-        f"{entry.get('title')} is a Kashmiri Pandit observance kept on {entry.get('tithi')}. "
-        "Dates follow the Srinagar panchang, with differences by family tradition; "
-        "see the upcoming dates and add them to your calendar."
-    )
+    title_text = str(entry.get("title") or "").strip()
+    tithi_text = str(entry.get("tithi") or "").strip()
+    if title_text and tithi_text:
+        fallback_description = (
+            f"{title_text} is a Kashmiri Pandit observance kept on {tithi_text}. "
+            "Dates follow the Srinagar panchang, with differences by family tradition; "
+            "see the upcoming dates and add them to your calendar."
+        )
+    else:
+        fallback_description = (
+            "A Kashmiri heritage festival or observance recorded in the "
+            "Satisar Archives calendar."
+        )
+    seo_description = str(seo_copy.get("description") or "").strip()
+    festival_description = seo_description or fallback_description
+    event_end = _festival_event_end_date(entry, ordered_dates, event_start)
     festival_jsonld = _article_jsonld(
         schema_type="CreativeWork",
         headline=entry.get("title") or "",
         description=festival_description,
-        url=f"{festival_base}/festivals/{entry['slug']}",
+        url=festival_url,
         author=entry.get("contributor") or entry.get("author"),
         image=f"{festival_base}/og/festival/{entry['slug']}.png",
         published=entry.get("published_at") or entry.get("date"),
@@ -11914,7 +11958,19 @@ def festival_detail(slug):
             "about": {
                 "@type": "Event",
                 "name": entry.get("title") or "",
+                "description": festival_description,
                 "startDate": event_start,
+                "endDate": event_end,
+                "eventStatus": "https://schema.org/EventScheduled",
+                "isAccessibleForFree": True,
+                "url": festival_url,
+                "offers": {
+                    "@type": "Offer",
+                    "price": 0,
+                    "priceCurrency": "INR",
+                    "availability": "https://schema.org/InStock",
+                    "url": festival_url,
+                },
                 "eventSchedule": [
                     {"@type": "Schedule", "startDate": item["date"]}
                     for item in ordered_dates
