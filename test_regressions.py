@@ -2186,6 +2186,35 @@ def main():
     check("the header carries a CSRF-protected sign-out form",
           'action="/api/auth/signout"' in profile_html)
     check("Account & Data is a full-width strip", 'account-actions-card account-strip' in profile_html)
+    delete_form_match = re.search(
+        r'<form[^>]*action="/profile/delete"[^>]*>(.*?)</form>', profile_html, re.S
+    )
+    delete_form_html = delete_form_match.group(1) if delete_form_match else ""
+    check("the profile delete form is a CSRF-protected POST with a hold-to-delete button",
+          delete_form_match is not None
+          and 'name="csrf_token"' in delete_form_html
+          and 'data-hold-delete' in delete_form_html
+          and 'type="button"' in delete_form_html
+          and 'Hold to delete account' in delete_form_html
+          and re.search(r'<noscript>.*type="submit".*Delete profile permanently.*</noscript>',
+                        delete_form_html, re.S) is not None,
+          delete_form_html[:400])
+    check("the hold-to-delete labels cover idle, holding and deleting",
+          'data-label-idle="Hold to delete account"' in delete_form_html
+          and 'data-label-holding="Keep holding..."' in delete_form_html
+          and 'data-label-done="Deleting..."' in delete_form_html)
+    account_js = (Path(__file__).resolve().parent / "static" / "js"
+                  / "account-actions.js").read_text(encoding="utf-8")
+    check("hold-to-delete uses pointer and keyboard events for 2500ms",
+          'pointerdown' in account_js and 'pointerup' in account_js
+          and 'pointerleave' in account_js and 'pointercancel' in account_js
+          and 'contextmenu' in account_js and 'HOLD_MS = 2500' in account_js
+          and 'requestSubmit' in account_js and 'Enter' in account_js)
+    hold_css = " ".join(css_rules(".hold-to-delete"))
+    check("the hold-to-delete button blocks mobile selection and callouts",
+          "user-select: none" in hold_css and "-webkit-user-select: none" in hold_css
+          and "-webkit-touch-callout: none" in hold_css
+          and "touch-action: manipulation" in hold_css)
     check("the heritage fields use the 2x2 grid", 'form-row form-row-heritage' in profile_html
           and "form-row-4" not in profile_html)
 

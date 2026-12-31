@@ -33,3 +33,94 @@
     }
   });
 })();
+
+// Hold to delete: keep the delete button pressed for 2.5 seconds to submit
+// the profile deletion form. Releasing early or moving away cancels it.
+(function () {
+  const HOLD_MS = 2500;
+  const buttons = document.querySelectorAll('[data-hold-delete]');
+  buttons.forEach((button) => {
+    const form = button.closest('form');
+    const fill = button.querySelector('[data-hold-fill]');
+    const label = button.querySelector('[data-hold-label]');
+    if (!form || !fill || !label) return;
+    const idleText = button.getAttribute('data-label-idle') || 'Hold to delete account';
+    const holdingText = button.getAttribute('data-label-holding') || 'Keep holding...';
+    const doneText = button.getAttribute('data-label-done') || 'Deleting...';
+    let timer = null;
+    let holding = false;
+    let submitted = false;
+
+    function cancel() {
+      if (submitted || !holding) return;
+      holding = false;
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      button.classList.remove('is-holding');
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      label.textContent = idleText;
+    }
+
+    function complete() {
+      if (submitted) return;
+      submitted = true;
+      holding = false;
+      timer = null;
+      button.classList.remove('is-holding');
+      button.classList.add('is-deleting');
+      fill.style.transition = 'none';
+      fill.style.width = '100%';
+      label.textContent = doneText;
+      button.disabled = true;
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit();
+      } else {
+        form.submit();
+      }
+    }
+
+    function start() {
+      if (holding || submitted) return;
+      holding = true;
+      button.classList.add('is-holding');
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      // Force a reflow so the width transition starts from zero.
+      void fill.offsetWidth;
+      fill.style.transition = 'width ' + HOLD_MS + 'ms linear';
+      fill.style.width = '100%';
+      label.textContent = holdingText;
+      timer = window.setTimeout(complete, HOLD_MS);
+    }
+
+    function isHoldKey(event) {
+      return event.key === ' ' || event.key === 'Spacebar' || event.key === 'Enter';
+    }
+
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      start();
+    });
+    button.addEventListener('pointerup', cancel);
+    button.addEventListener('pointerleave', cancel);
+    button.addEventListener('pointercancel', cancel);
+    window.addEventListener('pointerup', cancel);
+    window.addEventListener('blur', cancel);
+    button.addEventListener('keydown', (event) => {
+      if (!isHoldKey(event)) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      start();
+    });
+    button.addEventListener('keyup', (event) => {
+      if (!isHoldKey(event)) return;
+      event.preventDefault();
+      cancel();
+    });
+    button.addEventListener('contextmenu', (event) => event.preventDefault());
+    button.addEventListener('blur', cancel);
+  });
+})();

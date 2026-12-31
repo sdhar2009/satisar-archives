@@ -398,7 +398,18 @@
                     data-delete-form
                     data-confirm="Permanently delete your profile? Your handle, personal dates, posts, notes and account data will be erased. Approved archive stories stay online without your profile link. This cannot be undone.">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <button type="submit" class="button button-danger" data-busy-label="Deleting…">Delete profile permanently</button>
+                <button type="button" class="button button-danger hold-to-delete"
+                        data-hold-delete
+                        data-hold-ms="2500"
+                        data-label-idle="Hold to delete account"
+                        data-label-holding="Keep holding..."
+                        data-label-done="Deleting...">
+                  <span class="hold-to-delete-fill" aria-hidden="true" data-hold-fill></span>
+                  <span class="hold-to-delete-label" data-hold-label>Hold to delete account</span>
+                </button>
+                <noscript>
+                  <button type="submit" class="button button-danger">Delete profile permanently</button>
+                </noscript>
               </form>
             </div>
           </section>

@@ -9330,6 +9330,39 @@ html[data-reading-size="lg"] :is(.story-prose, .archive-story-prose, .interview-
   color: var(--danger-on-solid);
 }
 
+/* Hold to delete: the fill behind the label shows the 2.5s hold progress. */
+.hold-to-delete {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 15rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.hold-to-delete:hover,
+.hold-to-delete:focus-visible {
+  border-color: var(--danger-solid);
+  background: transparent;
+  color: var(--danger-solid);
+}
+.hold-to-delete-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--danger-solid) 32%, transparent);
+}
+.hold-to-delete-label { position: relative; z-index: 1; }
+.hold-to-delete.is-deleting {
+  border-color: var(--danger-solid);
+  background: var(--danger-solid);
+  color: var(--danger-on-solid);
+}
+.hold-to-delete.is-deleting .hold-to-delete-fill { background: transparent; }
+
 /* The privacy card owns its own small form. */
 .privacy-card h2 { display: flex; align-items: center; gap: 8px; }
 .privacy-card .privacy-form { display: grid; gap: 4px; margin-top: 8px; }
