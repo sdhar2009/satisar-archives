@@ -44,6 +44,8 @@
     const fill = button.querySelector('[data-hold-fill]');
     const label = button.querySelector('[data-hold-label]');
     if (!form || !fill || !label) return;
+    const holdAttr = parseInt(button.getAttribute('data-hold-ms'), 10);
+    const holdMs = Number.isFinite(holdAttr) && holdAttr > 0 ? holdAttr : HOLD_MS;
     const idleText = button.getAttribute('data-label-idle') || 'Hold to delete account';
     const holdingText = button.getAttribute('data-label-holding') || 'Keep holding...';
     const doneText = button.getAttribute('data-label-done') || 'Deleting...';
@@ -90,10 +92,10 @@
       fill.style.width = '0%';
       // Force a reflow so the width transition starts from zero.
       void fill.offsetWidth;
-      fill.style.transition = 'width ' + HOLD_MS + 'ms linear';
+      fill.style.transition = 'width ' + holdMs + 'ms linear';
       fill.style.width = '100%';
       label.textContent = holdingText;
-      timer = window.setTimeout(complete, HOLD_MS);
+      timer = window.setTimeout(complete, holdMs);
     }
 
     function isHoldKey(event) {
