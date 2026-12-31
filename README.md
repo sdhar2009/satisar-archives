@@ -30,7 +30,7 @@ Every number below was counted from the data files and routes in this repository
 | Glossary terms | 35 in 6 groups |
 | Sitemap URLs | 102 |
 | Public GET routes | 45 (non-static GET rules, private/auth/API excluded) |
-| Automated checks | 2536 regression checks + 23 public-surface tests = 2559 |
+| Automated checks | 2541 regression checks + 23 public-surface tests = 2564 |
 
 Community stories, approved member memories, member profiles and family rooms add to these curated collections from the live database.
 

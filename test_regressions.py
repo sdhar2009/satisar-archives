@@ -2215,6 +2215,21 @@ def main():
           "user-select: none" in hold_css and "-webkit-user-select: none" in hold_css
           and "-webkit-touch-callout: none" in hold_css
           and "touch-action: manipulation" in hold_css)
+    desktop_css = next((m.group(1) for m in
+                        re.finditer(r"@media \(min-width: 901px\) \{(.*?)\r?\n\}", css_text, re.S)
+                        if 'data-profile-panel="overview"' in m.group(1)), "")
+    check("on desktop the overview panel hands its children to the grid",
+          re.search(r'\.profile-panel\[data-profile-panel="overview"\]:not\(\[hidden\]\)\s*\{[^}]*display:\s*contents', desktop_css) is not None,
+          desktop_css[:400])
+    check("on desktop Account & Data sits in the last grid row, full width",
+          re.search(r'\.profile-panel\[data-profile-panel="overview"\] > \.account-strip\s*\{[^}]*grid-row:\s*5', desktop_css) is not None,
+          desktop_css[:400])
+    check("Account & Data is a card like the other profile cards",
+          re.search(r'\.account-actions-card\s*\{[^}]*border:\s*1px solid var\(--line\)[^}]*border-radius:\s*22px', css_text) is not None)
+    check("the hold-to-delete border is a muted red, not green",
+          re.search(r'\.hold-to-delete\s*\{[^}]*border:[^}]*var\(--danger-solid\)', css_text) is not None)
+    check("the delete button keeps a red focus ring",
+          re.search(r'\.hold-to-delete:focus-visible[^{]*\{[^}]*outline:[^}]*var\(--danger-solid\)', css_text) is not None)
     check("the heritage fields use the 2x2 grid", 'form-row form-row-heritage' in profile_html
           and "form-row-4" not in profile_html)
 

@@ -8065,10 +8065,17 @@ body.has-tour { padding-bottom: 92px; }
     gap: clamp(18px, 2.6vw, 30px);
   }
   .profile-panel { align-content: start; gap: 20px; }
-  .profile-panel[data-profile-panel="overview"] { grid-column: 1 / -1; }
-  .profile-panel[data-profile-panel="profile"] { grid-column: 1; grid-row: 2; }
-  .profile-panel[data-profile-panel="dates"] { grid-column: 2; grid-row: 2 / span 2; }
-  .profile-panel[data-profile-panel="privacy"] { grid-column: 1; grid-row: 3; }
+  /* The overview tab is not a card of its own. On a wide screen it steps out
+     of the grid so its three children take their own rows: saved stories,
+     quick links, then the two columns, then Account & Data at the bottom. */
+  .profile-panel[data-profile-panel="overview"]:not([hidden]) { display: contents; }
+  .profile-panel[data-profile-panel="overview"] > * { grid-column: 1 / -1; }
+  .profile-panel[data-profile-panel="overview"] > .saved-stories-panel { grid-row: 1; margin-bottom: 0; }
+  .profile-panel[data-profile-panel="overview"] > .profile-quick-links { grid-row: 2; }
+  .profile-panel[data-profile-panel="overview"] > .account-strip { grid-row: 5; }
+  .profile-panel[data-profile-panel="profile"] { grid-column: 1; grid-row: 3; }
+  .profile-panel[data-profile-panel="dates"] { grid-column: 2; grid-row: 3 / span 2; }
+  .profile-panel[data-profile-panel="privacy"] { grid-column: 1; grid-row: 4; }
   .profile-panel[data-profile-panel="dates"] .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
   .profile-panel > .profile-card,
   .profile-panel > .account-actions-card { max-width: none; }
@@ -9259,7 +9266,7 @@ html[data-reading-size="lg"] :is(.story-prose, .archive-story-prose, .interview-
     min-width: 0;
   }
   .profile-column > .profile-panel { display: grid; gap: 20px; align-content: start; min-width: 0; }
-  .profile-panel[data-profile-panel="dates"] { grid-column: 2; grid-row: 2 / span 2; }
+  .profile-panel[data-profile-panel="dates"] { grid-column: 2; grid-row: 3 / span 2; }
 }
 
 /* Heritage fields: two by two, never four squeezed columns. */
@@ -9303,7 +9310,15 @@ html[data-reading-size="lg"] :is(.story-prose, .archive-story-prose, .interview-
 .saved-story-remove:hover,
 .saved-story-remove:focus-visible { border-color: var(--line); color: var(--clay); }
 
-/* Account & Data: one full-width strip under the two columns. */
+/* Account & Data: one card like its neighbours, and on a wide screen a
+   full-width strip under the two columns. */
+.account-actions-card {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  padding: clamp(18px, 3vw, 28px);
+  box-shadow: var(--shadow-small);
+}
 .account-strip {
   display: flex;
   flex-wrap: wrap;
@@ -9329,6 +9344,13 @@ html[data-reading-size="lg"] :is(.story-prose, .archive-story-prose, .interview-
   background: var(--danger-solid);
   color: var(--danger-on-solid);
 }
+/* The ring around the delete button stays red. The global emerald focus
+   outline read as a green border on this button. */
+.button-danger:focus-visible,
+.hold-to-delete:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--danger-solid) 60%, transparent);
+  outline-offset: 2px;
+}
 
 /* Hold to delete: the fill behind the label shows the 2.5s hold progress. */
 .hold-to-delete {
@@ -9336,6 +9358,7 @@ html[data-reading-size="lg"] :is(.story-prose, .archive-story-prose, .interview-
   overflow: hidden;
   isolation: isolate;
   min-width: 15rem;
+  border: 1px solid color-mix(in srgb, var(--danger-solid) 55%, var(--line));
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -9343,7 +9366,7 @@ html[data-reading-size="lg"] :is(.story-prose, .archive-story-prose, .interview-
 }
 .hold-to-delete:hover,
 .hold-to-delete:focus-visible {
-  border-color: var(--danger-solid);
+  border-color: color-mix(in srgb, var(--danger-solid) 80%, var(--line));
   background: transparent;
   color: var(--danger-solid);
 }
